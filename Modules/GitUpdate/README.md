@@ -19,6 +19,7 @@ Modules\GitUpdate\
   Public\git-update.ps1          one function per file, each with its own help and revision
   Public\git-update-all.ps1
   Public\Get-GitUpdateVersion.ps1
+  Public\git-release.ps1            WordPress project release command
   README.md
 ```
 
@@ -67,11 +68,27 @@ git-update-all -Quick
 git-update-all -ParentPath 'D:\Repos'
 Get-GitUpdateVersion
 Get-GitUpdateVersion -ReleaseNotes
+git-release -WhatIf
+git-release
 Get-Help git-update-all -Full
 Get-Help git-update-all -Online     # opens this folder on GitHub
 ```
 
 The repository allowlist is the `$repositoryNames` list in `Public\git-update-all.ps1`. Repositories not found under `-ParentPath` are skipped with a message.
+
+## WordPress release command
+
+Run git-release from the root of jl-wp-plugins-pack, jl-wp-theme-dark, or jl-wp-updater. It reads the current project version and prepares the matching v-prefixed tag. Review the displayed pending changes, then confirm the prompt to let it run git-update -Quick, which stages, commits, and pushes all changes to main before it creates and pushes the tag. The release workflow then builds the package and publishes the GitHub release.
+
+Use git-release -WhatIf to preview first. This command does not change project versions. Bump the version header (and the pack version constant) and update the project changelog before releasing. It checks that the selected repository, origin URL, main branch, release workflow, and tag are valid, and refuses to reuse an existing tag.
+
+Example:
+
+```powershell
+Set-Location 'C:\Users\Jason.Lamb\OneDrive - Cooper Machinery Services\Documents\Github\jl-wp-plugins-pack'
+git-release -WhatIf
+git-release
+```
 
 ## Versions
 

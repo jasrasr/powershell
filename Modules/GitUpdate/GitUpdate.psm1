@@ -8,4 +8,4 @@ foreach ($file in $publicFiles) {
     . $file.FullName
 }
 
-Export-ModuleMember -Function 'git-update', 'git-update-all', 'Get-GitUpdateVersion'
+Export-ModuleMember -Function 'git-update', 'git-update-all', 'git-release', 'Get-GitUpdateVersion'
