@@ -1,9 +1,9 @@
 # Filename: profile-scheduler.ps1
-# Revision : 2.3.0
+# Revision : 2.4.0
 # Description : Runs scripts on per-script intervals based on each script's own last run time
 # Author : Jason Lamb (with help from Claude Code)
 # Created Date : 2026-04-01
-# Modified Date : 2026-11-23
+# Modified Date : 2026-11-30
 # Changelog :
 # 1.0.0 initial release
 # 1.1.0 added per-script last run tracking to state JSON
@@ -14,6 +14,7 @@
 # 2.2.1 sort-scans-by-date now called once via Scans\IT\sort-scans-all-folders.ps1 (runs the Panels and Production scripts)
 # 2.2.2 shared-folder-growth: a scan window older than 4 hours no longer blocks the daily run (warns instead)
 # 2.3.0 move-s-it-public-to-g-it uses new 'Monday' interval: due every Monday after 12:00 AM if not yet run that day (was 168-hour rolling window)
+# 2.4.0 added daily git-update-all (own minimized window, log in $psexports) and daily load of https://jasr.me/fs in Chrome (page JS triggers the ticket pull)
 
 $schedulerStatePath = "$psexports\profile-scheduler-state.json"
 
@@ -128,6 +129,44 @@ if (Should-RunScript 'sort-scans-by-date' 'Daily') {
     }
 } else {
     Write-Host "  [SKIP] sort-scans-by-date (Daily) — $(Get-TimeRemaining 'sort-scans-by-date' 'Daily')" -ForegroundColor DarkGray
+}
+
+# git-update-all: commits and pushes every allowlisted repo under Github. Runs in its own minimized window
+# so the profile is not held up; -NoProfile avoids re-running this scheduler (GitUpdate autoloads from PSModulePath).
+# Output is kept in $psexports\git-update-all-scheduled.log (overwritten each day). The window closes when done.
+if (Should-RunScript 'git-update-all' 'Daily') {
+    $gitUpdateParent = "$env:OneDrive\Documents\Github"
+    if (Test-Path -LiteralPath $gitUpdateParent) {
+        Write-Host "  [RAN]  git-update-all (Daily) — started in a separate minimized window" -ForegroundColor Green
+        $gitUpdateLog = "$psexports\git-update-all-scheduled.log"
+        $gitUpdateCmd = "Start-Transcript -LiteralPath '$gitUpdateLog' -Force | Out-Null; git-update-all -ParentPath '$gitUpdateParent'; Stop-Transcript | Out-Null"
+        Start-Process -FilePath 'pwsh.exe' -WindowStyle Minimized -ArgumentList @(
+            '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', "`"$gitUpdateCmd`""
+        )
+        $scriptState['git-update-all'] = [PSCustomObject]@{ LastRun = Format-SchedulerTimestamp $now; Interval = 'Daily' }
+        $stateChanged = $true
+    } else {
+        Write-Host "  [SKIP] git-update-all (Daily) — Github folder not found, will retry next session" -ForegroundColor Yellow
+    }
+} else {
+    Write-Host "  [SKIP] git-update-all (Daily) — $(Get-TimeRemaining 'git-update-all' 'Daily')" -ForegroundColor DarkGray
+}
+
+# Freshservice ticket tracker: the page's own JavaScript calls api/auto.php on load, which pulls the tickets,
+# so the page has to be loaded in a browser. Opens as a new Chrome tab once per day.
+if (Should-RunScript 'freshservice-tracker-load' 'Daily') {
+    $chromeExe = @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe") |
+        Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+    if ($chromeExe) {
+        Write-Host "  [RAN]  freshservice-tracker-load (Daily) — https://jasr.me/fs opened in Chrome" -ForegroundColor Green
+        Start-Process -FilePath $chromeExe -ArgumentList 'https://jasr.me/fs'
+        $scriptState['freshservice-tracker-load'] = [PSCustomObject]@{ LastRun = Format-SchedulerTimestamp $now; Interval = 'Daily' }
+        $stateChanged = $true
+    } else {
+        Write-Host "  [SKIP] freshservice-tracker-load (Daily) — Chrome not found, will retry next session" -ForegroundColor Yellow
+    }
+} else {
+    Write-Host "  [SKIP] freshservice-tracker-load (Daily) — $(Get-TimeRemaining 'freshservice-tracker-load' 'Daily')" -ForegroundColor DarkGray
 }
 
 # Long-running network scan: launched in its own minimized window so it doesn't block this session.
