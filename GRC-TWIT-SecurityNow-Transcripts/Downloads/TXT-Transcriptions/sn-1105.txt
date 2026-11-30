@@ -1,0 +1,650 @@
+GIBSON RESEARCH CORPORATION		https://www.GRC.com/
+
+SERIES:		Security Now!
+EPISODE:	#1105
+DATE:		November 17, 2026
+TITLE:		Formal Code Verification
+HOSTS:	Steve Gibson & Leo Laporte
+SOURCE:	https://media.grc.com/sn/sn-1105.mp3
+ARCHIVE:	https://www.grc.com/securitynow.htm
+
+DESCRIPTION:  Last week's Microsoft 365 and FAA nationwide ground stops.  Riding the Patch Tuesday rollercoaster.  Speaking of Patch Tuesday:  The Return of Nightmare Eclipse.  Synology patches a critical 9.8 remote authentication flaw.  The unexpected revocation of GRC's code signing certificate.  "Weight-space programming" and its implication for AI.  SpinRite for UEFI progress report.  Why only encrypting every third block is not okay.  The holy grail of Formal Code Verification.
+
+SHOW TEASE:  It's time for Security Now!.  Steve Gibson is here, and I have been waiting all week to find out what he thinks about the Microsoft Outlook outage, the FAA ground stop, the huge Patch Tuesday rollercoaster, and, well, a whole lot more.  That's next on Security Now!.
+
+LEO LAPORTE:  This is Security Now! with Steve Gibson, Episode 1105, recorded Tuesday, November 17th, 2026:  "Formal Code Verification."
+
+It's time for Security Now!.  Hello, everybody.  Leo Laporte here.  And so is our hero of the moment, Steve Gibson.  Thank goodness there have been no security incidents this whole week.  We can just talk about Vitamin D the whole time.
+
+STEVE GIBSON:  It's one of those where, like, well, let's just shoot the breeze.
+
+LEO:  This could be a five-hour show if we cover everything that has happened this week.
+
+STEVE:  Oh, my lord.	
+
+LEO:  Including the NSA being down.  But we'll get to all of that.  Steve, hello.  Steve Gibson, GRC.com.  I should mention that.  I figure after 1,105 shows, everybody knows who everybody is on this show.
+
+STEVE:  I think that's probably true.
+
+LEO:  What's happened this week?
+
+STEVE:  So, well, we of course had a - depending upon who you ask, somewhere between, 26 or 24 and 48-hour famous, now infamous Microsoft 365 outage.
+
+LEO:  Yes, yes.
+
+STEVE:  And we think we know now what happened, even though there's still - they still haven't given us the fully detailed after-action report.  And, boy, we're going to have a little fun at their expense because Mashable gave them, like did a timeline coverage.  And it just sounds like they do not know what end to plug in.  It is just so...
+
+LEO:  Cory Doctorow said this is what you get when you let a company become a monopoly.  They don't have to invest anymore.  They just fire everybody, and they don't have to invest in security.
+
+STEVE:  And how many times have we looked at egregious, like, willful-appearing mistakes and noted, well, that's going to cost them exactly no customers.
+
+LEO:  Exactly.
+
+STEVE:  Like, you know, and even this.  And I was saying to Benito before we began recording that they will not lose anyone for this outage because there isn't really a good alternative.  And if there were, or like pulling it back in-house, nobody wants to do that.  The switching away is too expensive.  And even though it was a huge inconvenience, even for governments that were, like, unable to - and, like, I mean, it was a mess.  People are just going to go, oh, well, it's better now.  It's back up.  It's back.  So let's keep using it.  You know, and so we had that, followed by a bizarre FAA event.  And Leo...
+
+LEO:  I'm dying to hear what you have to say about this.
+
+STEVE:  Oh, you're going to get a kick out of what actually apparently happened.  Then of course we've got last Tuesday's Patch Tuesday rollercoaster, and we'll take a close look at that.  And then, speaking of Patch Tuesday, the return of Nightmare Eclipse.  Because it wouldn't be a Patch Tuesday in 2026 if there wasn't a zero-day bomb dropped deliberately after the patches are out to maximize the pain that Microsoft feels.  We've also got a Synology patch that I'm sure you and I both dealt with last month, but this is the back story behind that.  And yes, it's bad.  Oh, and Leo.
+
+LEO:  Yes.
+
+STEVE:  The unexpected revocation of GRC's code-signing certificate.
+
+LEO:  What?
+
+STEVE:  What?  That's what I said when I got the news on Sunday.  It's like, it's Sunday, and you have until 4:00 p.m. Monday to respond.  It's like, what?
+
+LEO:  What?
+
+STEVE:  Anyway, that happened.  So we'll talk about that.
+
+LEO:  Holy cow.
+
+STEVE:  Then we've got a breakthrough in AI.  And I know this is not the AI podcast.  I'm going to have to do a little mea culpa here because we have spent some time establishing a foundation of understanding of how this stuff all works.  Something big just happened.  And I'm sure our listeners want to know when something big happens, and it did, so they will.  Also a brief SpinRite for UEFI progress report.  A listener wondered why encrypting only every third block for that fast mode that Mikah and I talked about is not okay because, after all, like, it's every third block.  The file, you can't get the file.  We'll talk about that.
+
+And then the big topic of the day.  All you see of the title on the screen is "Formal Code Verification."  But the official title of today's podcast is "The Holy Grail of Formal Code Verification."  Think about it.  I mean, being able to demonstrate with mathematical certainty in the same way that, you know, two plus two is four, that code does what you - that the operation of the code matches the specification that you wrote for it.
+
+LEO:  If somebody's not paying attention, they might say, well, of course.  But no, this has not been easily done.
+
+STEVE:  It's almost never been done.
+
+LEO:  Yeah.
+
+STEVE:  I mean, because it turns out it goes exponential in terms of complexity.  You know, you can formally prove a trivial program.  But trivial programs don't need formal proof because they're trivial.
+
+LEO:  Because the PnP problem; right?  It's NP; right?
+
+STEVE:  It is, yes.  And Google has made a breakthrough.
+
+LEO:  Wow.
+
+STEVE:  And this changes everything because the old "all software has bugs," which just grates, it's like fingernails on chalkboard for me, it's like, yes, because you're lazy, and you're making excuses.  But to be able to move formal code verification forward and what they did - anyway, we're going to look at this whole field because this truly is the holy grail for provably correct software which, except in extreme cases where we've had to have it, or for trivial cases where it really didn't matter that much, it's not been available.  And AI has made that happen.  So I think a great podcast.  And Leo, we're going to share a picture from your vacation.
+
+LEO:  It's ironic because I've never had a picture on the Picture of the Week.  But this week Lisa does [exclamation].  I did suggest she take it, though.  And I passed it along to you.
+
+STEVE:  Well, it looks like the sky is blue in Bali.  That much I can say.
+
+LEO:  It's beautiful.  We had so much fun.  Oh, I loved Bali.  I really did.
+
+STEVE:  So I gave your picture the caption "What Leo & Lisa found everywhere in Bali."
+
+LEO:  And this wasn't even the worst example of it, to be honest.
+
+STEVE:  Right. 
+
+LEO:  But this was the one we could get.
+
+STEVE:  It's a little frightening because I see high voltage lines mixed in with this low voltage signaling.
+
+LEO:  Oh, yeah.  It's all messed up in there.
+
+STEVE:  Oh, gosh.
+
+LEO:  And the thing is, it continues, like, through trees, over signs, around stuff.  It's just - the whole thing is a rat's nest, I guess is what my parents would have called it, a rat's nest of wiring.
+
+STEVE:  Yikes.
+
+LEO:  I don't know how they maintain it.  It's crazy.  But this is what, I mean, yeah, you see the high voltage in the background there, coming right off of those...
+
+STEVE:  Yeah.
+
+LEO:  Yeah.
+
+STEVE:  Yeah.  Like with big insulators and spark arresters and all...
+
+LEO:  Yeah, it's crazy.
+
+STEVE:  And then everything else is like - and a lot of phone lines and things.  So you could get a serious jolt out of your phone if the wrong wire...
+
+LEO:  You know what's true, though, and you could see it in the background, cell phone service is great there, 5G everywhere.
+
+STEVE:  There's a tower in the back.
+
+LEO:  There's a tower.  A lot easier to do wireless at this point.  Pretty amazing.  I loved Bali.  Beautiful people, wonderful country.  I just wouldn't rely on the electricity.
+
+STEVE:  Yeah, and be careful when you're holding a wired phone near your head.
+
+LEO:  All right.  What's, gosh, so many outages this week.  Holy cow.
+
+STEVE:  Okay.  So as everyone knows, the past week has seen two  major massive service outages.  First was Microsoft's shockingly long, I had 14 hours, but it looks like it's more like 24.  I think that a 2:10 - I thought it was 2:10 a.m. when they posted something.  It turns out it was 2:10 p.m. later that day.  So 24 hours, and in some cases I've heard people say two days, which affected many of its 365, Microsoft's 365 services, of course most notably Outlook.  I've seen, again, varied reports of what was out.
+
+And of course then the second outage that we talked about was the FAA's decision last Friday to shut down all domestic air travel takeoffs which were not bound for foreign destinations.  There were some that were leaving from, like, the Pacific side of the country, I know.  But in the current climate, not surprisingly, you know, with the public expecting the world to end any moment once AI decides that it no longer needs us.
+
+You know, and then there's the 700 French refrigerators having their temperatures turned up to 120 degrees Fahrenheit or higher.  With all this, you now, in the background, it's no surprise that even my own friends were texting me frantically asking  and even assuming or asserting  that first Microsoft, and then the U.S. airspace were victims of cyber attacks.  You know, it's like, what do you think?  I think it is.  It's like, okay.  So even today, bizarrely, in today's world, the details of these, I mean, the actual ground truth details remain somewhat foggy.  But at least we have the fact that those who are in a position to know are asserting that this was all just, I guess we'd call it "natural causes," meaning, you know, at least not the result of malign actors.  And unfortunately, it actually, the phrase "natural causes" probably does fit a little more closely than we would like.
+
+Okay.  So all that said, Microsoft's responses along the way were really downright bizarre.  It sounded from what they were posting on X as though - and this is the official Microsoft channel - as if they really had no actual grip on what was going on for a lot longer than would seem reasonable.  You know, it's as if the technology was magical, someone else had created it, and they were just sort of kicking the servers with their feet in the hope that they would start up again somehow.  I mean, okay.  So here's what I mean.  As I said, Mashable reported the timeline, which I'm going to share in chronological order.
+
+So Mashable wrote:  "On Thursday, a Microsoft outage affected Outlook, Teams, and other Microsoft 365 services, starting around 12:30 p.m. Eastern Time."  They said:  "In its initial update about the outage, Microsoft stated that Microsoft Exchange Online was at the root of the problem.  Many users were unable to access Microsoft 365 services related to Exchange Online, including Outlook, Teams, SharePoint Online, Copilot, Defender XDR, and more.  Exchange Online is the back-end, cloud-based tool that provides data updates for front-end, user-facing tools like Microsoft Outlook."
+
+Okay.  So that's at 12:30 Eastern, or 9:30 in the morning for those of us who woke up to this or saw it early in our morning on the West Coast.  Five hours later, at 5:26 Eastern, 5:26 p.m. Eastern, they update:  "Microsoft services remained down on Thursday evening, as Microsoft acknowledged ongoing problems in an update posted on X."  So five hours go by, and still down.  Okay, like all of this is down.
+
+Another hour passes, and at 6:23 in the evening Eastern, Microsoft states that it is bringing some servers back online, and "They remain stable so far."  Okay.  Users should expect a "gradual recovery" are Microsoft's exact words.  So, you know, "They remain stable so far" sounds like "We don't really understand how any of this works, but we're hoping for the best. And so far, so good."  An hour and a half after that, at 7:53 in the evening Eastern, Microsoft has issued a new update stating that the servers they've brought back online may become unresponsive again when they receive traffic.
+
+LEO:  Oh, god.  Oh, well.
+
+STEVE:  What?  What?  So...
+
+LEO:  I guess they don't mean the same thing when they're brought back online as you do.
+
+STEVE:  What are they going to serve if not traffic?  You know?
+
+LEO:  Well, they're online, but they're not doing anything.
+
+STEVE:  Yeah, the servers are back online.  But if anyone attempts to connect to them, they might not reply?  But they're not sure of that.  What, did the voodoo incantation not take?
+
+Mashable wrote:  "The company is currently investigating the issue" - one would hope - "and limiting the types of traffic going to these servers in some locations."  Because, you know, you want to be gentle, apparently.  Fourteen minutes passes.  Now it's 8:07 p.m. Eastern, and we get:  "Microsoft revises its list of features and services impacted by this outage to include" - you know, they're adding now - "Microsoft Outlook, SharePoint Online, Teams, Copilot AI, and Microsoft 365, though Azure appears to be operational."
+
+Oh, good.  Okay.  So apparently they're still hopeful, but they're still not sure.  It's coming up on eight hours now, and Microsoft is kind of not sure even what's out, apparently.  Another three hours pass, which brings us to 10:58 p.m. on the East Coast.  Mashable writes:  "Unfortunately, Microsoft's efforts to bring servers back online are not going as planned.  Microsoft wrote in an update on X:  'We've monitored the status of the changes applied to improve serviceability and confirmed they're not taking as expected.'"  What? 
+
+So you see what I mean about Microsoft apparently not being the master of their own domain here.  You know, they presumably invented and created all of this.  These are their servers running their software.  But those servers are not "taking to" the changes they've applied to improve their serviceability?  What?  They're not in the mood?  None of this serves to inspire confidence.  If I didn't know any better I'd suspect that they'd already handed over all responsibility of the operation of all of this to some AI, then offered all of those expensive humans who actually knew how it all worked that early paid retirement that we heard about.  And as a result, nobody who's there actually understands how it operates any longer.  I mean, this is what we're hearing.  It's like, well, we applied some changes which we're hopeful about.  And then a little while later, oh, well, the servers didn't take to those.  What, you gave them a choice?
+
+Okay.  So it gets more bizarre, believe it or not.  Another two hours pass, which brings us into Friday the 13th on the East Coast. So it's now 1:08 a.m., and Microsoft is reportedly "still looking into the cause of the outage" - okay, right, don't worry about it, we're looking into it - "but states that at present it is not aware of any malicious activity that's causing this incident."  Okay.  So is not aware of, but also apparently doesn't have any competing theory or explanation based upon the past, say, oh, 12 or so hours that the system which so much of the world depends upon has been mysteriously offline.  Not quite sure why, but we're hoping.  Hang in there.  Right.
+
+So in the wee hours of the morning on Friday, at 2:11 a.m. Eastern, Mashable writes:  "Microsoft has reported 'broad recovery and stability.'"  And this is where I think it's actually p.m., and that it was like, so the afternoon of the following day, more like 24 hours rather than 14, as I was thinking.  So Microsoft reports broad recovery and stability because that's what we want from our Outlook 365.  We like it to be stable.  And they published an apology on X, which was nice. 
+
+Okay, now, in fairness, I suppose that if one had a sufficiently massive cloud infrastructure, which we know they must, that depended upon all or most of its servers being up and running to handle what is I'm sure a constant, like, incessant, never-decreasing global demand, such a system would have some form of load-balancing and traffic distribution upstream of the large numbers of servers that were serving that traffic.  So on some level, such a massive traffic handling and serving network does begin to resemble something organic, like with a life of its own.  Because, I mean, it's huge, and stuff going everywhere.  So you do wind up, I can see that, with a system where you MUST, I mean, capital MUST, have the required number of servers always up and online in order to manage that torrential flood of use. 
+
+So what happens when you don't?  If something goes wobbly inside some percentage of them, like some sort of internal self-health checks start to fail for some reason, which is what we later actually did learn, as a consequence of some upgrades that were done way back in July.  You know, like these self-health checks get a little too picky, resulting in many servers taking themselves offline for fear of, like, they're not healthy.  Then as a result of that there are fewer servers remaining to handle the amount of traffic that needs all or most of them in order to, like, deal with the traffic, which isn't going to go away.  So the poor servers that are still available, they start suffering essentially a non-malicious DDoS attack created by the overwhelming level of demand that they cannot possibly handle by themselves after another bunch of servers said something's wrong here.  We're taking ourselves offline.
+
+I mean, and we've talked about the electric grid, right, how we have all these power generators, you know, strewn around the U.S., all tied into a single network.  And when something goes down, it can like trigger a much bigger outage because everything's interconnected, and other networks will, like, sever their ties so that they're not being asked to handle a load which is too great for them.  It's this kind of thing, sort of an organic network effect.  And in the early days of this podcast we talked about how one problem that TCP-style traffic has is that, since the Internet's packet routing system is designed to drop packets, bad things can happen.  You know, TCP and the Internet in general uses, as we know, deliberate packet drops as throttling feedback mechanism through retries.  Many retries.  Continual retries.
+
+So a weird thing happens, and we've seen this in other contexts before and talked about it, when TCP connections cannot be answered in a timely fashion.  Every client endpoint, all of those 365 users in the world that weren't getting satisfaction, they started retrying, every one of them.  Retries, again and again and again.  So suddenly, the traffic flood starts growing ever larger, and a self-annihilating DDoS results. 
+
+So I can understand how a massive network with distributed traffic handling, if some part of it goes down, the rest of it can't handle the loss of that other part that was necessary, and it collapses, too.  But the most difficult thing to understand is how it could have taken Microsoft so long to determine what was going on.  I mean, seriously.  For me, if there's any takeaway, I can understand how this organic-y kind of network could collapse.  But the worrisome takeaway from the whole mess is that no one seemed to know.  You know, at the end of last month, referring to jobs, Microsoft made headlines, right, by offering an astonishing 60,000-some of their employees, more than a quarter of the 223,000 total workforce, voluntary paid early retirement.  It's like, hey, how about we'll pay you to go away?
+
+So you've got to wonder how many of those who accepted Microsoft's offer might have been the ones who knew how to fix this, you know, in fewer than 24 hours.  Some say two days for full-service restoration.  I don't know.  But, you know, it's like, yikes.  As we've said, anybody can trip over a cord.  Anyone can make a mistake.  But it's how you handle it that matters.  And, wow, this, I mean, and Leo, I don't know, I wasn't really tracking the economic cost.  I saw something like seven or eight billion dollars.  I don't know how or who anybody comes up with a number like that.  But, I mean...
+
+LEO:  Well, it's global.  That's part of it; right?  It was everywhere.
+
+STEVE:  Yes.
+
+LEO:  It wasn't just one region.  And, yeah, I mean, people just couldn't work.  People went home.  They couldn't get anything done.
+
+STEVE:  Yeah.  
+
+LEO:  Which some people saw as a blessing, I might add.  But...
+
+STEVE:  Free vacation day.  That's right.
+
+LEO:  How does this happen?
+
+STEVE:  Yeah.
+
+LEO:  I mean, really.
+
+STEVE:  I was talking to Benito about this a little bit.  One of the problems that we're seeing is that we're losing the distributed design of the Internet in favor of convenience.  Think of how many - we've talked about it, but not in the context of a critical problem.  Think of how many of the websites now are behind Cloudflare.
+
+LEO:  Oh, yeah.
+
+STEVE:  I mean, and if Cloudflare were to go down, it would take out...
+
+LEO:  Single point of failure, yup.
+
+STEVE:  Yes.  And that's the point is that the Internet was, you now, we've heard this nonsense about, oh, designed to survive an atomic blast.  Well, yeah, right, like there was no - it was so distributed that there was nothing that you could bomb or explode that would hurt those areas that weren't directly impacted by shrapnel.  Everything else would just kind of, you know, route around the problem and continue.  What happened on Thursday demonstrates the degree to which we have lost that because, if everybody was still running their own email servers, you know, I am.  I didn't go down.  I didn't have a problem.  
+
+LEO:  Didn't impact us.  We're Gmail and Fastmail for me, personally.  We didn't even notice it.  And I've never used Teams.
+
+STEVE:  And so if everybody was still operating the way they used to, nothing would have happened.  Nothing.  
+
+LEO:  Yeah.  That's why you don't want a homogenous environment.
+
+STEVE:  And that's the problem, exactly.
+
+LEO:  Yeah.
+
+STEVE:  Is that, you know, I mean, and frankly, if Gmail were to go down.  Look at how many people have a Gmail account.  I mean, if it all somehow could go down, I don't know if it even can.  Obviously Outlook 365 can, globally.
+
+LEO:  You just feel like they shouldn't - it could go down the region.  It doesn't seem like the whole thing...
+
+STEVE:  Yeah, like a bad design.
+
+LEO:  Whew, yeah.  So, I mean, they said it was a software upgrade went bad.  But, I mean, really, what happened?
+
+STEVE:  The only explanation we have is that back in July they did an update to a health monitoring module of some sort, checked out, looked fine, until just last Thursday it didn't false positive.  But something caused this thing to trigger on Thursday on enough servers that they took them - they volunteered to go offline, believing that they were no longer healthy for some reason.  And so they just backed out of the network.  And the balance of load-handling servers couldn't handle not having all those that took themselves offline, and so they collapsed, and the whole system just kind of - just collapsed, you know, like dominos, essentially.  And the more that went offline, the more the load increased on the remaining that were still online, and so they were forced offline.
+
+LEO:  Hmm.
+
+STEVE:  Yeah.  So hopefully, I mean, again, the problem is, and we've seen this, how many times have we said in previous Microsoft messes they didn't lose any customers?  I'm sure this didn't cost them any customers.  Everybody, like, ouch, and picked up the pieces.  And as we always do, we muddle along.  You know, we had a global pandemic a few years ago that, you know, I mean, it was horrible, global.  And most of us are still here, and we just muddle along.  So I don't know what the incentive is for Microsoft.  I mean, they took some reputational damage.  But it's not clear that that affects their bottom line.
+
+LEO:  How many companies are saying, oh, quick, let's look at some alternatives.  I doubt anybody...
+
+STEVE:  You know, the U.S. government is a huge customer.  And they're, like, they got impacted.  But it's like, well, you know, do better, Microsoft.  Okay.
+
+LEO:  Do better.  That's the problem.  I mean, you could say, well, there are competitors.  There's Gmail.  But there's no guarantee that moving to Gmail would not have - would make this any better.  I don't know if...
+
+STEVE:  Oh, and when you've drunk that Outlook 365 and all the 365 Kool-Aid, you're in.  I mean, you've got - the tendrils are so deep into your organization that there's just no hope.  
+
+LEO:  And it's not - you can't multi-home something like this.  You choose one.  You can't say, well, we're going to use Gmail and M365.  That doesn't make any sense.  So you have to pick a winner.  You have to pick one.  Yeah.  It's not going to hurt them at all.  That's the sad fact.
+
+STEVE:  No, it isn't.  And then, so the question is, what drives them to fix it?  Because...
+
+LEO:  Right.  That's Cory's point.
+
+STEVE:  ...you know, maybe they'll...
+
+LEO:  Once you're a monopoly, nothing.
+
+STEVE:  Yup, exactly.
+
+LEO:  Zip-a-dee-doo-dah. 
+
+STEVE:  Okay.  Let's take a break, and then we're going to switch to the second major outage.
+
+LEO:  Surely there's not another - another one?
+
+STEVE:  Last week.  Yes.
+
+LEO:  Honestly, there are so many, including NSA and this morning Apple, that you probably would never get to the bottom of it.  It would just be, by the time you finished talking about them all, there'd be a whole 'nother bunch of them.  I feel like the whole thing - it's hard not to become a doomer here.
+
+STEVE:  There is, like a chickens coming home to roost, like, you know, how many...
+
+LEO:  You've been saying this.
+
+STEVE:  I know.  It's like all of our slop is piling up, and it's beginning to overflow the rim.
+
+LEO:  Yeah.
+
+STEVE:  Okay.  So speaking of network effects, where a massive machine with an incredible number of interconnected moving parts, all having inertia, must suddenly be stopped.  That's a fair overview description of the U.S. commercial air transportation system.  There's a fixed number of planes.  Planes are in the air.
+
+That's the sad fact.  Travelers waiting to board.  Travelers connecting to other flights, baggage being forwarded to its destination, sometimes on flights, you know, other flights leading to the same place, hotel, car reservations, I mean, it is a massive network, all moving.  And you can't stop it.  So in the same way, as with the massive network service delivery system that Microsoft runs, the commercial air travel system only works when all of its component pieces are working like interlocking gear teeth.
+
+So the consequences of suddenly forcing all of the not-yet-airborne planes to remain at their departure gates is, well, it's beyond profound.  And if history's any guide, the U.S., and it did, need days to recover.  Like at least through the weekend.  So what happened was that Friday the entire country, after this ground stop was announced, waited a surprisingly long time, especially considering the scale of the impact, wondering, like, for four hours, without any word what was going on.  I was watching the news live, and everyone was scratching their head, saying, uh, well, you know, we don't know.  So after four hours of mystery, what then the country got was sort of a muddled, confused, and even at points self-contradictory report about the cause of this nearly unprecedented, you know, nationwide ground stop.
+
+When the DHS head, Markwayne Mullin, and Sean Duffy of Transportation, when they finally addressed reporters they could not clearly explain what had happened.  It's really not their fault, though.  Neither one of them are technical types so they were only able to parrot what they'd been told, which did not put them in a good position when the detail-hungry press began peppering them with questions. 
+
+And of course, as we said at the top, due to the current climate, where, like, things seem to be getting wobbly, and AI is, you know, people are worrying about that, the "was this a cyber incident?" question was loudly and repeatedly voiced.  And given what had been explained up to that point, everybody was confused, including those two, who had been thrust in front of the press and, you know, you would think could have at least been expected to definitively answer that one obvious question.  And of course Microsoft's outages were still fresh in everyone's mind and still ongoing in some places.  
+
+So anyway, they mumbled something about, I kid you not, old and little copper wires.
+
+LEO:  Yeah.
+
+STEVE:  Okay.  It turns out...
+
+LEO:  Uh-huh.  They're talking about T-1 lines, by the way, if you, I mean, if you care.
+
+STEVE:  Right.  Apparently this is technology that dates from the late '80s.
+
+LEO:  Yeah.  TDM technology; right?
+
+STEVE:  Yes, TDM technology.  And there are actually, I have a hard time believing this, but I got it verified from a couple directions.  We even have a listener who was one of the guys servicing these 4,000 ground-based radar tracking installations.  In the year 2026, with a global Internet and actual artificial intelligence that works, the nation's more than 4,000 ground-based radar tracking installations, many of them are unmanned, they're just little outposts somewhere, they are interlinked by pre-Internet era analog telephone-grade copper twisted-pair leased-lines with 19.2K baud modems...
+
+LEO:  Oh, wow.
+
+STEVE:  ...at each end.
+
+LEO:  But can I point out, if it got the job done, and it has for the last many decades...
+
+STEVE:  Yes.
+
+LEO:  That doesn't, I mean, it's not insufficient.
+
+STEVE:  The problem is...
+
+LEO:  Remember the lesson of Battlestar Galactica.
+
+STEVE:  Oh, yeah.
+
+LEO:  When the Cylons came, what got knocked out?  All the new stuff.  And the Battlestar, which still had phones with little curly wires connected to the handset, they survived.
+
+STEVE:  That is absolutely true.
+
+LEO:  I don't know if it's instructive, but it's...
+
+STEVE:  What I described is actually the way the system that was first installed in the late '80s is still more or less functioning today.  What that means in practice is that, as much as Russia, Iran, North Korea, China, or anyone else might dearly love to remotely interfere with our air space radar, what we have is far too antiquated to be reachable.  Apparently, unfortunately, including by the modem equipped communication link endpoints which are actually still using 19.2K baud modems.
+
+Okay.  So the latest word is that a single misbehaving router located in Southern Arkansas brought the entire 4,000-plus radar station network to its knees.  The best I've been able to determine is that this router, instead of issuing a unicast ping, meaning addressed to a single remote endpoint, it was either defective or misconfigured to send out multicast pings.  Meaning a ping that all receivers would perceive as meant for them.  
+
+So a multicast ping would normally not be any problem.  Right?  I mean, we have them, and everything works.  But when your network is linked together with 19.2K baud modems, and its bandwidth is already stretched to the limit, it cannot withstand more than 4,000 replies coming back.  I mean, it just collapses, much like Outlook 365.  Essentially, it appears that the FAA's radar network DDoSed itself.  Not through any external means, but internally.  And it would have been so nice if those guys could have at least just said it's not a cyberattack.  I mean, but, you know, they said, well, there's no evidence.  Well, but that sounds like, you know, mealy-mouth, like, well, we're reserving the option for it to be a cyberattack if we need that to be later.
+
+So anyway, all of this weird multicast traffic flooded the network and caused communications to become flaky and prone to failure.  So when that started happening, the FAA got worried, reasonably, and just thought, wow, we don't know what's going on, but we're not able to talk to each other, and our ground-based radar is glitchy.  And so we're just going to shut it down.  We're just going to say no more planes in the air.  We'll land the ones that are up there because we have no choice, but something's wrong.  So out of a reasonable abundance of caution, and, again, considering the current climate with Microsoft still recovering and AI still looming, the FAA just said, okay, no one else take off.
+
+So after Sean Duffy informed us of the "little copper lines," or wires, and then again blaming switches and routers which are just words that he was told to say because they don't know what means...
+
+LEO:  They had thousands of requests over three or four minutes is what - uh-huh.  Okay.
+
+STEVE:  Yeah.  Uh-huh.  So he went on to explain that the network was overwhelmed by the volume of data, not knowing - they didn't know where that volume came from.  But now we think we know.  It was a multicast that should have been a unicast.  So what he said was likely true.  And he also said that newer IP-based equipment that the FAA has already installed stayed up the whole time.  Right.  We don't have a problem, and we're running at normal speeds.
+
+LEO:  Right.  Yeah.  Right.
+
+STEVE:  You know?  Only the legacy hardware failed.  And again, this is consistent with the idea of most of the network links still running at 19.2K baud.  CBS, citing multiple sources, later reported that an update pushed to the network which is run by L3Harris triggered a reboot and then a crash.  Okay.  Maybe that.  I mean, again, we're not getting any real information.  Mullin said the overload appears to have started while the FAA was adding new equipment and patching the existing system.  I did hear that some engineer installed something, and they did it - I can't remember why, there was a reason why it was done during the day rather than overnight.  At night you would think it would be better because, like, less traffic.  But the problem is you have more problems getting support if there is a problem at night, so they do it during the day, and didn't expect this to cause any problem.
+
+So what an anxious nation was waiting to hear was that this was not the result of any malicious activity.  But the most Mr. Mullin would say, again, as I said, sounding kind of weaselly, was that they had no indication at this time that a cyberattack was the underlying cause.  So today we know that it very much appears to have been a mistake made by one node on an already very rickety and finicky archaic network.  The question I have is that, now that Radio Shack and Fry's are both gone, where are they going to get replacement parts?  Don't know.
+
+So were either of these major headline events the result of a cyberattack?  Apparently not.  It seems that we did this to ourselves.  As I said, natural causes.  So, you know, Microsoft has promised to deliver a full after-action report.  I think we have an explanation which will end up being verified.  It just was, in the Microsoft case a collapse of a complex network, which essentially collapsed itself.  And in the case of the FAA, an overzealous, I mean, a mistaken installation with a bad setting on a network that already is running at absolute capacity bandwidth could not tolerate a flood of pings.  And it got, I mean, the people using it thought, uh-oh, I couldn't hear that.  Say that again?
+
+And the radar, you know, reports began getting sketchy, and they just said, well, we can't, you know, this is bad.  And it was global.  I mean, not global, it was nationwide.  And so, you know, global for our nation.  And so they said okay, just stop.  We have to stop until we figure out, I mean, like our radar's going down.  Wow.
+
+Okay.  Last Tuesday was our monthly round of patches from Microsoft. And as I noted last week, one dip does not a trend make.  So we can't read too much into the fact that this month's patch count dropped.  After a continually rising patch count, it dropped below October's, and that made it similar to September's.  So are we truly on the post-max downslope?  It's going to take a few more months to see.  But what happened?
+
+Microsoft fixed 1,095 vulnerabilities across Windows, Office, SQL Server, and their developer tools.  The release document lists 1,644 entries, but 258 are Azure Linux package updates, and 291 are republished Chromium fixes for Edge, so those are not counted in the total.  There was one zero-day, that's great, we had a whole handful last month.  Only one zero-day.  Of course then Nightmare Eclipse dropped one, but we'll get to that in a second.  And that was 2026-124194, which was a Microsoft Outlook spoofing vulnerability that is being actively exploited.  It's rated Moderate with a CVSS of only 6.5, and the advice is to patch it first if you have an opportunity, you know, like some opportunity to, like, get involved in the sequence in which you apply patches.  No vulnerabilities were publicly disclosed in this case before patches had shipped.  So updating quickly protected everybody.
+
+Among those 1,095 security vulnerabilities, 64 of them, so 6%, were rated as critical.  There was an Active Directory Domain Services RCE (remote code execution) with a CVSS of 8.8, an Exchange Server RCE at 8.8, a Windows NAT RCE at 8.1, a Windows Secure Channel, those are bad, but this was a CVSS of 8.1.  And that was a Secure Channel RCE, by the way.  The biggie had a CVSS of 10.0, which, as we know, it's hard to get.  It's an Entra Device Registration Elevation of Privilege Vulnerability.
+
+Its official page over at cve.org confirms its criticality and that it's 10.0, saying, "Authorization bypass through user-controlled key in Entra Device Registration allows an unauthorized attacker to elevate privileges over a network."  So, you know, again, given its, as I said, difficult-to-achieve CVSS of 10.0, I would imagine that Entra users, hopefully everybody already patched it.  If not, you definitely want to focus on that. 
+
+Visual Studio Code had a pair of flaws, a security feature bypass with an 8.8 score and a remote code execution at 8.6.  And beyond those there were many elevation-of-privilege flaws in Windows Installer, Kernel, Print Spooler, and Winlogon.  And mostly those were at 7.8, so not supercritical.  
+
+If we sort by exploit type, 536 were elevation of privilege, 297 remote code execution, 156 information disclosure, 46 denial of service - which, you know, just means you can crash something.  27 were security feature bypasses, 22 spoofing, and 11 tampering.  You know, and it's possible amid all of this to overlook.  But 297, nearly 300 of what were fixed just now were remote code execution, and 536 were privilege elevation.  Chain any two of those, any one from each group, an RCE and a privilege elevation.  And, you know, you're running your code as root.  So these are really serious problems compared to the normal number that we used to see back in the quaint old days before AI arrived.
+
+If we were to sort these by product, 65, the most of them, were found in Word.  And maybe this is one reason that we are on a downslope, the fact that Windows was no longer the leader here.  Now we're getting out into the apps.  So 65 were in Word, 64 were in Excel, 53 were in SQL Server, 37 in Windows Advanced Rasterization Platform, Windows Installer had 36 problems, Windows Graphics Kernel 35, Windows Kernel itself only 28.  Only 28.  So, yeah, like Word was almost three times that many.  So we may be seeing a shift in where the problems occur.  SharePoint had 27, and Windows DNS 22. 
+
+So the good news is, I doubt we are going to grow accustomed to fixing nearly 300 remote code execution vulnerabilities every month.  You know, there just cannot be that many of those.  And it must be that Microsoft and others will be vetting any newly released code through some serious AI vulnerability screening before it goes out the door in the future.  So I think they're going to get ahead of this and that we're going to see this drop.  And certainly it pays to do this at least once, like fix everything, and then don't mess it up again so you don't have to revisit the code again.  Okay.  We're at an hour, Leo.  Let's take a break, and then we're going to dig into Nightmare Eclipse.
+
+LEO:  All right.
+
+STEVE:  So Nightmare Eclipse, whose real name we now know is Abdelhamid Naceri, struck again.  It wouldn't be a Patch Tuesday in 2026 if it wasn't visited by the hacker who calls himself Nightmare Eclipse - and a few other pseudonyms.  As we know, he deliberately drops his zero-day bombs on Patch Tuesdays to maximize their effectiveness.  Sadly, the damage he hopes to do to Microsoft is indirect since it's the users of Microsoft's products who pay the price if his weaponized exploits are used against users of Microsoft software.  None of this really makes any sense.
+
+Ars Technica headlined their coverage of last Tuesday's latest bomb with their headline "Windows 0-day dropped by disgruntled researcher hands hackers System rights."  And the subhead they wrote was "SignDrop exploit lets local users gain all-powerful System rights."  So Ars Technica explains, writing:  "Nightmare Eclipse, the pseudonym of a researcher with an ongoing, very public beef with Microsoft, has dropped yet another Windows zero-day. 
+
+"On Tuesday, Nightmare Eclipse disclosed SignDrop, a vulnerability that gives local users full System rights on some versions of Windows.  The vulnerability resides in the Common Log File System (CLFS), which Microsoft describes as a 'general-purpose logging service used by software clients running in user-mode or kernel-mode.'  By forcing a privileged process such as Windows Defender to open a crafted CLFS container, an attacker with ordinary user rights can abuse the privileged file creation to elevate privileges to System. 
+
+"The attack exploits the interaction of CLFS, Windows Defender, and Windows file permissions.  The exploit uses Windows Defender to open a log file created by a standard user by calling ServerMpUpdateEngineSignature, a legitimate Defender function for processing antivirus signature updates. 
+
+"By manipulating Windows Object Manager symbolic links" - and I just want to say, this is a sophisticated hack, so it's sad that this guy's talents are being used this way.  "By manipulating Windows Object Manager symbolic links, the attacker causes Defender to open the CLFS container in the security context of the antimalware engine," meaning Defender, which is system privileges.  "If an associated authentication file is missing, CLFS creates it using Defender's System privileges.  Because CLFS assigns the newly created file the Discretionary Access Control List" - known as a DACL - "of the original file, the attacker may gain access to a file created with System privileges, allowing the file-creation operation to be abused as part of a privilege-escalation attack."  I mean, it's kind of brilliant.
+
+"Ironically, the vulnerability stems from a security measure" - I love this - "Microsoft introduced in October 2025 to prevent attackers from exploiting other vulnerabilities in CLFS."  In other words, this isn't been a problem historically.  A little more than a year ago, like 13 months ago, this got added, and this created the vulnerability.  And this is my point about leaving stuff alone.
+
+"Nightmare Eclipse wrote:  'If everything is chained' - this is Nightmare Eclipse's voice now speaking.  'If everything is chained correctly, funnily this legit security mitigation can be used against itself and allow an elevation of privileges. Everything is done properly by Microsoft here, but the logic allows abuse.'  The researcher continued:  'What makes it funnier is the fact that it can be used against any antimalware engine to bypass their self-defense (or their tamper protection) mechanism as you can trigger arbitrary file creation in the context of their own antimalware process.  So from the perspective of their kernel drivers, the file creation request is coming from their own legit process so it passes.  This makes this vulnerability unique as it can in turn be used to turn off any antivirus or endpoint defense, EDR.'
+
+"Nightmare Eclipse," writes Ars Technica, "said the exploit worked against Windows 11 26H2, Windows 11 26H2 Experimental, and Windows Server 2025 Experimental.  People can see if their systems are vulnerable by checking the CLFS authentication mode.  If it's in learning mode or enforcement mode, then the system is vulnerable, and the proof of concept supplied in the post should spawn a SYSTEM shell.
+
+"Their researcher that Ars always uses, Will Dormann, said in an interview that he has been able to reproduce the exploit and that it works as described, but not on all versions of Windows 11.  There's a catch, he said:  'The requirements are important in that it seems to require Windows 26H2, and one that has existed for more than 90 days, it seems,' he explained.  'That is, you can't just take a new 26H2 system and install updates and have it work.' 
+
+"For a system to be vulnerable, Dormann said, the HKEY_LOCAL_ MACHINE\SYSTEM\CurrentControlSet\Services\CLFS\Authentication\ Mode value must be a zero or a one."  Of the many machines Dormann uses, only one met that requirement. 
+
+"Microsoft does staged rollouts of Windows updates, such as 26H2, so it's not clear how many people have it."  They wrote:  "You can check by running the 'winver' command.  In a statement sent after this post went live, Microsoft said it was investigating the write-up and had no evidence the vulnerability was being exploited in the wild.  The company also said Defender blocks potential exploitation attempts."  Which is interesting.  Did that happen since?  I mean, we know that Microsoft does their monthly updates, but we also know they're able to use short-term mitigations implemented through Defender in order to block things maybe like this.  So they may have been able to push a quick update to Defender in order to, like, immediately answer and address this issue.
+
+Now, I just want to say, I fully realize that I'm just a cranky old crank.
+
+LEO:  Well, now, wait a minute.
+
+STEVE:  No, it's true, Leo.  I program in Assembler, so it's hard to discount that.
+
+LEO:  Okay, all right.
+
+STEVE:  But I've been saying that the situation regarding Windows 10 is virtually perfect through this bizarre alignment of the planets.  And here's another perfect example of why:  Microsoft stopped adding crap that breaks Windows 10 years ago, once they switched over to breaking Windows 11.  This latest zero-day is something Microsoft, as we just heard, recently did to Windows 11 that introduced an extremely subtle but serious security vulnerability.  So we have a situation where they're no longer messing up Windows 10, but they're still patching it like mad, thanks to AI.  And they will be for at least another year and perhaps longer.
+
+By next October, when their most recent free support extension is due to expire, and I have a feeling that we're going to get another extension because the price of RAM is preventing anyone from upgrading their systems, which, you know, they require, if you're running Windows 10 on hardware that won't run Windows 11.  So we're going to have more than a year of massive AI-enhanced vulnerability patching of Windows 10 without anything new being added to reduce its security.  I believe that the likely result will be the most secure, mature, and stable operating system Microsoft has ever made  most likely thanks to them abandoning it, and then AI coming along and fixing it.  It's perfect.  It's what you want.
+
+LEO:  Yeah.  Let's keep going.
+
+STEVE:  And as for Abdelhamid Naceri, you know, when we covered this guy's self-doxing a while back, I noted that he was looking for employment, which is sad.  I mean, it's sad...
+
+LEO:  This is not the way to get a job, dude.
+
+STEVE:  Exactly.
+
+LEO:  Yeah.
+
+STEVE:  You know, I wondered at the time what ethical enterprise might ever consider hiring such a person.  And in fact, since then, thinking about this further, any aboveboard company that might hire him would likely be placing themselves in direct legal jeopardy by knowingly employing someone whose past behavior they would pretty much have to know about.  If this person were then to do something untoward while under their employment, I would imagine that lawyers could make a real meal out of that one.
+
+LEO:  Yeah.
+
+STEVE:  So, you know, the guy's really screwed himself.  So I mean, the only job he's going to get is going to be underground, you know, with some sort of hacking group.
+
+LEO:  Mm-hmm.
+
+STEVE:  Okay.  I understand that I'm a broken record on the issue of never needlessly exposing any remote authentication service to the public Internet.  That's like one of my things.  And even though we just encountered last week yet another example of this with that recent failure of SSH through that SSHole vulnerability, where any overly long password would authenticate a user to any Linux account that was supposed to deny all login, which are like many important system accounts, typically, because no one's supposed to log into that.  No, it never hurts to show that something so bizarre as that one, even that is not a one-off.  So here we are again today, just a week later, with another fresh example to demonstrate why you must never needlessly expose - and I mean needless because there are ways you can do it otherwise - any remote authentication service to the public Internet.
+
+Last Thursday, TechSpot's headline was "Synology patches a critical NAS flaw that could let attackers in without logging in."  Gee, imagine that.  TechSpot's subhead was "No password, no problem:  attackers could read files, write files, and crash a NAS remotely."  So they explain.  "Despite recent controversies over its corporate policies, Synology still holds a large slice of the increasingly popular NAS market.  When its devices are hit by dangerous security flaws, customers should take note.  Hackers and cyber-criminals certainly will. 
+
+"A newly published security advisory disclosed two serious vulnerabilities in DiskStation Manager (DSM), which is what all Synology users use, the Linux-based OS used in Synology NAS products, one of them rated critical.  The storage maker warned that the flaws could be abused to remotely access and attack vulnerable devices, giving cyber-criminals - or rogue AI agents, for that matter - an easy avenue to wreak havoc on users' data and local IT infrastructure.  Synology rates the SQL injection flaw 'critical'" - this is Synology's own rating - "'critical with a 9.8 out of 10 score.'  Right up there.  'The flaw could be abused to remotely access and attack vulnerable devices.' 
+
+"The advisory focuses on two vulnerabilities, tracked as 76954 and 85101.  The first is a SQL injection bug in DSM's Auth API that lets remote attackers read or write arbitrary files, or carry out denial-of-service attacks.  The second was found in DSM's rsync tool that could let attackers bypass authentication entirely to read specific files, write arbitrary files, or launch 'limited' DoS attacks. 
+
+"Synology rates the SQL injection flaw as critical," as I said, "with a 9.8 out of 10 score in the CVSS system.  The rsync bug is classed as important, with an 8.6 CVSS.  Both can be exploited remotely, without logging in, to attack vulnerable devices.  Synology disclosed them roughly a month after releasing the DSM updates that fix them, a common practice that gives users time to patch before the details go public."  And I know that - I have two Synologies, and they don't often agree on the need to patch.  You know, one of them is sluggish.  But it gets there. 
+
+"The NAS maker shipped the fixed DSM versions in October 2026, last month, and the company now considers the issue 'resolved.'  Users with automatic updates may already have the patch, but those on manual update policies should definitely check for new DSM releases.  Fixes are available for DSM 7.4, 7.3, 7.2.2, and 7.2.1."
+
+So I love my Synologies.  I really do.  I am so sold.  I was using Drobo for a while.  And when Drobo themselves kind of went belly-up, I thought, okay, everybody says Synology's good.  You did, Leo.  You love Synology.
+
+LEO:  I'm with you, yeah.
+
+STEVE:  I am continually impressed by how well they operate; and, needless to say, there is, for me, zero unfiltered access to any of their ports from the public Internet.  It can be done if you care to.  The security, I will say it again, not for the last time I'm sure, the security of remote authentication should never be relied upon.  It doesn't work.  The evidence says it doesn't work.  So enough said for now.
+
+Okay.  So now get a load of this personal adventure.  I awoke two days ago, Sunday morning, to the very unwelcome news that my shiny new three-year lifetime IdenTrust code-signing certificate has been mis-issued and would be revoked at 4:00 p.m. yesterday.  4:00 p.m. Monday afternoon.  Now I realized, because I got the revocation email from their automated system, that they meant Eastern.  Which is, you know, not that it matters much, but I probably would have been using those three hours.  So, what?  I had questions. 
+
+Regardless of anything else, as an aside, the timing of this could hardly have been any worse, since I've had my eye on the approaching expiration  this Thursday, in two days  of my existing DigiCert code-signing certificate.  My plan was to switch over to my IdenTrust certificate, urgently, once this week's podcast was behind me.  I know that Thursday DigiCert is no longer valid.  I had got my three-year run from it.  And remember that I had - oh, well.  So what happened was that was my plan.  I had previously, months ago, because I've had this IdenTrust cert since I got it in mid-February, I had manually already re-signed all of GRC's freeware so that this new certificate would start earning a reputation with Microsoft's Defenses.
+
+But GRC's on-the-fly commercial software signing of SpinRite and the DNS Benchmark, it's still been using DigiCert's certificate specifically because I wanted to wait until Microsoft had settled into seeing and being happy with the use of this new certificate which was obtaining massive visibility among Windows users thanks to its being used on all of GRC's freeware.  I mean, I haven't looked recently, but ValiDrive alone is downloaded more than a thousand times a day.  So unfortunately, that Sunday morning email informed me that that certificate that I had been re-issued in February, and I've signed all my freeware with, would be revoked the next day at 4:00, or 3:00 my time.
+
+Okay, now, the good news is, among all this bad news, the IdenTrust folks themselves have been even more amazing than they were last time that I worked with them, back in mid-February when, remember, I deliberately purchased this new certificate nine months ahead of our current DigiCert certificate expiring, you know, in two days.  I made that early purchase because I wanted to obtain a code-signing certificate with a three-year life.  You know, that was being shortened by the CA/Browser Forum decree on March 1st of this year.  Our podcast listeners heard the story of my adventures establishing a new trust relationship with IdenTrust, which involved me needing to fill out lots of forms, and have notaries do things, and even needing to have our corporate CPA formally attest to GRC's identity and to his having a longstanding relationship with us.
+
+What I learned during a flurry of email with IdenTrust's people Saturday, I mean, this is not good news for them either.  They were on this.  Back in February, IdenTrust's certificate generating system had failed to add a serial number into the Subject data of the certificate they issued me.  This was not the certificate's serial number, which all certificates must have, and this one does have.  That was there, and the certificate they issued was entirely valid.  But inside the Subject specification where data such as Gibson Research Corporation, Laguna Niguel, California, USA, lives, there is supposed to be an additional gratuitous serial number.  And it's not there.  That's true.
+
+So, okay.  So first of all, it could hardly matter any less; right?  I mean, it just - what?  Who knows even why it's there?  Just because the certificate Nazis decided let's add a certificate to the Subject data for some reason.  Maybe it prevents something, but you don't even have to have it.  Okay.  The formal specification is unclear about its need.  It is not required for the type of organization validation (OV) cert that I purchased from them in February.  It's only required for EV certs.  And sure enough, my DigiCert EV code-signing certificate does have a serial number embedded among its Subject data.  But that's because it's an EV cert, which my new replacement IdenTrust certificate was deliberately not because, well, we know.  The value and benefit of EV certs has been dramatically diminishing through the years, to the point that they are now just a wasteful extra hassle.
+
+For one thing, or first of all, our web browsers decided to stop showing any extra "goodness" for them when they were used for TLS connections.  You know, it was understandable in retrospect because consumers didn't have any idea what that "green" background in the URL field even meant.  And malicious sites were able to obtain EV certificates, so the decision was made to stop showing anything at all because it was just confusing people, making them think something that wasn't true.  And then more recently, as we know, Microsoft's increasingly stringent malicious code defenses also stopped offering EV-signed code any extra benefit, you know, and no benefit of the doubt because you were signed by EV, and for the same reason:  Malware was showing up carrying EV signatures.  So that whole idea was just kind of a bad idea for, as it turns out, for the whole certificate world.
+
+DigiCert, which has now switched entirely to a "subscription" model, as so much of the rest of the world.  But certificates?  Really?  Yes.  They now ask what I consider to be a scandalous $972 U.S. per year for the privilege of supporting their EV code-signing profit model, and they ask $696 every year for their lower-grade OV code-signing certificate, which now works just as well as an EV because no one cares about the E.  So this, I don't know, four dollars short of $700 for attesting to the validity of my code-signing certificate, which costs them exactly nothing on an ongoing basis, well, I consider that unconscionable.  And that's what sent me searching for an alternative and brought me to IdenTrust last February. 
+
+And just now I tried to go to IdenTrust to get their cost, their comparative code-signing certificate.  But as I wrote this yesterday morning, and I've been checking since, their entire code-signing site and infrastructure is currently down.  It's offline administratively due to the discovery that they failed to add the unneeded serial number to, Leo  wait for it  two certificates.
+
+LEO:  Wow.
+
+STEVE:  Mine and someone else's.  I was able to use Google's search cache to see that IdenTrust's price is $225.  Given that it doesn't matter at all who signs one's certificate, so long as their signatures are trusted by every operating system, as IdenTrust's are and have forever been, why would anyone pay more than the cheapest certificate you could find?  "Inertia" is my only explanation, coupled with huge corporations not caring.  And just, you know, or maybe getting a whole bunch of other services that DigiCert offers, and they do.  And so just saying, well, you know, we already have an account, so let's have them sign our code-signing certificates, too.  Okay.
+
+As of Monday morning, IdenTrust had already reissued the certificate I bought in February.  That took an instant.  But as I'm writing this, I do not yet have the replacement certificate because they will not provision it, even though it's been issued, and I've got my three years, that was one of my questions to them on Sunday was, hey, I bought this in February so that it would live for three years.  Can I keep that?  And they said, as long as it's reissued immediately, before that 4:00 p.m. on Monday, then yes.  That happened yesterday morning first thing.  I'm good.  But I don't have the certificate because they cannot, they're not willing to - and, I mean, they've got to play by the rules; right?
+
+We know about the CA, you know, the CA/B, the CA/Browser Forum.  They're not willing to provision it from their system until their stem-to-stern exhaustive internal audit of every certificate issued has been completed.  And till they're able to understand how this happened and fix it so that it can't ever happen again.  So what happened Sunday is that they already knew of the other certificate, there's actually a bug report in Bugzilla, and the gal that I was talking to at IdenTrust said that my certificate would become famous, but she didn't say famous, I'm saying that, because it'll be added as the other of the two that were known to have been mis-issued.
+
+So they need to, you know, it was missing its serial number.  When they found that other one for which that was true, they then did an audit, and my certificate popped up two days ago, on Sunday.  The other lonely certificate that had escaped their system without its serial number.
+
+So, you know, I keep saying that that the serial number is unnecessary.  But that's where things become somewhat murky.  Even though the certificate is an OV, it chains up to their code-signing root through an EV intermediate.  So that may be why all this happened.  And that actually may be why something weird happened with their system.  It was kind of a weird something that they weren't prepared for.  Or perhaps it's because even OV certificates need to be underpinned by EV-style organizational validation.  Mine was, and I had to go get my CPA to sign an affidavit.  So those are all the hoops that I was required to jump through last February. 
+
+Whenever the case, they said maybe yesterday that they'd be able to provision my certificate, or maybe this morning.  Well, it's this afternoon, and it hasn't happened yet.  So, and the problem I have here is that code-signing now must be in an HSM, where my certificates are, both the new IdenTrust and the old DigiCert.  DigiCert knows me, but wants to charge me $700, which I'm hard-pressed just as a matter of principle.  I could probably get a certificate issued by them quickly because I've got an established relationship.  I've got a certificate issued by IdenTrust with whom I established a relationship in February, but they can't give it to me.  And there's no time.
+
+They were even willing to give me a free - they did on Sunday give me a free certificate from SSL.com, except that there's no time to jump through all the hoops that are necessary to prove who I am and sign and notarize and everything.  So that doesn't work either.  So I'm just, basically, I'm holding my breath at this point that before the boom gets lowered on the DigiCert certificate on Thursday, that IdenTrust will be able to provision the certificate that's waiting for me there that's got the serial number in it, in which case I'll be able to sign code.  But we may have a code-signing outage at GRC.  But probably wouldn't last, you know, it wouldn't be long-lived, even if it did happen.  And I'm not sure it will because...
+
+LEO:  What happens if people have already downloaded the app and are running it now?  Nothing?
+
+STEVE:  Should be all fine.  I asked that question, too.  It's weird because you would think that a revocation would show up like in code that was already signed.  But I'm told it doesn't.  If the certificate was valid at the time that it was used to sign the code, then it remains valid.
+
+LEO:  Oh.
+
+STEVE:  So, and we know that that's true of expiration.  I knew that because I've had, you know, code that I signed 20 years ago on certificates long since gone, and they still show valid because I had a timestamp server attest, at the time of the signing, which then shows that the certificate was valid.  Revocation seems different to me, but I was told no, it'll be fine.  So wow.  Interesting.  Not the way I expected to spend yesterday and, well, actually Sunday because, I mean, it was like, oh my goodness, what do I do?  IdenTrust has been great.  And in three years from now I'm going back for more because I have no problem with them and the way they handled this.
+
+We know that mistakes happen.  They couldn't have been any more gracious and, you know, done everything that they possibly could.  I talked to a manager of the reprovisioning system on Sunday afternoon, and I got down into the weeds with questions that he couldn't answer.  It was kind of funny because he said, well, actually I'm a manager.  So that's why you're talking to me...
+
+LEO:  I don't know nothing about - I'm just in charge.
+
+STEVE:  So he says, can I have one of my guys call you first thing in the morning on Monday?  I said sure.  And the phone rang.  And that's, you know, like we immediately reissued the certificate.  So it's safe.  It's done.  I don't have to worry about losing my three years.  They were even willing to give me three one-year, what do you call it when it's like - shoot, I almost had the word.  Like to allow me to buy this thing from SSL.  They were willing to give me three of them to make up for the fact that now certificates are all one year.
+
+LEO:  Oh, that's nice.
+
+STEVE:  Oh, no, I mean, IdenTrust was wonderful.  And they have to, you know, the moment they know that there's a problem, they have to immediately shut down.
+
+LEO:  Yeah.  Yeah.  They don't want to...
+
+STEVE:  And how many other mistakes have we covered through the years...
+
+LEO:  Oh, where people just ignore it, yeah.
+
+STEVE:  Yes.  Yes.  All of the CAs that just hope nobody will notice.  And then somebody does.
+
+LEO:  Good for them.  Good for them.
+
+STEVE:  Yeah.  So yes, good for them.  Okay.  We're going to talk about this breakthrough after this next break in something I just - I need to have a little divergence here, you know, put up with this.  I think you'll get it that something serious happened at the MIT AI lab.
+
+LEO:  Okay.
+
+STEVE:  Which probably there's a little controversy associated with it, but probably changes the direction of the way we evolve AI.
+
+LEO:  Wow.  Well, I can't wait now to hear.  All right.  On we go.
+
+STEVE:  So what is weight space programming?  We all know that this podcast is not directly about AI.  TWiT has Intelligent Machines podcast for that.  But AI is obviously rocking the boat of everything we do on this podcast regarding cybersecurity.  And so for that reason, and just for the sake of my own edification, I previously invested a bunch of time working to understand AI as much as I could and sharing what I've learned about it along the way.  So when something truly fundamental and significant happens in AI, since we now have a foundation for putting such events in context and understanding them, I'm going to take a moment to keep everyone current.
+
+Such a thing recently came to light with the publication of research out of MIT's AI Lab which has made a rather amazing AI-enabled breakthrough in understanding and deliberately modifying the hundreds of millions of weights within full-size neural networks. 
+
+As we've covered before, pretraining is the process of training a model to predict next tokens by using gradient descent to tweak the values throughout a huge network to improve its prediction.  That process ingests a massive volume of language.  And then, after training, which requires millions of dollars of compute, the result is a large model that models the language contained within the corpus it was trained on.  But that model does not yet have any "behavior."  So various forms of post-training are then used to then imbue this model with behavior.  Before that, it is behavior-free.  It's just a statistical model.  But, you know, this behavior turns it into a conversational chatbot, which produces response that humans and sometimes other already trained models judge to be best as part of this whole feedback mechanism to keep training this. 
+
+Okay.  So the most important takeaway here is that at no point in any of this is there any attempt to understand the values of the many hundreds of billions of individual high precision floating point weights inside the model.  We just stand back, and the magic somehow happens.  Even when ablation is used to remove behavior that has been imprinted onto a model through what's known as LoRA, low-rank adaptation, low-rank because not that many weights are changed.  Those removing unwanted behavior, such as a model's refusal to answer some questions, they do that by observing the activations within a model while the model is refusing and then imposing a nullifying change to keep those activations from occurring.  But again, no attempt even there to actually understand the "why" of the weights.  The model is simply forced to reveal them, the important ones, to that refusal, at which point they can be nullified.
+
+What MIT has successfully accomplished is an AI-enabled breakthrough in large language model weight understanding.  They're using one AI model to understand and deliberately alter the weights in another.  In their research paper the MIT researchers demonstrate that LLMs are surprisingly competent at understanding and deliberately editing the weights of another network.  To me this seems likely to keep the AI doomers up at night.  I'm going to share just the TL;DR at the top of the paper which they posted last week, just to give everyone a sense for this.
+
+So the four MIT AI researchers wrote:  "We find that frontier LLMs are surprisingly good at natively reading and writing neural network weights much like code, sometimes with tools such as a Python kernel and sometimes from the raw weights alone.  These results show sparks of Weight-Space Programming, which may extend beyond what we'd expect from humans or conventional algorithms.  This might be a big deal for both optimization and interpretability. 
+
+"Just by looking at the raw weights, GPT-6 Astra can tell what a network was trained to do.  And without any environment feedback, it has no trouble writing, from scratch, small game-playing networks that outplay networks trained with PPO, which stands for Proximal Policy Optimization, which is a technology that I think it was OpenAI came up with for this sort of - for, like, game-playing optimization.  So no problem writing from scratch small game-playing networks that outplay networks trained, essentially classically trained networks for 100 million steps, 100 million steps of game play training.  
+
+"Likewise, when asked to make Qwen3.5-0.8B better at math without using gradients, Astra identifies an issue in its weights causing reasoning loops that Qwen's own model card warns about, and fixes this by natively editing 0.016% of the weights.  With the same sampling settings, this weight correction raises Qwen's performance on the MATH-500 benchmark from 7.9% to 48.1% and generalizes out of the box to instruction following, raising IFEval (the Instruction Following Evaluation benchmark) by a factor of three. 
+
+"All of this is possible without Astra to write training loops.  It uses its reasoning to figure out what each part of a neural network computes, or should compute, and changes the weights accordingly, much as a programmer reads and edits code.  We call this concept Weight-Space Programming, treating the weights as a program to be read and written. 
+
+"Throughout the history," they conclude, "of deep learning, we encoded our simplistic inductive biases into tiny symbolic optimizers like Adam or Muon.  This is changing.  Our neural network weights will soon be natively optimized by LLMs that deliberately reason about their weights."  And that's the beginning of a long blog.  I've got the link to it in the show notes for anyone who's interested.  And if a chill just went down your spine, that's because you've understood the essence of what this means.
+
+LLM technology is far beyond human understanding at the level of its weights.  Hundreds of billions of parameters?  We can't even truly conceive of that quantity, let alone the meaning of the various values of that many weights.  Yeah, we managed to create it, and then we trained it through a process that's sometimes referred to as "growing" an AI.  But by their own frequent admissions, even those who do this do not fully understand how their own creations work.  We use what amounts to brute-force training to bootstrap an LLM into something, and no one is sure exactly what.  But out of that we then managed, we have managed, MIT has managed to cobble together a reasoning model.  And it turns out to be able to reason about its own model weights - which, as MIT's researchers have shown, can be used to improve the weights carried by existing models and to even create outperforming, existing outperforming models from scratch.
+
+So anyway, there is a lot more in their paper and in the news reports.  So as I mentioned before, there's a little bit of controversy about this, which is interesting.  But that always happens when you shake the foundation that's already been established.  And this is foundation-shaking.  Many of the people who have seen this believe that it will change everything.  And to me it makes sense that it will.
+
+A brief note on the SpinRite front.  What we're calling SpinRite-on-UEFI project, which will become SpinRite 6.2, that project is proceeding with gratifying speed.  When I wrote this yesterday, I asked Claude  and it's difficult for me to not say "who" is serving as my project manager.  Claude is serving as my project manager for this work and helping me to keep track of everything.  I asked for a count of machines that have been reported to successfully boot into SpinRite from UEFI firmware, versus those that we are still working on.  And this is now a day out of date, and things have been moving so quickly that the numbers are no longer any good.  But essentially 44 in total, completely heterogeneous collection of machines are successfully booting; and among our testers, four we still have are tripping us up.
+
+And there's something about the late model AMD Ryzen processors which we've not yet nailed.  But this is really moving quickly, and the testers are having fun.  And essentially there's no showstoppers.  I expect that when I check in next week, I wouldn't be at all surprised if we are running on everything everybody has.  So we're just about there.
+
+And I did want to share one piece of feedback because there's an interesting inversion that surfaces from this question, that although the answer's kind of obvious, the way of thinking about it I think is interesting.  A listener of ours, Eric Michael, he said:  "Greetings, Steve.  I listened to Episode 1103 and your commentary on encryption 'Fast Mode,' where every third block of a file is encrypted.  How is this fundamentally different from modern ransomware, which frequently encrypts only portions of files because that's sufficient to render them unusable? 
+
+"We do not see tools capable of keyless recovery of ransomware-encrypted files, despite substantial portions of those files remaining unencrypted."  He said:  "I agree that 'Fast Mode' does not provide the same cryptographic protection as properly implemented full-file encryption.  However, if the practical objective is to prevent access to usable files without the encryption key, does encrypting every byte actually provide a meaningful advantage over encrypting just enough to make the files unrecoverable? 
+
+"Ransomware operators have effectively demonstrated that partial encryption can achieve that objective.  It seems to me that the same principle applies to 'Fast Mode,' even if it falls short of full encryption from a cryptographic standpoint.  I look forward to your thoughts.  Longtime listener and SpinRite owner, Eric."
+
+So, okay.  There's an interesting lesson that a thoughtful answer to Eric's question can teach.  The reason partial encryption in the ransomware scenario differs from partial encryption in the personal data storage instance is the differing needs of their users.  The need in the ransomware scenario is for the data's rightful owner to recover all of the lost data, whereas the need of the owner of data in the personal storage instance is to prevent any of their data from leaking.  And those are very different requirements.
+
+We don't know how large the individual blocks of data might be where this thing, this fast-mode, all we know is that it's every third block it encrypts.  Any key length of AES cipher uses a 128-bit or 16 eight-bit characters block.  But the lazy encryption, or fast encryption, might have been by storage media sector blocks.  So, you know, 512-byte sectors.  But regardless, looking at someone's archive, for example, of email, where only one third of the total was gibberish, that would still reveal a great deal of potentially compromising information and would rightfully horrify anyone who was assuming that they were being protected by, you know, "military grade" whole-device encryption, when in fact that was not there.
+
+So I do think that there is a difference between a ransomware bad guy encrypting a third of a victim's data, and someone saying, well, you could run this encryption fast.  And if it's only a third being encrypted, there's still a lot of information leakage.  Okay.  So Leo, let's take our final break.
+
+LEO:  Okay.
+
+STEVE:  And then we're going to dig into, I mean, another, we've already talked about AI and this potentially groundbreaking innovation from MIT.  Here's another one, the idea that we can actually finally prove to a mathematical certainty that code is correct and bug-free and does what we want.
+
+LEO:  Wow.
+
+STEVE:  Yeah.
+
+LEO:  What a show this has been.
+
+STEVE:  So, yes.  Last Tuesday, a week ago, November 10th, Google DeepMind published a research post titled "Introducing AlphaProof Code:  a breakthrough in verifying complex software at depth."  Okay.  So a little bit of background.  And this is, I warn you, going to kind of be a conceptual thinking piece here.  For anyone who has spent their career around software, what Google is claiming reads almost like science fiction:  AI agents, guided by a small team of human experts, produced a true mathematical proof that the actual compiled machine code - because that's what it used, it didn't use source, it used the machine code - of Signal's core cryptographic library delivers four specific security guarantees:  forward secrecy, authentication, post-compromise security, and handshake secrecy.
+
+These were implemented in two parts of LibSignal:  the PQXDH handshake - which we talked about previously when Signal added quantum to their existing Diffie-Helman - and the Triple Ratchet.  And again, as I said, this was all done, this was validated at the compiled machine-code level.  I'm not going to get into the details of those four security principles, since even though it's terrific that what was believed to be true and correct of them has now been proven to a mathematical certainly, the real story here is that extremely complex cryptographic code COULD actually be proven to be correct, which is huge.  And it's, well, we know about bugs; right?  It's unimaginably important.
+
+The other nuance worth mentioning is that it was not Signal's various protocols, nor even its source code, as I said, that was analyzed.  The proving system worked from the machine code that was running on the phone that Google used.  This allowed its proof - oh, and this is a static analysis.  It didn't, like run the code and watch it.  It dumped out the program and then analyzed it.  So this allowed the proof that they were able to generate to encompass not only the protocol, and not only the source code that was used to implement the protocol, but also the compiler that was used to turn the source into machine language, which the machine would then execute.  So it's as low as you can go, and it cuts out all of the intervening opportunities for there to be an error.
+
+And it was not simple to do this.  The proofs that were developed total about 6.5 million lines using the Lean proof language.  A five-person team accomplished this in four weeks, and Google's point of comparison is that verification at this depth has historically taken teams of experts years, when it could be done at all. 
+
+Okay.  So this brings us to what I want to spend the time on today, which is why has this been so hard for so long?  And I guess the idea is kind of obvious; right?  That is, the idea of doing this.  The dream of proving, meaning mathematically, with certainty, proving the correctness of a program, well, it's as old as the world of programming itself.  Yet for 60 years that dream has been stubbornly inaccessible in the case of real-world software.  And when you stop to think about it, the idea is not even on anyone's radar.  We don't talk about it; right?  I mean it's not something - it's like, oh, we've got to go find the bug.  It's not even, like, there's no idea that it's possible to prove something is bug-free.  It's just so out of reach that no one even teases the idea. 
+
+And I don't know if I can even explain how much I dislike the glibly rattled-off statement which we hear, you know, and I mentioned before, "all software has bugs."  You know, I guess the reason it irks me so much is that it's used as a justification and an excuse for giving up on making code as perfect as it can be.  The sentiment is, well, it's good enough, and we'll fix it when problems are discovered in the field, which is the experience we all have.
+
+Okay.  So what's the problem with formal code verification that has made it so difficult that no one even considers it a possibility?  I mean, except way out.  Everything we do to gain confidence in code, when you think about it - unit tests, code reviews, static analysis, fuzzing, penetration testing, bug bounties  all of that is actually a form of sampling, compared to rigorous proving; right?  It's a form of sampling.  We try some inputs, and we see what happens.  A famous computer scientist, Edsger Dijkstra, expressed the limitation perfectly back in 1970, when he said:  "Program testing can be used to show the presence of bugs, but never to show their absence."  Which you think about it, I mean, that's the case.  Testing can be used to show the presence of bugs.  That's what we do with fuzzing and with various types of testing.  But how do you prove a negative?  How do you show their absence?
+
+And the problem is that things get complicated very quickly as we begin to scale.  A function that takes, for example, just as pure abstract, two 64-bit values, therefore has 2^128 possible inputs.  And if we just brute-forced this, if we tried to test a billion of those possibilities per second, we would still need on the order of 10^22 years to try them all, which is about a trillion times the age of the universe.  So that's not going to work.  Of course, real programs take kilobytes or megabytes of input and carry huge internal state.  So vastly more complex than the idea of some function that takes two 64-bit values.  Which makes that kind of exhaustive testing not merely impractical, it's not even a meaningful concept.  You can't even get there.
+
+As we have often observed on the podcast, this is the big asymmetry of security.  The defender has to get every case right.  The attacker needs to only find one input that nobody tried.  Every buffer overflow, every use-after-free, every parsing bug which we've covered on this podcast for 20 years is, at its root, an input that testing never sampled.  That's what that means when you find something that allows you to bypass the authentication on your Synology NAS.  We never hit that in testing, otherwise they would have removed it.  So it was sampled.
+
+A proof is different in kind, not just in degree.  A proof doesn't try various inputs.  It reasons about all of them at once  sort of the way the Pythagorean theorem holds for every right triangle without anyone measuring even one.  We know it's true.  We can see it.  We can see how it's constructed.  If you could prove that a program does what it is supposed to do, nothing more, nothing less, for every possible input, then entire classes of vulnerabilities would simply cease to exist for that code.  They wouldn't become rarer or more difficult to find.  That's the hill we're climbing right now with AI vulnerability discovery; right?  You know, it's like, oh, you know.
+
+And we just saw last week we got a stronger GPT, and it found more problems that the previous one hadn't.  So, but this is different.  That's why this is so fundamentally, I mean, in computer science it is earth-shattering.  It changes everything.  It is the holy grail.  It has always been the holy grail.  And it's not been available.  So why not?  Why hasn't anyone grabbed it?
+
+The first obstacle predates computers even.  Back in 1936 the brilliant mathematician Alan Turing proved that no algorithm can examine an arbitrary program and decide whether it will ever halt.  It's weird to say that, but it's true.  No algorithm can examine an arbitrary program and decide whether it will ever halt.  Then in '53 Henry Rice generalized that into what's now called Rice's theorem:  Any non-trivial question about what a program does  will it ever overflow its buffer, will it ever leak a key, does it compute the right answer  is undecidable in general.  So the fully automatic dream  feed in a program, press a button, get back "correct" or "buggy"  is mathematically impossible.  Not hard.  It's impossible.  So say these early computer scientists.
+
+But there is a loophole in that argument, and it's the key to this holy grail.  Rice's theorem states that no machine can find the answer for every program.  It says nothing against a machine's checking a proof that someone else found for one specific program.  Finding a proof can require insight, and some creativity, and maybe lots of searching.  But checking a proof that exists, that's mechanical.  Does each step follow from the previous ones given the rules of the proof system?  So a proof checker can be a small, simple, carefully audited program that can be known to be true.  In fact, I suppose you could have it prove itself.  So proof checking is easy, but generating the proof to be checked, that's the hard part. 
+
+And this has been on the minds of mathematicians.  In 1967 Robert Floyd wrote "Assigning Meanings to Programs"; and two years later, Tony Hoare published "An Axiomatic Basis for Computer Programming."  Those works, those two pieces, provide the core idea which is still used today:  Attach logical assertions to a program.  This must be true before this statement runs, and this will be true after.  So then you prove each step preserves those assertions.  In Hoare's notation, {P} C {Q}, and that became the foundation of the field.  And at the time there was real optimism that programmers would soon - this was back in '67 - soon routinely prove their code correct the way mathematicians prove theorems.  Not so easy.
+
+Ten years later, in 1979, a paper appeared in the Communications of the ACM titled "Social Processes and Proofs of Theorems and Programs."  The argument made by its authors was that mathematicians don't believe a theorem because a proof exists.  They say, well, okay, maybe.  They believe it, they believe the theorem because a proof exists, because, and only when, other mathematicians have read the proof, argued about it, simplified it, and used it.  In other words, sort of proving the proof.  Program-correctness proofs, they argued, are enormous - well, 6.5 million lines of Lean code - enormous, tedious, and here's another problem, specific to just one piece of code.  Who's going to read that?  Nobody.  And an unread proof, well, it's not able to convince anyone. 
+
+And that's what we've been seeing with these breakthroughs in math, right, is like you've got to read through this proof and try to understand it, and then say, okay, that works.  So and as we know, because that was then, and it hasn't happened, history proved them right.  In 1996, Hoare himself gave a talk titled "How Did Software Get So Reliable Without Proof?"  And the answer to that question is the industry had found that testing, review, and good engineering was good enough most of the time, and at a tiny fraction of the cost.  In other words, sampling, just sampling some parts of the program's operation, it's like, well, okay, it seems to be working.  And that was not expensive to do, proving just like in a different dimension of expense.
+
+Okay.  So this brings us to the question:  What is it, exactly, that we want our proof to prove?  In an absolute sense, you know, that a program has no bugs?  Or that it always does what we want?  Which brings us to the issue of needing a functional spec.  In 1977, Donald Knuth ended a note to a colleague, and this was famous, I've seen this a lot, maybe our listeners will be familiar with it, it's become one of computing's greatest one-liners.
+
+He said:  "Beware of bugs in the code above.  I have only proved it correct, not tried it."  And so that was also Knuth's famous wit, but he was making a serious point.  A proof never establishes that code is "correct" in some absolute sense.  It establishes that the code matches a specification - a precise, formal statement of what the code is supposed to do.  And writing that specification is itself a programming problem, with its own bugs.  Prove the code meets the wrong spec, or an incomplete spec, and you have a terrific proof proving the wrong thing. 
+
+For something like a sorting routine, the spec is simple:  the output is a permutation of the input, in order.  But what does the formal specification of, you know, "a secure messaging protocol" look like?  We need to express, mathematically, exactly what an attacker can and cannot do, what it means for a key to stay secret, what happens after a device is compromised and later recovers.  Cryptographers spend their time working to get those definitions right. 
+
+So with Google's DeepMind, those five guys spent their time carefully reviewing every specification for Signal.  They were able to use AI to prove things, but it was they who needed to first decide what it was that it needed to prove. 
+
+Now, we've often talked about the shockingly high cost of creating ultra-high quality software.  Software, you know, that runs mission critical systems, like the U.S. Space Shuttle program, where bugs must absolutely not be allowed to cause critical harm.  Creating perfect software is so surprisingly expensive that it is almost never done.  There are a couple examples.  seL4.  Back in 2009 a team at Australia's NICTA  their National Information and Communications Technology Research Centre  they completed the first full functional-correctness proof of a general-purpose operating system microkernel.
+
+The kernel was described by around 8,700 lines of C+, about 600 lines of assembly.  The proof, in something known as the Isabelle/HOL theorem prover, ran about 200,000 lines.  So again, the kernel that they wanted to prove the correctness of, 8,700 lines of C+, about 600 lines of assembly.  200,000 lines in this theorem prover dialect.  It took 20 person-years of effort by world-class experts to produce that specification.  And because the proof is tied to the code, every change made to the microkernel means revisiting the impacted portions of the proof.  But in return for this gargantuan effort, seL4 is a true triumph.  It's used in defense and aerospace systems today.
+
+Its Wikipedia entry says:  "seL4 (security enhanced L4) is an open-source, high-assurance, capability-based microkernel.  It inherits the performance and design characteristics of the L4 microkernel lineage, but is implemented using high-assurance methods.  seL4 uses formal mathematical verification to prove the system's confidentiality, integrity, and availability among other properties.  The initial paper outlining seL4's verification was inducted into the 2019 ACM SIGOPS Hall of Fame.  The kernel is extremely minimal, handling only memory management, process isolation, and scheduling.  Its Inter-Process Communication acts as a protected procedure call for cross-domain invocation rather than general-purpose message passing."
+
+seL4 was developed as a from-scratch microkernel design influenced by the L4 microkernel family, with an explicit goal of enabling comprehensive formal verification while maintaining high performance.  In 2009, the seL4 project reported a machine-checked proof of functional correctness spanning from formal specification to C implementation. 
+
+So one thing to note is that that work, which was heralded as a monumental breakthrough in code verification, only verified that the C source code correctly expressed an implementation of the specification.  That's what was being verified.  That's what's different about what Google has accomplished.  Their effort went another layer deeper, verifying that the compiled code, regardless of its implementation language  the actual machine language that the processor's silicon would be running  perfectly and correctly implemented the design's specifications. 
+
+So is going down to the bare metal actually important?  Well, maybe.  An effort known as CompCert is a formally verified optimizing compiler for a large subset of the C99 standard of the C programming language.  Researchers at France's INRIA, their National Institute for Research in Digital Science and Technology, invested years building and proving a C compiler using the Rocq, RO-C-Q, prover.  Rocq describes itself as a general-purpose, industrial-strength, interactive theorem prover for mechanized reasoning in mathematics, computer science, and more.
+
+Using this Rocq and their CompCert compiler implementation, the French researchers were able to demonstrate that the machine code it, the compiler, produces behaves exactly as the source program says.  Then the value of that work was demonstrated a couple years later in 2011 when researchers at the University of Utah built a tool called Csmith which generated random C programs to hunt for compiler bugs.  They found hundreds of bugs in GCC and LLVM.  Obviously two super useful and important compilers.  But in CompCert's formally verified compiler, they found none. 
+
+So there's still another problem with compilers that I remember we've discussed in the past, which is that allowing a compiler to optimize code might not change the program's behavior, but it might break important security guarantees.  Ken Thompson made a famous version of this point in his 1984 Turing Award lecture which he titled "Reflections on Trusting Trust."  He showed how a compiler could be made to insert a backdoor - made to insert a backdoor - that appears nowhere in any source code that could be inspected, and cryptographers have understood and fought the problem for decades.  Following best security implementation practices, a careful programmer, say for example, deliberately zero-fills a buffer which was holding a sensitive cryptographic key.
+
+And that's done the moment it's no longer needed.  The optimizer notices that the buffer is never read again and quietly deletes it because it's obviously not needed.  It can't be needed.  Then code which has been painstakingly written to run in constant time so that it will not leak secrets through side-channel timing attacks, well, it becomes "improved," I've got in air quotes, "by the compiler into code that now has data-dependent branches."  An examination of the source code, it looks perfect.  But the binary that the compiler produces is not because it optimized the program and made it insecure.  We've seen that such side-channel timing attacks are far from theoretical.  All of those processor optimizations that resulted in the Spectre and Meltdown vulnerabilities came back to bite us, as we know.
+
+So this is why DeepMind's choice of optimization target, which is to say the actual post-compiler, compiled machine code matters so much.  Signal's "LibSignal" crypto library is written in Rust.  That's a good start.  And as DeepMind's authors note, verifying at the Rust source level means trusting rustc, LLVM, and a formal model of Rust's semantics.  So they chose to, instead, prove the properties of the compiled AArch64 machine code.
+
+Just for the record, there have been other successful efforts at formal code verification when it really mattered.  That infamous, remember the 1994 Pentium floating point, you know, the "FDIV" bug, that was caused by a handful of missing entries in a lookup table.  The cost to Intel in 1994 dollars was reportedly around $477 million.  After that, Intel and other chip makers invested heavily in formally verifying their floating-point and other logic.  So it's doable.  It's just hard as heck, and expensive.  Hardware, however, is well suited to formal verification.  Designs are finite, specifications are precise, and it's important because a bug cannot be patched once the silicon ships.  So getting the design right before fabrication will pay off, even against a heavy headwind of expense.
+
+Formal verification has been used against critically important cryptographic primitives.  Various labs including Microsoft, France's INRIA again, and MIT have produced formally verified implementations of the low-level math underlying TLS, thank goodness, and other protocols.  Verified code from those efforts lives in Firefox, in Google's BoringSSL and therefore in Chrome, and in the Linux kernel.  They're all using formally verified instances of code.
+
+Amazon Web Services built an automated reasoning group that uses solvers to check things like IAM access policies and pieces of its own reduced-size TLS implementation.  And we talked about AWS's TLS, which they rolled for themselves, you know, pulling forward none of the legacy crap that OpenSSL has, and how much smaller it was.
+
+And before DeepMind came along, the Signal protocol was already one of the most formally analyzed protocols in existence.  Academic teams have analyzed its design with symbolic and computational tools like ProVerif and CryptoVerif since at least 2016, and Signal's newer post-quantum designs shipped with formal models.  However, importantly, that previous work did pay off and revealed shortcomings in the earlier implementations which then led to their resolution. 
+
+Okay.  The thing that is different about Google's DeepMind accomplishment is its scale.  And as we've seen, the scale matters significantly because the complexity of the work escalates quickly at scale.  Earlier work has always either been against a deliberately small kernel of code or an abstract model of a design.  They were deliberately kept small because they could not be handled if they were any larger. 
+
+As DeepMind notes, most protocol verification stops at the design level,  The analysis proves the protocol on paper is sound, and then one or more people would write the real code, hoping to make it match the spec.  Right.  Until now, nobody had been able to similarly prove the operational security of any widely deployed protocol's actual running implementation because the cost to do so would just be stratospheric. 
+
+This brings us back to what's been known about this problem; right?  Generating a proof is the hard part.  But verifying what is claimed to be a proof is comparatively easy.  Historically, generating the proof required expensive, slow, and painstaking human experts.  DeepMind's work has shown that AI can take over the task of proof generation to make practical much more sizeable successes in formal code generation. 
+
+Now, AI making a proof?  Anyone who has worked for long with a large language model will have experienced their well-known characteristics of being fluent and confident, but sometimes wrong.  Having one's AI produce a lovely legal brief, complete with great-looking but hallucinated prior case law references has landed more than one attorney in hot water.  But an interesting characteristic of the use of LLMs to aid formal code verification, and this is really interesting, is that, for theorem proving, being wrong doesn't really matter.  The reason is that the AI is generating the proof, and that does not need to be perfect.
+
+Every proof it produces is handed to a proof checker, in this case the kernel of Lean, which is the proof assistant which Microsoft Research created back in 2013.  Lean will only accept a proof where every single step in the proof is valid.  Consequently, no hallucinated proof is able to slip through.  The proof will simply fail to check, and the AI will try again.  The model in this case can be wrong a thousand times.  It only has to be right once, and the checker tells us when that happens. 
+
+DeepMind has been working on this for a while.  In July of '24 its AlphaProof system, working in Lean, reached a silver-medal-equivalent score at the International Mathematical Olympiad, solving problems that stump most of the world's best young mathematicians.  AlphaProof Code takes that same proving engine from competition math to production software. 
+
+And this brings us back around to that 1979 paper published in the ACM "Social Processes and Proofs of Theorems and Programs."  Those three authors argued that mathematicians don't believe a theorem just because a proof of it exists.  They believe it because other mathematicians have read the proof, argued about it, simplified it, and used it.  They noted that any program- correctness proofs would be enormous, tedious, and specific to only that one piece of code, thus essentially rendering it, you know, the whole concept impractical.  I would have titled today's podcast "Practical Bespoke Proof Verification," but no one would have known what to make of that.  However, that's what just happened, Practical Bespoke Proof Verification.
+
+LEO:  All right.
+
+STEVE:  So combining a tireless AI-powered proof generator with a trustworthy and equally tireless proof correctness verifier, and we have another brand new AI-enabled capability that has never been remotely practical before.  So that's the story of what Google has invented with this Alpha Code Proof project.  It's not clear where we're going to from here.  What it does open the door for is AI now, as long as you have a specification, that's - you still need to specify what you want to have done.  Obviously, writing an exhaustive spec for Excel, for example, I mean, I can't even imagine something like that.  It was difficult enough to create a specification for what Signal's cryptographic algorithms do.  But they did because it was important.
+
+What this allows us to do is take other large, important pieces of code and have an AI, and create a spec for it.  And oftentimes the specs are not complex, whereas the code is.  Create a spec for it, and then something like AlphaProof Code will be able to attempt to prove it by creating a proof which the checker will be able to say, yes, that is an absolutely correct proof, or not.  And if not, the AI will try again until it gets it right.  So a very new piece of computer science technology that wouldn't have been possible without AI because it turns out AI is able to turn specs into, hopefully, into correct proofs.  And we know that the AI's going to get better over time.  So this is really a cool approach to tackling the problem.
+
+LEO:  Yeah.  Very interesting.  Very interesting.  And do you think ultimately it'll mean better code? 
+
+STEVE:  It's going to mean better code where it matters.
+
+LEO:  Yeah.
+
+STEVE:  So, you know, all we've done, all we've been able to do so far is inspection and fuzzing and trying it and seeing if it works.
+
+LEO:  Right.
+
+STEVE:  You know, various types of sampling, where in instances where something has to be absolutely correct, where you can't tolerate a bug, then as long as you can specify how you want it to behave, we now have the way of verifying that, yes, that code absolutely behaves to the spec.
+
+LEO:  Right.
+
+STEVE:  Cutting out all uncertainty of human programmer or compiler error.
+
+Copyright (c) 2026 by Steve Gibson and Leo Laporte.  SOME RIGHTS RESERVED.  This work is licensed for the good of the Internet Community under the Creative Commons License v2.5.  See the following Web page for details:  https://creativecommons.org/licenses/by-nc-sa/2.5/.
+
