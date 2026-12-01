@@ -1,0 +1,57 @@
+[2026-12-01 09:10:24] Resumed from JSON : TXT 1104, PDF 1105, JPG 1105
+[2026-12-01 09:10:24] Checking TXT : sn-1104.txt
+[2026-12-01 09:10:24] Checking TXT : sn-1105.txt
+[2026-12-01 09:10:26] Downloaded TXT : sn-1105.txt
+[2026-12-01 09:10:26] Checking TXT : sn-1106.txt
+[2026-12-01 09:10:26] Missing TXT : sn-1106.txt
+[2026-12-01 09:10:26] Checking TXT : sn-1107.txt
+[2026-12-01 09:10:27] Missing TXT : sn-1107.txt
+[2026-12-01 09:10:27] Stopping TXT download after 2 consecutive failures at episode 1107
+[2026-12-01 09:10:27] Checking PDF : sn-1105-notes.pdf
+[2026-12-01 09:10:27] Checking PDF : sn-1106-notes.pdf
+[2026-12-01 09:10:28] Checking PDF : sn-1107-notes.pdf
+[2026-12-01 09:10:29] Downloaded PDF : sn-1107-notes.pdf
+[2026-12-01 09:10:29] Checking PDF : sn-1108-notes.pdf
+[2026-12-01 09:10:30] Missing PDF : sn-1108-notes.pdf
+[2026-12-01 09:10:30] Checking PDF : sn-1109-notes.pdf
+[2026-12-01 09:10:30] Missing PDF : sn-1109-notes.pdf
+[2026-12-01 09:10:30] Stopping PDF download after 2 consecutive failures at episode 1109
+[2026-12-01 09:10:30] Checking JPG : 1105.jpg
+[2026-12-01 09:10:30] Checking JPG : 1106.jpg
+[2026-12-01 09:10:30] Checking JPG : 1107.jpg
+[2026-12-01 09:10:31] Downloaded JPG : 1107.jpg
+[2026-12-01 09:10:31] Checking JPG : 1108.jpg
+[2026-12-01 09:10:32] Missing JPG : 1108.jpg
+[2026-12-01 09:10:32] Checking JPG : 1109.jpg
+[2026-12-01 09:10:32] Missing JPG : 1109.jpg
+[2026-12-01 09:10:32] Stopping JPG download after 2 consecutive failures at episode 1109
+[2026-12-01 09:10:32] Downloaded TXT : 1
+[2026-12-01 09:10:32] Downloaded PDF : 1
+[2026-12-01 09:10:32] Downloaded JPG : 1
+[2026-12-01 09:10:32] Saved JSON state : TXT 1105, PDF 1107, JPG 1107
+[2026-12-01 09:10:32] Run complete
+[2026-12-01 09:10:32] ~~~
+
+[2026-12-01 09:12:57] Resumed from JSON : TXT 1106, PDF 1108, JPG 1108
+[2026-12-01 09:12:57] Checking TXT : sn-1106.txt
+[2026-12-01 09:12:57] Missing TXT : sn-1106.txt
+[2026-12-01 09:12:57] Checking TXT : sn-1107.txt
+[2026-12-01 09:12:58] Missing TXT : sn-1107.txt
+[2026-12-01 09:12:58] Stopping TXT download after 2 consecutive failures at episode 1107
+[2026-12-01 09:12:58] Checking PDF : sn-1108-notes.pdf
+[2026-12-01 09:12:58] Missing PDF : sn-1108-notes.pdf
+[2026-12-01 09:12:58] Checking PDF : sn-1109-notes.pdf
+[2026-12-01 09:12:59] Missing PDF : sn-1109-notes.pdf
+[2026-12-01 09:12:59] Stopping PDF download after 2 consecutive failures at episode 1109
+[2026-12-01 09:12:59] Checking JPG : 1108.jpg
+[2026-12-01 09:13:00] Missing JPG : 1108.jpg
+[2026-12-01 09:13:00] Checking JPG : 1109.jpg
+[2026-12-01 09:13:00] Missing JPG : 1109.jpg
+[2026-12-01 09:13:00] Stopping JPG download after 2 consecutive failures at episode 1109
+[2026-12-01 09:13:01] Downloaded TXT : 0
+[2026-12-01 09:13:01] Downloaded PDF : 0
+[2026-12-01 09:13:01] Downloaded JPG : 0
+[2026-12-01 09:13:01] Saved JSON state : TXT 1105, PDF 1107, JPG 1107
+[2026-12-01 09:13:01] Run complete
+[2026-12-01 09:13:01] ~~~
+
