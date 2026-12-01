@@ -20,11 +20,11 @@ if (Test-Path -Path $filePath) {
 
 # Create a timestamp for the log file
 $timestamp = Get-Date -Format "yyyy-MM-dd-HH-mm-ss"
-$logPath = "C:\Temp\Automox-Exports\DCU\DellCommandUpdate-$timestamp.log"
+$logPath = "$psexports\DCU\DellCommandUpdate-$timestamp.log"
 
 # Define the source and destination directories
 $sourceDirectory = "C:\Temp"
-$destinationDirectory = "C:\Temp\Automox-Exports\DCU"
+$destinationDirectory = "$psexports\DCU"
 
 # Ensure the destination directory exists, if not create it
 if (-not (Test-Path -Path $destinationDirectory)) {
