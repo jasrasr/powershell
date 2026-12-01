@@ -18,6 +18,17 @@ if (Test-Path -Path $filePath) {
 
 #>
 
+# Check that Dell Command Update is installed (32-bit or 64-bit install path)
+$dcuCli = @(
+    "C:\Program Files (x86)\Dell\CommandUpdate\dcu-cli.exe",
+    "C:\Program Files\Dell\CommandUpdate\dcu-cli.exe"
+) | Where-Object { Test-Path -Path $_ } | Select-Object -First 1
+
+if (-not $dcuCli) {
+    Write-Host "Dell Command Update is not installed. Download and install it from: https://www.dell.com/support/kbdoc/en-us/000177325/dell-command-update"
+    exit 1
+}
+
 # Create a timestamp for the log file
 $timestamp = Get-Date -Format "yyyy-MM-dd-HH-mm-ss"
 $logPath = "$psexports\DCU\DellCommandUpdate-$timestamp.log"
@@ -43,7 +54,7 @@ Get-ChildItem -Path $sourceDirectory -Filter "DellCommandUpdate*" | ForEach-Obje
 }
 
 # Start the process for Dell Command Update and wait for it to finish
-Start-Process -FilePath "C:\Program Files (x86)\Dell\CommandUpdate\dcu-cli.exe" -ArgumentList "/applyUpdates", "-silent", "-outputLog=$logPath" -Wait
+Start-Process -FilePath $dcuCli -ArgumentList "/applyUpdates", "-silent", "-outputLog=$logPath" -Wait
 
 # Output the contents of the log file for review
 Get-Content -Path $logPath | Write-Host
