@@ -30,8 +30,8 @@ if (-not $dcuCli) {
 
     # Only prompt in an interactive session so unattended runs (Automox, scheduled tasks) do not hang
     if ([Environment]::UserInteractive -and -not ([Environment]::GetCommandLineArgs() -match '-NonInteractive')) {
-        $openPage = Read-Host "Open the install page in your browser? (Y/N)"
-        if ($openPage -match '^[Yy]') { Start-Process $dcuInstallUrl }
+        $openPage = Read-Host "Open the install page in your browser? (Y/n)"
+        if ([string]::IsNullOrWhiteSpace($openPage) -or $openPage -match '^[Yy]') { Start-Process $dcuInstallUrl }
     }
     exit 1
 }
