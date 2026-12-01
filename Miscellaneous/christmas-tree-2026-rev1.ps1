@@ -1,29 +1,27 @@
-# Revision : 2
+# Revision : 2.8
 # Description : Animated Christmas tree with blinking star, alternating green/ornament lights,
-#               brown trunk, extended greeting, and press-to-stop animation.
+#               brown trunk, extended greeting, hide cursor, and optional exit-on-key.
 # Author : Jason Lamb (with help from ChatGPT)
 # Created Date : 2025-12-05
 
 # After publishing this file to GitHub, run this from a PowerShell terminal:
-# & ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/jasrasr/powershell/main/Miscellaneous/christmas-tree-2026-rev2.ps1')))
+# & ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/jasrasr/powershell/main/Miscellaneous/christmas-tree-2026.ps1')))
 
-[CmdletBinding()]
-param(
-    [ValidateRange(1, 2147483647)]
-    [int]$RepeatCount = 10,
+# ===================================
+# USER CONFIGURABLE SETTINGS
+# ===================================
+$RepeatCount   = 10       # Used in non-interactive hosts or when $RunUntilKey = $false
+$FrameDelayMS  = 80       # Milliseconds between frames
+$RunUntilKey   = $true    # TRUE = keep animating until any key is pressed
+$ExitOnKeyPress = $false   # TRUE = close the PowerShell window when key pressed
+# ===================================
 
-    [ValidateRange(1, 2147483647)]
-    [int]$FrameDelayMS = 100,
-
-    # Stop after RepeatCount frames, even in an interactive terminal.
-    [switch]$FixedFrames
-)
 # Windows PowerShell 5.1 does not recognize the PowerShell 7 escape literal.
 $escape = [char]27
 $interactiveConsole = $Host.Name -eq 'ConsoleHost' -and
     -not [Console]::IsInputRedirected -and -not [Console]::IsOutputRedirected
 $useAnsi = $interactiveConsole -and $Host.UI.SupportsVirtualTerminal
-$RunUntilKey = $interactiveConsole -and -not $FixedFrames
+$RunUntilKey = $RunUntilKey -and $interactiveConsole
 
 $starCounts = @(
 0,
@@ -52,10 +50,13 @@ $greet = @(
     "Cooper/Altronic"
     "IT Department"
     ""
+    ""
+    ""
+    ""
 )
 
 if ($RunUntilKey) {
-    $greet += 'Press any key', 'to stop.'
+    $greet += 'press any key to', 'end/stop/exit'
 }
 
 # Allowed ornament colors (no black)
@@ -65,17 +66,11 @@ $ornamentColors = @(
 )
 
 $maxStars = ($starCounts | Measure-Object -Maximum).Maximum
-$compactLayout = $interactiveConsole -and [Console]::WindowWidth -lt 81
-$treeMargin = 10
-$greetingColumn = 58
-if ($compactLayout) {
-    $treeMargin = 1
-    $greetingColumn = $maxStars + 2
-}
+$indentBehindTree = 35
 
 # Build tree rows once
 $treeRows = foreach ($count in $starCounts) {
-    $spaces = " " * [math]::Floor(($maxStars - $count) / 2 + $treeMargin)
+    $spaces = " " * [math]::Floor(($maxStars - $count) / 2 + 10)
     $spaces + ("*" * $count)
 }
 
@@ -93,7 +88,7 @@ function New-TreeFrame {
         $left  = if ($lineIndex -lt $treeRows.Count) { $treeRows[$lineIndex] } else { "" }
         $right = if ($lineIndex -lt $greet.Count)    { $greet[$lineIndex] }    else { "" }
 
-        $paddedLeft = $left.PadRight($greetingColumn)
+        $paddedLeft = $left.PadRight($indentBehindTree + $maxStars)
         $out = ""
         $charPos = 0
 
@@ -137,12 +132,6 @@ function New-TreeFrame {
 function Show-Frame {
     param($Frame)
 
-    if ($useAnsi -and [Console]::WindowHeight -gt $Frame.Count) {
-        $frameText = $Frame -join "`n"
-        Write-Host -NoNewline "${escape}[H$frameText${escape}[J"
-        return
-    }
-
     if ($interactiveConsole) {
         Clear-Host
     }
@@ -151,18 +140,22 @@ function Show-Frame {
         if (-not $useAnsi) {
             $line = $line -replace "${escape}\[[0-9]+m", ''
         }
-        Write-Host $line.TrimEnd()
+        Write-Host $line
     }
 }
 
+$cursorHidden = $false
+$keyPressed = $false
 try {
-    if ($useAnsi) {
-        Write-Host -NoNewline "${escape}[?25l${escape}[2J"
+    if ($interactiveConsole -and $env:OS -eq 'Windows_NT') {
+        [Console]::CursorVisible = $false
+        $cursorHidden = $true
     }
 
     for ($frameIndex = 1; $RunUntilKey -or $frameIndex -le $RepeatCount; $frameIndex++) {
         if ($RunUntilKey -and [Console]::KeyAvailable) {
             $null = [Console]::ReadKey($true)
+            $keyPressed = $true
             break
         }
 
@@ -171,7 +164,11 @@ try {
     }
 }
 finally {
-    if ($useAnsi) {
-        Write-Host "${escape}[?25h"
+    if ($cursorHidden) {
+        [Console]::CursorVisible = $true
     }
+}
+
+if ($keyPressed -and $ExitOnKeyPress) {
+    Stop-Process -Id $PID
 }
