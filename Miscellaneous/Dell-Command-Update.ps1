@@ -25,7 +25,14 @@ $dcuCli = @(
 ) | Where-Object { Test-Path -Path $_ } | Select-Object -First 1
 
 if (-not $dcuCli) {
-    Write-Host "Dell Command Update is not installed. Download and install it from: https://www.dell.com/support/kbdoc/en-us/000177325/dell-command-update"
+    $dcuInstallUrl = "https://www.dell.com/support/kbdoc/en-us/000177325/dell-command-update"
+    Write-Host "Dell Command Update is not installed. Download and install it from: $dcuInstallUrl"
+
+    # Only prompt in an interactive session so unattended runs (Automox, scheduled tasks) do not hang
+    if ([Environment]::UserInteractive -and -not ([Environment]::GetCommandLineArgs() -match '-NonInteractive')) {
+        $openPage = Read-Host "Open the install page in your browser? (Y/N)"
+        if ($openPage -match '^[Yy]') { Start-Process $dcuInstallUrl }
+    }
     exit 1
 }
 
