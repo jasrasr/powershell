@@ -30,10 +30,32 @@ if (-not $dcuCli) {
 
     # Only prompt in an interactive session so unattended runs (Automox, scheduled tasks) do not hang
     if ([Environment]::UserInteractive -and -not ([Environment]::GetCommandLineArgs() -match '-NonInteractive')) {
-        $openPage = Read-Host "Open the install page in your browser? (Y/n)"
-        if ([string]::IsNullOrWhiteSpace($openPage) -or $openPage -match '^[Yy]') { Start-Process $dcuInstallUrl }
+        Write-Host "  [W] Install with winget (Dell.CommandUpdate.Universal)"
+        Write-Host "  [B] Open the install page in your browser (default)"
+        Write-Host "  [N] Do nothing"
+        $choice = Read-Host "Choose W, B, or N"
+
+        if ($choice -match '^[Ww]') {
+            if (Get-Command winget -ErrorAction SilentlyContinue) {
+                winget install -e --id Dell.CommandUpdate.Universal --accept-package-agreements --accept-source-agreements
+                # Look again for dcu-cli.exe after the install
+                $dcuCli = @(
+                    "C:\Program Files (x86)\Dell\CommandUpdate\dcu-cli.exe",
+                    "C:\Program Files\Dell\CommandUpdate\dcu-cli.exe"
+                ) | Where-Object { Test-Path -Path $_ } | Select-Object -First 1
+            } else {
+                Write-Host "winget was not found. Opening the install page instead."
+                Start-Process $dcuInstallUrl
+            }
+        } elseif ([string]::IsNullOrWhiteSpace($choice) -or $choice -match '^[Bb]') {
+            Start-Process $dcuInstallUrl
+        }
     }
-    exit 1
+
+    if (-not $dcuCli) {
+        Write-Host "dcu-cli.exe was not found. Install Dell Command Update and run this script again."
+        exit 1
+    }
 }
 
 # Create a timestamp for the log file
