@@ -50,10 +50,10 @@ git-update
 
 .NOTES
 Filename : Public\git-update-all.ps1 (part of the GitUpdate module)
-Revision : 1.4.3
+Revision : 1.4.4
 Author   : Jason Lamb
 Created  : 2026-06-13
-Modified : 2026-10-19
+Modified : 2026-12-02
 Requires : git-update (Public\git-update.ps1, same module)
 Changelog:
   1.0.0 initial release
@@ -80,6 +80,7 @@ Changelog:
   1.4.1 added a comment at the top linking back to the module README (no code change)
   1.4.2 help mentions the Bitwarden option for the OpenAI key (no code change)
   1.4.3 added jl-wp-updater to the repository allowlist
+  1.4.4 added VPS to the repository allowlist
 #>
 function git-update-all {
     param(
@@ -112,6 +113,7 @@ function git-update-all {
         'powershell-private'
         'website'
         'jl-wp-updater'
+        'VPS'
     )
 
     $repositories = @(

@@ -1,6 +1,6 @@
 @{
     RootModule            = 'GitUpdate.psm1'
-    ModuleVersion         = '1.5.0'
+    ModuleVersion         = '1.5.1'
     GUID                  = 'b6f0c1f4-5a1e-4c7e-9a3d-2f8e6d1c4a57'
     Author                = 'Jason Lamb'
     CompanyName           = 'Cooper Machinery Services'
@@ -18,6 +18,7 @@
             # Newest first. List the file revisions shipped in each module version;
             # details live in each Public\*.ps1 file's .NOTES changelog.
             ReleaseNotes = @'
+1.5.1 (2026-12-02) git-update-all 1.4.4. Added the VPS repository to the git-update-all allowlist.
 1.5.0 (2026-11-30) git-release 1.0.0. Added a guarded command to push changes and create the version-matched tag that starts the JL WordPress GitHub release workflow.
 1.4.0 (2026-10-19) git-update 1.2.0, git-update-all 1.4.2, Get-GitUpdateVersion 1.0.1. git-update can read the OpenAI key from an already-unlocked Bitwarden session when GIT_UPDATE_OPENAI_API_KEY is not set (item from GIT_UPDATE_BW_ITEM, default 'OpenAI - git-update'); never unlocks the vault or prints the key.
 1.3.1 (2026-10-19) git-update 1.1.1, git-update-all 1.4.1, Get-GitUpdateVersion 1.0.1. README links to the function files; each function file links back to the README (comments only).
