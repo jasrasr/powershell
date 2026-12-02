@@ -1,11 +1,11 @@
-# Revision : 2
+# Revision : 2.9
 # Description : Animated Christmas tree with blinking star, alternating green/ornament lights,
 #               brown trunk, extended greeting, and press-to-stop animation.
 # Author : Jason Lamb (with help from ChatGPT)
 # Created Date : 2025-12-05
 
 # After publishing this file to GitHub, run this from a PowerShell terminal:
-# & ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/jasrasr/powershell/main/Miscellaneous/christmas-tree-2026-rev2.ps1')))
+# & ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/jasrasr/powershell/main/Miscellaneous/christmas-tree-2026.ps1')))
 
 [CmdletBinding()]
 param(

@@ -5,7 +5,7 @@
 # Created Date : 2025-12-05
 
 # After publishing this file to GitHub, run this from a PowerShell terminal:
-# & ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/jasrasr/powershell/main/Miscellaneous/christmas-tree-2026.ps1')))
+# & ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/jasrasr/powershell/main/Miscellaneous/christmas-tree-2026-rev1.ps1')))
 
 # ===================================
 # USER CONFIGURABLE SETTINGS
