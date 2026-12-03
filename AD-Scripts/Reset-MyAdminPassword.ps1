@@ -1,3 +1,13 @@
+# Filename: Reset-MyAdminPassword.ps1
+# Revision : 1.1.0
+# Description : Lets a user change the password on their own admin.* account using a real password-change operation
+# Author : Jason Lamb (with help from Claude Code CLI)
+# Created Date : 2026-08-12
+# Modified Date : 2026-12-03
+# Changelog :
+# 1.0.0 initial release
+# 1.1.0 network reachability check now probes 10.7.10.30 first
+
 <#
 Lets a user change the password on their own admin.* account. Uses a real
 password-change operation (requires the current password) so AD clears the
