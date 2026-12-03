@@ -1,9 +1,9 @@
 # Filename: profile-scheduler.ps1
-# Revision : 2.4.0
+# Revision : 2.4.1
 # Description : Runs scripts on per-script intervals based on each script's own last run time
 # Author : Jason Lamb (with help from Claude Code)
 # Created Date : 2026-04-01
-# Modified Date : 2026-11-30
+# Modified Date : 2026-12-03
 # Changelog :
 # 1.0.0 initial release
 # 1.1.0 added per-script last run tracking to state JSON
@@ -15,6 +15,7 @@
 # 2.2.2 shared-folder-growth: a scan window older than 4 hours no longer blocks the daily run (warns instead)
 # 2.3.0 move-s-it-public-to-g-it uses new 'Monday' interval: due every Monday after 12:00 AM if not yet run that day (was 168-hour rolling window)
 # 2.4.0 added daily git-update-all (own minimized window, log in $psexports) and daily load of https://jasr.me/fs in Chrome (page JS triggers the ticket pull)
+# 2.4.1 sort-scans-by-date now runs sort-scans-all-folders.ps1 with -NoEmail so the scheduled run never prompts for an email draft
 
 $schedulerStatePath = "$psexports\profile-scheduler-state.json"
 
@@ -118,7 +119,7 @@ if (Should-RunScript 'sort-scans-by-date' 'Daily') {
     if (Test-Path -LiteralPath $sortScansScript) {
         Write-Host "  [RAN]  sort-scans-by-date (Daily)" -ForegroundColor Green
         try {
-            & $sortScansScript
+            & $sortScansScript -NoEmail
             $scriptState['sort-scans-by-date'] = [PSCustomObject]@{ LastRun = Format-SchedulerTimestamp $now; Interval = 'Daily' }
             $stateChanged = $true
         } catch {
