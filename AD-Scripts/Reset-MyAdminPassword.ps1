@@ -39,7 +39,7 @@ function ConvertFrom-SecureStringPlain {
 }
 
 function Test-DomainNetworkReachable {
-    param([string[]]$ProbeAddresses = @('10.1.0.7', '10.1.0.8', '10.7.10.30'))
+    param([string[]]$ProbeAddresses = @('10.7.10.30', '10.1.0.7', '10.1.0.8'))
     foreach ($addr in $ProbeAddresses) {
         if (Test-Connection -ComputerName $addr -Count 1 -Quiet -ErrorAction SilentlyContinue) {
             Write-Host "Network check passed (reached $addr)." -ForegroundColor Green
