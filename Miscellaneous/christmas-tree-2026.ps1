@@ -1,29 +1,22 @@
-# Revision : 2.9
+# Revision : 2.7
 # Description : Animated Christmas tree with blinking star, alternating green/ornament lights,
-#               brown trunk, extended greeting, and press-to-stop animation.
+#               brown trunk, extended greeting, hide cursor, and optional exit-on-key.
 # Author : Jason Lamb (with help from ChatGPT)
 # Created Date : 2025-12-05
 
-# After publishing this file to GitHub, run this from a PowerShell terminal:
-# & ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/jasrasr/powershell/main/Miscellaneous/christmas-tree-2026.ps1')))
+cls
 
-[CmdletBinding()]
-param(
-    [ValidateRange(1, 2147483647)]
-    [int]$RepeatCount = 10,
+# ===================================
+# USER CONFIGURABLE SETTINGS
+# ===================================
+$RepeatCount   = 10       # Used only when $RunUntilKey = $false
+$FrameDelayMS  = 80       # Milliseconds between frames
+$RunUntilKey   = $true    # TRUE = keep animating until any key is pressed
+$ExitOnKeyPress = $false   # TRUE = close the PowerShell window when key pressed
+# ===================================
 
-    [ValidateRange(1, 2147483647)]
-    [int]$FrameDelayMS = 100,
-
-    # Stop after RepeatCount frames, even in an interactive terminal.
-    [switch]$FixedFrames
-)
-# Windows PowerShell 5.1 does not recognize the PowerShell 7 escape literal.
-$escape = [char]27
-$interactiveConsole = $Host.Name -eq 'ConsoleHost' -and
-    -not [Console]::IsInputRedirected -and -not [Console]::IsOutputRedirected
-$useAnsi = $interactiveConsole -and $Host.UI.SupportsVirtualTerminal
-$RunUntilKey = $interactiveConsole -and -not $FixedFrames
+# Hide cursor during animation
+[Console]::CursorVisible = $false
 
 $starCounts = @(
 0,
@@ -48,15 +41,16 @@ $greet = @(
     "FOR THE"
     "NEW YEAR"
     ""
-    "Sincerely,"
+"Sincerly,"
     "Cooper/Altronic"
-    "IT Department"
+"IT Department"
     ""
+    ""
+    ""
+    ""
+    "press any key to"
+    "end/stop/exit"
 )
-
-if ($RunUntilKey) {
-    $greet += 'Press any key', 'to stop.'
-}
 
 # Allowed ornament colors (no black)
 $ornamentColors = @(
@@ -65,17 +59,11 @@ $ornamentColors = @(
 )
 
 $maxStars = ($starCounts | Measure-Object -Maximum).Maximum
-$compactLayout = $interactiveConsole -and [Console]::WindowWidth -lt 81
-$treeMargin = 10
-$greetingColumn = 58
-if ($compactLayout) {
-    $treeMargin = 1
-    $greetingColumn = $maxStars + 2
-}
+$indentBehindTree = 35
 
 # Build tree rows once
 $treeRows = foreach ($count in $starCounts) {
-    $spaces = " " * [math]::Floor(($maxStars - $count) / 2 + $treeMargin)
+    $spaces = " " * [math]::Floor(($maxStars - $count) / 2 + 10)
     $spaces + ("*" * $count)
 }
 
@@ -86,14 +74,14 @@ function New-TreeFrame {
     param([int]$FrameIndex)
 
     $lines = New-Object System.Collections.Generic.List[string]
-    $blinkColor = if ($FrameIndex % 2 -eq 0) { 97 } else { 93 }   # White or light yellow
+    $blinkColor = if ($FrameIndex % 2 -eq 0) { 97 } else { 93 }   # white ↔ light yellow
 
     for ($lineIndex = 0; $lineIndex -lt $maxLines; $lineIndex++) {
 
         $left  = if ($lineIndex -lt $treeRows.Count) { $treeRows[$lineIndex] } else { "" }
         $right = if ($lineIndex -lt $greet.Count)    { $greet[$lineIndex] }    else { "" }
 
-        $paddedLeft = $left.PadRight($greetingColumn)
+        $paddedLeft = $left.PadRight($indentBehindTree + $maxStars)
         $out = ""
         $charPos = 0
 
@@ -101,19 +89,19 @@ function New-TreeFrame {
 
             # Blinking top star
             if ($lineIndex -eq 1 -and $char -eq "*") {
-                $out += "${escape}[${blinkColor}m*${escape}[0m"
+                $out += "`e[${blinkColor}m*`e[0m"
             }
             # Trunk (last 3 lines)
             elseif ($lineIndex -ge ($treeRows.Count - 3) -and $char -eq "*") {
-                $out += "${escape}[33m*${escape}[0m"   # DarkYellow
+                $out += "`e[33m*`e[0m"   # DarkYellow
             }
             # Tree foliage
             elseif ($char -eq "*") {
                 if ($charPos % 2 -eq 0) {
-                    $out += "${escape}[32m*${escape}[0m"      # dark green
+                    $out += "`e[32m*`e[0m"      # dark green
                 } else {
                     $rnd = Get-Random $ornamentColors
-                    $out += "${escape}[${rnd}m*${escape}[0m" # ornament
+                    $out += "`e[${rnd}m*`e[0m" # ornament
                 }
             }
             else {
@@ -125,7 +113,7 @@ function New-TreeFrame {
 
         # Greeting text (steady bright green)
         if ($right -ne "") {
-            $out += "   ${escape}[92m$right${escape}[0m"
+            $out += "   `e[92m$right`e[0m"
         }
 
         $lines.Add($out)
@@ -134,44 +122,61 @@ function New-TreeFrame {
     return ,$lines
 }
 
+# -------- SHOW FRAME --------
 function Show-Frame {
-    param($Frame)
-
-    if ($useAnsi -and [Console]::WindowHeight -gt $Frame.Count) {
-        $frameText = $Frame -join "`n"
-        Write-Host -NoNewline "${escape}[H$frameText${escape}[J"
-        return
-    }
-
-    if ($interactiveConsole) {
-        Clear-Host
-    }
-
-    foreach ($line in $Frame) {
-        if (-not $useAnsi) {
-            $line = $line -replace "${escape}\[[0-9]+m", ''
-        }
-        Write-Host $line.TrimEnd()
+    param($frame)
+    cls
+    foreach ($line in $frame) {
+        Write-Host $line
     }
 }
 
-try {
-    if ($useAnsi) {
-        Write-Host -NoNewline "${escape}[?25l${escape}[2J"
-    }
+# ===========================
+# ANIMATION CONTROL
+# ===========================
 
-    for ($frameIndex = 1; $RunUntilKey -or $frameIndex -le $RepeatCount; $frameIndex++) {
-        if ($RunUntilKey -and [Console]::KeyAvailable) {
+# --- MODE 1: UNTIL ANY KEY IS PRESSED ---
+if ($RunUntilKey) {
+
+    Write-Host "`nPress ANY KEY to stop the animation..." -ForegroundColor Cyan
+
+    $frameIndex = 1
+
+    while ($true) {
+
+        if ([Console]::KeyAvailable) {
+
+            # Clear key buffer
             $null = [Console]::ReadKey($true)
+
+            # Restore cursor before exit
+            [Console]::CursorVisible = $true
+
+            if ($ExitOnKeyPress) {
+                Stop-Process -Id $PID    # closes the PS window
+            }
+
             break
         }
 
-        Show-Frame (New-TreeFrame -FrameIndex $frameIndex)
+        $frame = New-TreeFrame -FrameIndex $frameIndex
+        Show-Frame $frame
+
+        Start-Sleep -Milliseconds $FrameDelayMS
+        $frameIndex++
+    }
+
+}
+else {
+
+    # --- MODE 2: FIXED FRAME COUNT ---
+    for ($i = 1; $i -le $RepeatCount; $i++) {
+        $frame = New-TreeFrame -FrameIndex $i
+        Show-Frame $frame
         Start-Sleep -Milliseconds $FrameDelayMS
     }
+
 }
-finally {
-    if ($useAnsi) {
-        Write-Host "${escape}[?25h"
-    }
-}
+
+# Restore cursor if window did not close
+[Console]::CursorVisible = $true
