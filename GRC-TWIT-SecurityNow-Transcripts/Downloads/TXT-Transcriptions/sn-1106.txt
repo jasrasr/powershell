@@ -1,0 +1,947 @@
+GIBSON RESEARCH CORPORATION		https://www.GRC.com/
+
+SERIES:		Security Now!
+EPISODE:	#1106
+DATE:		November 24, 2026
+TITLE:		ARTEX
+HOSTS:	Steve Gibson & Leo Laporte
+SOURCE:	https://media.grc.com/sn/sn-1106.mp3
+ARCHIVE:	https://www.grc.com/securitynow.htm
+
+DESCRIPTION:  An overview of the past several weeks of widespread outages.  The "Reverse Engineer Anything" craze hits a road bump.  Quad9 withdraws its DNS service from France.  What's next?  California sues OpenAI over Hugging Face and more.  More critical vulnerabilities in Synology.  PHP vulnerabilities, round two.  Google and Anthropic reduce their disclosure windows.  A listener uses Mythos, discovers unexpected bugs.  SpinRite is booting on 97 different UEFI PCs.  ARTEX - The inevitable happened, and it's bad.
+
+SHOW TEASE:  It's time for Security Now!.  Steve Gibson is here.  He's going to take a look at the past week or so of outages.  He's got some good explanations for it.  He has reverse engineered his television set.  He's going to talk about that.  Quad9 is withdrawing from the country of France.  And we'll talk about an agentic pentesting tool that is totally terrifying.  That and a whole lot more, next on Security Now!.
+
+LEO LAPORTE:  This is Security Now! with Steve Gibson, Episode 1106, recorded Tuesday, November 24th, 2026:  "ARTEX."
+
+It's time for Security Now!, the show where we cover the latest security, privacy, how computers work, AI, and Vitamin D with Mr. G., Mr. Steve Gibson.  Hello, Steve.
+
+STEVE GIBSON:  My friend, great to see you.
+
+LEO:  Good to see you.  Welcome.  Steve and I correspond during the week sometimes, and we had a lively chat about AI this week.
+
+STEVE:  Yeah.
+
+LEO:  Have you fired up the Spark yet?  You said how much you like it.
+
+STEVE:  It's got a really nice box.
+
+LEO:  He hasn't yet turned it on.
+
+STEVE:  Yeah.  I got little fans.  I got three fans for it.
+
+LEO:  I said, if you ever decide you don't want it, just let me know.  I'll buy it from you.  But no, he said no.
+
+STEVE:  No.
+
+LEO:  In fact, he says he bought a second one.	
+
+STEVE:  In fact, the most you talk about it, the more I don't want to ever let go of it, even though I don't know why exactly.
+
+LEO:  It runs Qwen 3.8 Flash Next very nicely.  And if you've got two of them you could make it do more.
+
+STEVE:  And apparently there's a new - is it Instinct?  No, that's a...
+
+LEO:  You're talking about Inkling, I think.
+
+STEVE:  Inkling, yes.  The new Inkling model.
+
+LEO:  From Thinking Machines, yeah.
+
+STEVE:  Yes.
+
+LEO:  Inkling's very good, actually.  It's a little bit better at code than Qwen, according to my benchmarks.
+
+STEVE:  Right.
+
+LEO:  So that's nice.  I can actually run it and Qwen in the same Spark.  But if you get two, Steve, then...
+
+STEVE:  Well, you can't now.  I mean...
+
+LEO:  I know.
+
+STEVE:  And frankly, I'm now regretting, I thought, god, am I going to spend $5,000 and buy one of these?
+
+LEO:  You regret not spending 10.
+
+STEVE:  Now I regret not spending 10.
+
+LEO:  And, you know, I think I told you, and I've been mentioning it, I foolishly, in the middle of the night, on a boat in the middle of the Java Sea, plunked down $25,000 to buy a Mac Studio, knowing that, you know, I could cancel it.  And then Apple surprised me by delivering it.  And I went...
+
+STEVE:  Whoa.
+
+LEO:  It's mine now.  But fortunately, Apple's very generous on returns, and I have till January 8th.  But my tests have really shown it is not as good as the Sparks.  Sparks are kind of a little amazing box.  But that's not what we're here to talk about.
+
+STEVE:  Well, and now that we have Jensen back at the wheel, at the helm...  
+
+LEO:  What the heck is going on?
+
+STEVE:  I know.  Yes, not only they jump up just shy of a trillion dollars in valuation upon his return...
+
+LEO:  So did my portfolio.  And I don't even have any NVIDIA stock.
+
+STEVE:  And, you know, I mean, he is an open weights guy.  
+
+LEO:  That's the good news.
+
+STEVE:  We like that, even though he's a closed CUDA guy, which...
+
+LEO:  I have very - I don't understand any of it.  At this point all I know is I don't know nothin'.  Which is hard because my job is to really know something.
+
+STEVE:  What I know is that - and I'll talk about this a little bit later - I probably got about six months' worth of work done in nine days.
+
+LEO:  That's mindboggling.  I'm seeing that across the board.  It's incredible.  Well, we talked about this on MacBreak Weekly.  Everybody's got a vibe-coded app now.  Everybody.
+
+STEVE:  You do have to know something, however.
+
+LEO:  Yes.
+
+STEVE:  Lorrie, bless her heart, my wife, is talking with ChatGPT trying to get it to fix her website.  And when she kind of goes off, you know, way down the wrong direction, she'll say, "Honey," and I'll come down, and I'll go, oh.  Well, it created an Excel spreadsheet.  You want a Google, you know, blah blah blah.
+
+LEO:  Yeah, yeah.
+
+STEVE:  So, you know, if you really are not a computer person, we're not yet at the point where you can just say "Do this."
+
+LEO:  I think that's true, yeah.
+
+STEVE:  Yeah.  And so it needs guidance.  But oh, my god, as a project manager - again, I'll explain more.  I have an updated count.  We now have SpinRite booting on more than a hundred, 101 different machines.  Not double-counting any.  And what I have isn't what I would have had, had I spent six months struggling and fighting and hand-coding this.  But it's done.  I mean, I had it nine days.
+
+LEO:  It's amazing.  This is UEFI compatibility that you've...
+
+STEVE:  Yeah.
+
+LEO:  You've been working on it for a long time.  And all of a sudden...
+
+STEVE:  Well, no.  I've not worked on it at all because I thought it was impossible.
+
+LEO:  Oh.
+
+STEVE:  And so it was when one of the guys who for a long time worked on SpinRite 6.1, a super great contributor - millQ is his handle.  He has a free Claude account and just said, let's fix this.  And so he took two projects that were open source.  He got a CSMWrap and SeaBIOS.  And he and his Claude, he had to, like, wait every so often for five hours for it to reset.  But, you know, he was not in a hurry.  And so a few weeks ago he sent me an email, said, "Hey, in case you're interested, I've got SpinRite running on UEFI."  I said, "What?"
+
+LEO:  What?
+
+STEVE:  Now, if it were anybody else, I would have been skeptical, but millQ knows what he's talking about.  And it's like, so anyway, long story short, I realized that there was a way to do this.  And...
+
+LEO:  Wow.  Nice.
+
+STEVE:  Yeah.  So I sucked in those two GPL open source projects, and I will be giving so much back.  We have found so many bugs in those two projects.  In fact, one of them was abandoned because they didn't think they could do it.  And we ended up doing it.  So anyway, it's just been, for me, it's a transformational experience because everybody would like more of my software, but it dribbles out like an old person's you-know-what.  So anyway, there's more coming.
+
+LEO:  Very nice.  Very nice.
+
+STEVE:  So we're at Episode - are we recording this yet?  No.  We didn't start, did we?
+
+LEO:  We are, yes, we started.  This is the show.
+
+STEVE:  Oh, great.
+
+LEO:  Congratulations, Steve.  You've now been doing this so long that real life has blurred into show life.
+
+STEVE:  That's really true.
+
+LEO:  Yeah.
+
+STEVE:  We're at Episode 1106, 106 episodes past what we thought, well, actually 107 past what we thought was going to be the end of 999.
+
+LEO:  You tried to retire, and we wouldn't let you.
+
+STEVE:  Well, because it took too much - that SQRL project took seven years, and then SpinRite took another three, and I thought, I'm not ready yet.  I've got more stuff I need to get done.  So anyway, it's November 24th.  We're going to talk about ARTEX.  Which, oh, boy.  It's controversial because it is the inevitable.  It happened, and it's bad.  But it was going to, like I said, it was inevitable.  I mean, really inevitable.  So anyway, we have to talk about that.  It is an agentic technically pentesting, except it's not really pentesting when you're evil, and you're pentesting other people's networks and enterprises and then absconding with whatever you can get once you penetrate.  Anyway, that will be good.  I have also an overview of the past several weeks of widespread outages.  You know, as we know...
+
+LEO:  Crazy.
+
+STEVE:  ...when we were talking last week there was even more of them than we thought.
+
+LEO:  Yup.
+
+STEVE:  Also I wanted to touch on something from earlier this month that's been on my radar, and I have an update even since I wrote the show notes on this whole "reverse engineer anything" craze.  And the fact that apparently it's hit a bit of a road bump because of some policy changes...
+
+LEO:  Oh, yes.
+
+STEVE:  ...on the frontier AI side.  Also, ooh, boy, Quad9 has withdrawn their DNS services from France.
+
+LEO:  And I know why, and I agree with them.  But I'm sure we'll have something to say about that.
+
+STEVE:  Do you.
+
+LEO:  Yeah.
+
+STEVE:  You mean you agree with their withdrawal, yes.
+
+LEO:  Absolutely, yes.
+
+STEVE:  But this portends real badness for the future.  I mean, you know, censorship.  And so we have to talk about that and the fact that that was, you know, it was - oh, anyway, yeah.  We'll get there.  Also, inevitably, California has sued OpenAI over Hugging Face.  Which, okay, we'll talk about that.  Some more critical vulnerabilities in Synology.  Both of mine had to update and restart.  One of them is a 9.8 critical.
+
+LEO:  Mine did, too, yeah.  Yeah.
+
+STEVE:  Yeah.  And we just had more of that, Leo, last week that we talked about.  So again.  We've also got more PHP vulnerabilities.  So we have PHP Round 2.  Also Google and Anthropic have reduced their disclosure windows, which is really interesting.  They're basically recognizing that it's no longer practical or even correct to give people, like Project Zero used to say, well, we found some problems, and you've got 90 days.  Not anymore.  And it's going to be shortening even so.
+
+Also a listener of ours got into the Mythos project and discovered some unexpected bugs.  This is really interesting because it suggests that you don't have to be a big infrastructure person to be admitted.  And so I think that we will probably have a bunch of listeners who are like, what?  You mean I could do it, too?  Yes.
+
+I'll touch, again, a little more in depth on SpinRite, which I already pretty much disclosed without knowing we were recording this.  And then we're going to look at ARTEX, which is, well, interesting.  And we've got a great Picture of the Week.  So I think maybe a good podcast.
+
+LEO:  Maybe.  I don't know.  You know, your track record is spotty.  It could be worth...
+
+STEVE:  Maybe it's worth listening to.
+
+LEO:  Every damn week, Steve.  That's why you're at 1106, I think.  Has something to do with it, anyway.  Well, we will get to all of that in just a little bit.  But first a word from our sponsor.  Picture of the Week coming up.  Now let's get the Picture of the Week.
+
+STEVE:  So this is a blast from the past, will be familiar to many of our listeners.  I gave it the headline "Lest we forget how far we've come."
+
+LEO:  You clearly are in the BIOS, baby.
+
+STEVE:  Oh.
+
+LEO:  In the biosphere.  Keyboard not found.
+
+STEVE:  And I love that; right?  Because it says "Keyboard not found, press F1 to continue."
+
+LEO:  And this was real.  This happened to me many, many times.
+
+STEVE:  All of us.  All of us many times.  It's like, uh, wait a minute.  If there is no keyboard, or you can't talk to it for whatever reason, you're not communicating, how do I press F1 to continue?  Okay.
+
+LEO:  This went on for years; right?  This wasn't a brief mistake.  This was...
+
+STEVE:  No.  That's why everybody has seen this.  I mean, well, this was in the original IBM PC BIOS.  This was the way...
+
+LEO:  Oh, it was in BIOS.  Okay.
+
+STEVE:  Yeah, it was in the PC BIOS.  And so when it got cloned...
+
+LEO:  When Phoenix cloned it, they cloned the...
+
+STEVE:  They cloned this ridiculous message saying there's no keyboard, so press F1 to continue.
+
+LEO:  You just had to reboot; right?  I mean, what else are you going to do?  You just had to reboot.  It's ridiculous.
+
+STEVE:  Yeah.  We have come, that's my point, lest we forget how far we've come.
+
+LEO:  Yes.
+
+STEVE:  We were once - many of us remember this.  We, you know, we were once looking at that, thinking, wow, this is a computer.  This is fantastic.  I wish I had a keyboard.
+
+Okay.  So I wanted to follow up on last week's coverage of the Microsoft outage and the FAA ground stop.  And as you noted, Leo, during the podcast, banks were wobbling; the NSA had an outage.  There was a general feeling of "What's going on, and is it about to get worse?"  And, boy, I mean, if you looked across the news in this past couple weeks, that's been like the overriding question is like, is everything collapsing?  I mean, is this the new normal?  I mean, it just - there were all these different editorials and takes on this.  I mean, there was - we even went - Lorrie and I had a meal with a neighbor of ours who was talking about stocking up on toilet paper and other essentials.  It's like, Linda, this is not the end of the world.  This is, you know.  Anyway, so she just kind of needed to be walked, you know, talked down off the ledge.
+
+And, you know, last week I characterized this as "the chickens coming home to roost," meaning that we're seeing the impact of technical debt that is finally needing to be paid down.  Where most of the industry and the gurus and talking heads have settled is that these transient outages are the results of needing to update systems, in a panic over the fact that the bad guys are coming.  And actually we argue, and we will with ARTEX at the end of this podcast, they've already arrived.  So, you know, the way we are paying down this technical debt is by finding and fixing vulnerabilities before the bad guys can.  But what is happening here is that at least it appears in some cases that it's this race, we're in a little, you know, maybe a little too much hurry, and so we're getting tripped up.
+
+I always like to get and share where I can a broader perspective for the podcast.  And I found a terrific piece that was published last Thursday, a few days ago, in The Atlantic.  It was titled "Welcome to Software Beirut," with the teaser "The Internet's roads are breaking down."  Its author, Josh Tyrangiel, he wrote:  "Last week, when it briefly looked like the world was collapsing while I sat on the tarmac, I wrote about the arrival of Software Beirut - 'where nothing is broken all the time, but anything might break at any time, and the main skill you need is not being surprised.'"  And he said:  "I'm no Tom Friedman, but many people seemed to enjoy the phrase and encouraged me to keep using it even as outages at the FAA, Chase, and Microsoft proved to be isolated incidents unrelated to bad guys using advanced AI."  Well, and I'll just add, except maybe in reaction to.
+
+He said:  "Well, hold my mustache wax because I'm doubling down."  He said:  "The fact that all of the software chaos appears to have had boring causes does not negate my point.  It improves it. Software Beirut is not an event, but an environment, shaped by three forces that arrived at roughly the same time:  AI is exposing vulnerabilities in critical software at unprecedented speed; the rush to fix the bugs creates its own hair ball of risks and complications; and the federal government is gutting the Cybersecurity and Infrastructure Security Agency" - of course our beloved CISA - "the department meant to coordinate the response, just as coordination matters most."
+
+He said:  "The alarm first sounded in April, when Anthropic announced the existence of an AI model called Mythos that was the equivalent of X-ray glasses for software.  Mythos could examine millions of lines of code and, in minutes, discover security flaws that had been invisible to human engineers for decades.  Naturally, Mythos could also figure out how to exploit these flaws.  Anthropic kept Mythos back from wide release, briefed the feds - including CISA - and gave some of the world's biggest banks and tech and security companies early access so they could scan their own systems and get a head start on securing them."
+
+He said:  "I've spoken with several IT executives who saw Mythos in that period.  Each used their own signature compound profanity to express their mix of awe, professional jealousy, and shock at what Mythos could do.  Their first thoughts were about the hacker networks and vandals who might use these new tools to wreak havoc on their institutions.  They may still, especially as similar capabilities spread into freely available AI models. 
+
+"But almost immediately, cyber defenders began a sprint to fix things that, until that day, they had not known were broken.  The scale of the repair effort is staggering.  By July, 21 of the biggest software makers, including Microsoft, Google, and Apple, were disclosing about five times as many serious security vulnerabilities as their monthly record before Mythos, according to Epoch AI, a nonprofit research group.  Microsoft released fixes for nearly 1,100 security vulnerabilities earlier this month, almost as many as it patched all of last year.  Google has fixed more security bugs in two recent releases of its Chrome browser than in the previous 23 releases combined. 
+
+"Many of these flaws were discovered with the help of AI.  That's cool.  But the repairs themselves can create new dangers.  For decades, cybersecurity had a simple routine:  Find a vulnerability, develop a patch, publish it, and give everyone time to install it.  AI has made that last bit perilous.  One cybersecurity executive told me his team can take a publicly released software fix and, thanks to the latest models, reverse engineer it into a working exploit in under one hour.  That turns every patch into a confession.  It tells the world exactly where the weakness is. 
+
+"Meanwhile, installing the fix, testing that the patch doesn't break something else, and getting thousands of employees to reboot their laptops, all while communicating to customers and keeping regular service running, well, that's human stuff.  And the humans cannot keep up. 
+
+"Software was never magic.  It's infrastructure, and thinking about it like roads will help you understand the past week.  Imagine if every road in the country were owned by a different person, each frantically sending out crews to fix potholes and set up detours on the same morning, and none of them talking to one another.  Google can fix Chrome.  Microsoft can fix Outlook. An airline can fix its booking system.  But every one of those roads connects to roads that someone else owns.  Wouldn't it be great if somebody were in charge of coordinating all that work? 
+
+"CISA is the closest thing we have to that.  And here we arrive at some bitter calendar irony.  Four days before the Mythos announcement, the Trump administration released its 2027 budget [next year] which proposed cutting $700 million in programs from the cybersecurity agency, along with approximately 800 jobs.  The agency has already lost about a third of its workforce since early 2025, and DOGE canceled contracts for teams that simulated attacks on government networks. 
+
+"Anyone who's spent time in Lebanon might call this Beirut cosplay.  A week of software outages and a government that shoots itself in the foot are a nice start, but the authentic experience requires one more ingredient:  inequality.  In Beirut, the prosperous have generators to insulate themselves from grid failures.  In America, the same thing is happening with cyber defense.  The Alliance for Critical Infrastructure, formed in February and expanded this fall, now includes nearly 50 American companies deemed vital across six sectors (Amazon, FedEx, Verizon, Citi and so forth).  The goal is to share knowledge and coordinate their cyber responses.  Anthropic's Project Glasswing is a similar club.  This is a good thing.  We want these companies working together; and, with the billions they already spend on security, they're probably as prepared as anyone can be. 
+
+"But a private safety net is not a public one.  School districts, local hospitals, city governments, and small businesses cannot possibly match the resources of these giants.  They're also the easiest targets.  A vandal looking to create chaos doesn't need to risk taking on a bank when a county hospital runs on decades-old software and has one overworked IT person. 
+
+"This doesn't mean the giants can afford to ignore the vulnerability of the little guys.  A bank might well be protected, but its employees still depend on the hospital, the water-treatment plant. and the airport.  Unlike a generator running free from the power grid, cyberdefense doesn't let you unplug from everyone else.  That's the thing about Software Beirut.  You can buy yourself some protection from the chaos, but you cannot buy your way out of living in it." 
+
+Okay.  So I thought Josh did a good job of highlighting several points.  First off, he's voicing the consensus that has been shown last week.  An examination of each of the myriad failures, glitches, and outages has revealed that they are not related.  You know, they're not the result of external forces.  We just did this to ourselves, as I said last week.
+
+What's still unclear is specifically what underlies these mistakes.  As I said, it seems like they are AI, well, we know that their result of patches, that's been disclosed.  But are they actually AI-generated cures which are half-baked, or are they just people rushing to implement updates that were insufficiently tested?  Maybe we're going to have to wait to see.  We keep hearing that the majority of this work is now being done, coding work is now being done by AI, certainly in some of the AI-forward companies.  So where are these patches coming from?
+
+We witnessed Microsoft's, speaking of being a little maybe in too big a hurry, we witnessed Microsoft's own mad scramble a few months back, when we really started to see patches coming out on Patch Tuesdays, where they apparently rushed out too many of those Tuesday patches that lacked sufficient testing.  We, you know, enumerated many problems that that one month had.  So we know that being in too big a hurry can, and has, happened. 
+
+Josh's take on the cybersecurity inequality angle has several facets, I think.  Both Anthropic and OpenAI have created programs to subsidize the not-for-profit open source world so that that world can have access to the latest powerful tools in order to clean up its legacy code.  And as I mentioned at the top, I will be sharing feedback from one of our listeners who recently gained full-strength access to Mythos. And it was an eye-opener for him. 
+
+But Josh also notes, he said:  "School districts, local hospitals, city governments, and small businesses cannot possibly match the resources of these giants."  We know that increasingly aggressive AI-driven attacks are increasing the cost of defensive cybersecurity.  We heard from one of our listeners a couple of weeks ago whose enterprise was infiltrated by aggressive, clearly AI-driven malware; and he was despairing about the need for his small organization to invest in expensive AI-based defensive services, you know, something that his little 30-person enterprise had never needed before and had not budgeted for.  Now it was going to be a necessity.
+
+And given that phishing and ClickFix-style attacks have become so effective, the suggestion that stronger perimeter defenses alone would solve these problems, that doesn't hold because employees make mistakes.  You know, long time ago, remember when we were talking about Sony Pictures Entertainment, and I made the comment, I said I wouldn't want the job of keeping that operation secure.  You just can't when it's so big.
+
+So anyway, I think Josh's point is a good one about the burden that this is putting on smaller organizations.  It's essential that there's now, you know, essentially, there's now a new non-zero cost associated with the privilege of connecting to a newly, I think what we would have to regard as a hyper-hostile Internet.  That's what the Internet has become due to AI and bad guys.  We've always had hackers and attackers.  But the amplification in strength and number that AI facilitates brings an expensive new asymmetry to this whole struggle.
+
+Even though there might only be several hundred active attack groups, maybe a thousand, maybe, but not endless numbers, so comparatively small; nevertheless, every single enterprise of any significance must be now proactively defended.  And smaller, budget-constrained organizations such as school districts, local hospitals, city governments, small businesses, they've got just as much need as massive organizations, but not nearly similar resources. 
+
+Another salient point Josh made was about the unfortunate gutting of CISA.  Again, couldn't have been foreseen, but certainly it's unfortunate.  And of course we talked about that earlier last year and ever since.  DOGE's government cuts were at best an extremely blunt instrument; and, as we've noted many times, justifying the ongoing cost of infrastructure security is impossible, that is, you can't - how do you justify spending for something that doesn't happen?  It's an investment that keeps bad things from happening.
+
+So it's the old "you cannot prove a negative" dilemma.  It's only when budgets are cut and then bad things happen that it's possible to say "whoops!" and then rush to restore the operation of a system that had been working without much fanfare because security systems that work are inherently not generating any fanfare.  So let's hope that those who are in control of the government's purse strings will see the wisdom of restoring CISA to its former stature.  We need that now, Leo.
+
+LEO:  Yes.  Yeah.
+
+STEVE:  More than ever.
+
+LEO:  Hey, just out of curiosity, I don't really remember, is it always the case - so before AI you still had vulnerabilities, and you had to patch them.
+
+STEVE:  Yeah.  We've been talking about it for decades.
+
+LEO:  Was it always risky, the fixes?  Or, I mean, is it because people are doing the fixes faster?  They're not testing them?  Or maybe they're using vibe-coding for the fixes?  Or has it always been a little bit risky to do these patches anyway?
+
+STEVE:  I would say it's probably always been risky.
+
+LEO:  Right.
+
+STEVE:  But what we're seeing is a concentration because there are many more vulnerabilities.
+
+LEO:  There are so many of them.  Yeah, yeah, yeah.
+
+STEVE:  Yes.  Yeah.
+
+LEO:  Well, that's what I'm wondering is, you know, it was stretched out, you know, you might not...
+
+STEVE:  Yes, and so you don't generate headlines.
+
+LEO:  Right.
+
+STEVE:  When some random, I mean, yes, and in fact in the reporting I've been seeing in the last week, observers have said, there have always been, you know, like brief...
+
+LEO:  This is normal.
+
+STEVE:  ...outages of this or that.
+
+LEO:  Right.
+
+STEVE:  You know, it's...
+
+LEO:  I mean, I can remember headlines when you - they would always say, yeah, we were doing an update, and we brought the thing down, but we fixed it.  And it was always - it was because of a software update.
+
+STEVE:  Yes.  And that's why five nines is a thing; right?  You know, the 99.999% uptime.  You talk about that as five nines.  The idea being that, you know, if you even had 98% uptime, well, then you've got 2% downtime.
+
+LEO:  Yeah, that's a lot.
+
+STEVE:  People notice that.
+
+LEO:  Yes.  So it's an interesting thing because, you know, yes, it's happening so fast, and they're coming fast and furious one after another.  But if you looked at past history, it was always the updates, the software updates that were bringing things down.
+
+STEVE:  Yes.  And, I mean, remember the long-running months of embarrassment that Microsoft suffered with printing in Windows?
+
+LEO:  Yes.  With the printers.  They couldn't fix it.  And then Exchange before that.
+
+STEVE:  And I was being critical, saying, are you guys, like, actually trying to fix this?  Like, what?  How can printing be a problem?
+
+LEO:  In some ways we're actually more effective.  We are fixing these.  They maybe are causing glitches here and there, but we are fixing them.
+
+STEVE:  Yes.  And I still hold to the idea that, well, okay.  What is unknown is whether - and this is really an interesting question.  Whether AI is distancing developers from the code to such an extent that it becomes a problem.  So the AI slop.  Is AI generating code which we know it's not being reviewed because there's just too much of it to review.  So, and what's happening is, as it seems to be doing a good job, developers are saying, well, okay.  In fact, I just read in the news this morning, I think it's Anthropic has something called Claude Ship where now Claude will be making the decision for you when to ship your code.  Because what could possibly go wrong?
+
+LEO:  What could possibly go wrong?  Yeah.  Yeah.  But that's the direct response to the onslaught of PRs and fixes and things that you have to respond to.
+
+STEVE:  Yes.  Yes.  I mean, literally...
+
+LEO:  Only AI can help us get ahead of it.
+
+STEVE:  Right.  Yeah.  So basically we're just giving up.  We're just saying, okay, Claude, you do it.
+
+LEO:  You do it.
+
+STEVE:  You do it.
+
+LEO:  I've said that for years.  Let go and let Claude.  It's just the right thing to do.  Oh, well.
+
+STEVE:  Okay.  We're half an hour in.  Let's take a break.
+
+LEO:  Yes, sir.
+
+STEVE:  And then I'm going to take us a little bit off topic, but with a topic I think everyone will find interesting, which is the AI-driven reverse engineering of IoT devices, bringing things that have been abandoned or bricked or that don't work the way you want to back to life or modified.  And I now have an entirely different home screen on my Sony Bravia.
+
+LEO:  You hacked your TV?
+
+STEVE:  I didn't.  Claude did.
+
+LEO:  You are really getting into this stuff.  Now, I want you to try Gemini Neon because in my experience it's even better than Claude.  This new model from Google is so good.  I've been having it work on speeding up my local models on the Mac because I'm very disappointed with the Mac Prefill.  And in fact it just doubled the Prefill.  So, you know, it's pretty impressive, yeah.  Anyway, both of us - and this is why I always tell people who are... 
+
+STEVE:  We love your promiscuity, Leo.
+
+LEO:  And promiscuous.  I'm willing to, well, I have to try them all.  It's kind of [crosstalk]; right?  Try them all.
+
+STEVE:  You are taking over for Jerry Pournelle, which is good.
+
+LEO:  You've got to try it all.
+
+STEVE:  That's right.
+
+LEO:  But - and I make the mistakes so you don't have to.  But I have to say there is a gulf, growing gulf between people who have used this stuff, as you have now, and you've kind of - eyes have been opened; right?
+
+STEVE:  Oh, my life has changed.
+
+LEO:  Yeah.  And people who haven't think we're nuts.  Because  they don't - no, it couldn't possibly be doing that.
+
+STEVE:  I was reading some dialogue from a famous professor cognitive theoretician psychologist philosopher guy.  And he's like, oh, this is ridiculous, it can't possibly, blah blah blah blah.  And then the interviewer said, "So you've used these?"  He says, "Oh, I talked to Claude once."
+
+LEO:  Yeah.
+
+STEVE:  If you're not...
+
+LEO:  No.
+
+STEVE:  And for me he lost all credibility.  If he's not, like, spending time, then how do you have a useful opinion?  Why am I listening to you if you had one dialogue with this person, or with AI?
+
+LEO:  This thing, yeah.  On the other hand, I will say that the companies who make these are very, very good in their post-training at making these things lifelike.  And so it's very easy to kind of fall into a trap as you use them, that I'm talking to a real entity.  And I think you do - I know you know this, and I know it.  But I can see how people get sucked in by this.  And that's maybe some of the disdain others feel about it is, oh, no, it's a conscious entity.  It isn't.  It's just very - it's designed to be appealing in that way.
+
+STEVE:  And what's happened for me because I've now been working with this on the SpinRite for UEFI project for a couple weeks, I'm seeing what it can't do.  That is...
+
+LEO:  Yes.  That's the other side of it.  Where it's just dumb.  Where it's like...
+
+STEVE:  Well, it had a shared folder, and it put a - it, like created a subdirectory there which made no sense.  It should have gone under git.  And but, you know, and so I know enough to say, uh, oops, this is not the road we want to go down.  We want to go down this road.  But so again, I'm coming to understand how to work with it, which is a skill that takes some time to acquire.
+
+LEO:  Yeah.  And that's part of also the familiarity also breeds contempt.  That's part of using it is you learn where it falls down.  And this is why I'm not so scared of AI, because it's incredibly stupid in other ways, you know, it's a child in some ways.  So it's kind of - it's important that you play with it and you try it and you get some sense of what it can and what it cannot do.  As long as you keep in your mind it is Eliza.  It's not a real thing.  It's just a very good simulation of a real entity.
+
+STEVE:  Yes.  I use the word "astonishing" more on this podcast in the last few months that I ever have.  It really is.
+
+LEO:  Steve?
+
+STEVE:  Okay.  So I started on this because my Roku has started just recently doing something that I find so annoying, Leo.  You know, I pay for the privilege of receiving content from a number of streaming services.  Yet a day or two ago, and now it's like three or four days ago, whenever I pause the stream for some reason...
+
+LEO:  Oh, I know where you're going.
+
+STEVE:  ...an advertisement now pops up.
+
+LEO:  Yup.
+
+STEVE:  Okay, now, fortunately, thanks to Cory Doctorow, we now have a fitting term for this, you know, the you-know-what-ification of our experience.
+
+LEO:  Yeah.
+
+STEVE:  And this brought to mind something, as I mentioned before, that I've been meaning to share and talk about because I just think it's an interesting sideline, which is the recent emergence of a movement in AI-enabled so-called the REA, the "Reverse Engineering Anything" movement.  And I think it's a wonderful development because it brings into central focus the question we've talked about through the years:  Who owns the things that we purchase?  Do we?  And what rights do we have to repair, as well as modify, customize, tweak, and in some cases bring things that have died through inattention back to life?
+
+Anyway, so I wrote this just, you know, at a point when I have plans, but I ended up spending yesterday being distracted by it.  But anyway, so I want to back up again.  Two weeks ago, 404 Media covered this interesting movement, but from the standpoint of what has evolved since, which is some backlash that has arisen.  So I want to share the reporting.  The title of their piece was "Reverse Engineer Anything:  AI Companies Crack Down on the Coolest Thing People Are Doing With AI."  And their teaser was "The future of hacking your devices is in local and open-weight AI."
+
+And I'll explain why what I did sort of sidesteps this issue.  Anyway, so first they explained:  "It was a few fun weeks while it lasted.  People using both Anthropic's Claude and OpenAI's Codex to do AI-powered 'reverse engineering' or decompiling are now hitting guardrails or having their accounts limited while trying to do things like unbrick their Internet of Things devices or remove surveillance ads from their smart TVs.
+
+"Several people have reported triggering 'safety checks' in Claude Code that have prevented them from doing AI-powered reverse engineering.  A highly up-voted Reddit post in ClaudeCode reads 'The Dream is dead.  Reverse Engineer Anything (REA) is not likely to work with Claude.'"  They said:  "A thread in the Reverse Engineer Anything Discord from the last week reads, 'Claude is refusing to decompile anything,' with multiple users responding saying they've hit similar walls.  And X user log4j, who used OpenAI's Codex to reverse engineer Samsung TVs, reported having their OpenAI account banned for violating its rules on 'cyber abuse.'
+
+"Other users said they asked Codex to reverse engineer hardware or their own code now say they have either been warned by the company or had their accounts restricted.  A project called Decomp.wtf that made it easier to reverse engineer software and games has also shut down in recent days." 
+
+They said:  "As we reported last month, Reverse Engineer-Anything has made it easy for people to use AI tools to hack electronics that they own and replace a manufacturer's software or operating system with an open source or vibe-coded one. People have installed new operating systems on their smart TVs, have turned baby monitors into AI assistants, have unbricked Internet of Things devices that were abandoned by their manufacturers, and have installed new software on very old hardware.
+
+"At the time," he writes, "I wasn't sure how I felt about the trend, but as I've seen people take ownership and control back over the devices that manufacturers have purposefully bricked, turned into spyware, or have placed artificial limitations on, I have come to see AI-powered reverse engineering of electronic devices as one of the few LLM uses genuinely worth getting excited about.  And so big companies have immediately taken steps to restrict this behavior. 
+
+"The policy tweaks show that big AI corporations will protect other big corporations when their users find ways to use LLMs to circumvent the artificial constraints that hardware manufacturers put on their devices.  AI-powered copyright circumvention is okay with big tech when it's a massive company scraping the entire Internet to build their LLMs, but it's not okay when people then use those tools to liberate their IoT devices.  It's not the end of AI-powered reverse engineering, but people suddenly getting locked out of their accounts for asking AI to reverse engineer their gadgets suggests that the future of this practice lies in open weight, local, and uncensored models, making it less accessible to the masses and the people who could probably benefit from it the most. 
+
+"Tarun Gogineni, an OpenAI engineer, tweeted that people are not supposed to have their OpenAI accounts restricted for reverse engineering.  He said:  'These blocks are mostly accidental and a result of difficult decision boundaries; there is no prohibition against reverse engineering with codex.  It's getting fixed,' he tweeted." 
+
+The author writes:  "But people who are doing AI-powered reverse engineering suggest that they are moving away from big companies' models to alternatives where they aren't going to have their accounts disabled or have to figure out how to work around AI company guardrails. 
+
+"Matt Brown, principal consultant at Brown Fine Security, someone who has been using AI to reverse engineer devices, told 404 Media:  'My general experience about reverse engineering getting blocked has been more or less 100% correlated with the cyber category blocks I have received.  My take is that the labs are probably under pressure to not have their models take part in some kind of criminal hacking activities and their cyber guardrails are erring on the side of being too strict.'"  And Leo, that's absolutely been your experience that you've talked about, too.
+
+LEO:  Yup, yup.
+
+STEVE:  He said:  "'I am investing in hardware and trying to stay up to speed because the frontier labs guardrails will randomly change without warning on the same model.  For my security research,'" he wrote, "'and pentesting work, I really don't want to invest tooling and energy into an ecosystem that will eventually lock me out.  These guardrails on the frontier side have come at the same time as open weight models from mostly China are getting better and better.' 
+
+"Brown posted a YouTube video last week explaining how he found hidden Bluetooth commands in an IoT gas monitor attached to his propane tank with the open weight model GLM 5.3.  He has explained in various posts that the guardrails big companies are putting on reverse engineering are why local AI and open weight models have become more important. 
+
+"AI-powered reverse engineering isn't going anywhere, but it does look like it's going to become much harder to use the most popular frontier models from OpenAI and Anthropic for it.  It's unclear how much longer it will be possible for you to open an OpenAI Codex window, ask it to find a smart TV hooked up to your network, and tell it to install a new operating system on it.  Moving forward, it looks like this type of work will be best done with open source, open weight, uncensored, and local models.  That's a bummer, because one of the things that was so exciting about the Reverse Engineer Anything trend was how easily accessible it had become. 
+
+"Last month, researchers and law professors at Cornell Tech, Columbia University, and New York University published a paper about how cheap, AI-assisted reverse engineering is challenging big manufacturers' dominance over the devices they make, and is challenging existing intellectual property law." 
+
+They wrote:  "AI systems can identify hardware components, extract firmware, decompile object code, and clone entire apps.  The resulting struggle between technology vendors and reverse engineers will challenge a wide range of laws, including trade secret, copyright, anti-circumvention, computer misuse, and contract.  The law of reverse engineering was built for a world where opening a device took time, tools, and rare expertise.  That friction is vanishing as agents whittle endless, precise picks for the many little locks that fill our digital lives."
+
+So he finishes, saying:  "In recent days, people have started modifying older digital cameras with new, vibe-coded operating systems.  In a video about hacking old cameras, the YouTuber Breno Loves Cameras explains why it's such a big deal and why camera companies don't like it.  That same logic can be applied to any device manufacturer. 
+
+"Breno said in one video:  'Camera companies have this practice of keeping features to release on newer cameras, and having feature distinctions in camera lines.  This is breaking that from those big companies, which are going to lose a lot of money if this becomes a big thing.'" 
+
+And finally:  "Through that lens, it's easy to see why big companies are protecting other big companies.  People finally found a thing to do with AI tools that gives consumers a bit more control over the devices they purchased; it must be immediately stamped out.  The science fiction author Bruce Sterling tweeted:  'This vibe-code hacking is only called "reverse" when somebody who lacks a trillion dollars is doing it.  When you "reverse engineer" the entire Internet Common Crawl, you just built a nice AI model.'" 
+
+So are Anthropic and OpenAI deliberately blocking reverse engineering of devices their users own, or are all these, as they claim, just false-positive triggers in the frontier labs' necessarily wary AI guardrails?  It does make sense to me that this would be a large gray area in guardrail design.  And given all of the scrutiny that these labs have recently and rightfully been subjected to, it's entirely understandable that they would be choosing to err on the side of saying no.  And obviously they're deciding that these people's accounts need to be blocked, banned, canceled, stopped, you know, which suggests that they really are believing that they are malicious, that they have malicious intent.
+
+For me, until now, I haven't felt the need to reverse any of my consumer products.  But as I mentioned, I am seriously annoyed by the idea that I'm being advertised to in the comfort of my home whenever I pause the stream of a service I am paying for on a device that I purchased.  You know, I'm not renting the device.  Since the Roku has the equivalent of "Secure Boot," which strongly prevents this style of hacking, I could see myself switching to some generic Android-based streaming platform that Claude and I could together tune and tweak.
+
+LEO:  I love it.  More open, in other words.  Yeah, that's a good idea.
+
+STEVE:  Yeah.  I wrote here:  "The Sony Bravia TV screen we purchased for our new home has Google TV built in; so that's obviously going to be Android.  After unboxing and plugging it in, I poked around a bit and shuddered at how utterly awful it is.  I am not about to log into Google on my TV.  It just all felt so wrong.  So I backed out of all that configuration, and we've just been using it as a dumb Roku HDMI display."  Oh, and I said:  "Even so, the fact that this lovely brand new Sony Bravia TV freezes up and crashes from time to time is beyond sad.  None of this is consumer-facing progress.  This is consumer abuse." 
+
+I said:  "So having now been awakened to the possibility of this not being a multi-month project and distraction for me, although it was yesterday, that I may be simply able to wave my hands, switch the screen into its 'developer' mode [which I did], point Claude at it [which I did], and have Claude magically repurpose my screen into a stripped-down minimal streaming player, which is all I want, without an advertisement or any other bloatware in sight.  This may allow me to turn that Sony screen into something I want to use rather than living with a purchase which, frankly, I've regretted."
+
+So I wrote in the show notes:  "I just talked this over with Claude, and it's rarin' to go.  This apparently does not trip any reverse engineering roadblocks.  Claude checked the formal Google permissions and replied to me:  'Google's new developer verification rules for sideloaded apps would not block this.  Google says developers and power users can still use Android Debug Bridge (ADB) to build, test, and install modified or unverified apps on their own devices.'"  Anyway, so although I recognize this is all a bit off topic, I wanted to share this since I imagine many of our listeners probably have Android-based screens, and it appears to be entirely possible to customize their operation to our heart's content just by asking AI to do that for us.  It knows how.
+
+If there are those listening who have never yet encountered - apparently like this author, the 404 Media guy, who seemed a little skeptical otherwise of LLMs - who've never encountered a compelling use for AI, this could be the one.  And now I need to update since I sent the show notes out on Sunday.  It happened.  I just followed Claude's step-by-step, a few things I had to do, go into the screen, go into About, go into Developer, turn that on.  I told Claude what the debugging port was.  It connected through my network to my screen.  I now have my dream screen.  It is just a couple rows of big buttons for the streaming services.  It says:  "Good morning, Steve and Lorrie," with a clock in the upper left.  I said, "I don't need it to say AM or PM," so that's gone, because you always know whether it's AM or PM.
+
+I've got a screensaver from some - there's like a huge repository of tens of thousands of beautiful high-resolution photos that it's pulling.  The one thing we're always kind of curious about is when rain is coming.  So now along the bottom is a little strip against a rounded dark rectangle background of the next 14 days of weather forecast which it's getting from somewhere.  I mean, it's just wonderful.
+
+LEO:  Steve, you've become a little vibe coder there.  Look at you go.
+
+STEVE:  You know?  And I didn't - I have no idea.  I didn't have to dig in.  I didn't look at any code. 
+
+LEO:  You didn't view the code.
+
+STEVE:  No.  I mean, it's a TV.  It's either going to work or it isn't.  And I always have my Roku to fall back on.  So I just had - and I said, you know, these are a little too high.  Let's move this over to the left.  I've got, you know, settings is too large.  Shrink it down.  I just, I mean, it's unbelievable.
+
+LEO:  I know.  It's kind of [crosstalk].
+
+STEVE:  And now I have my Sony, my, you know, 65-inch beautiful Bravia TV is like, it's exactly what I want.
+
+LEO:  Nice.
+
+STEVE:  With no B.S.
+
+LEO:  Very nice.
+
+STEVE:  And anybody who has an Android, I'm saying, a lot of people have Android-based TVs, you might think about it because it is, like, so easy.
+
+LEO:  Yeah.  Did you use REA or Reverse Engineer-Anything?  Or did you just...
+
+STEVE:  No.  Claude said, yeah, I [crosstalk].
+
+LEO:  They knew what to do.  Nowadays you don't even need any skills.  They just know.
+
+STEVE:  No.  I gave it access.  It hooked up to it.  There were 25 unnecessary things.  There was spyware.
+
+LEO:  Oh, my god.
+
+STEVE:  There was stuff that was reporting everything I did.  It just - it classified them in three tiers - these we can definitely get rid of, these I need to talk to you about.  I kept AirPlay because I like to be able to shoot stuff up to the screen.  But, like, 25 other things are now off, and it runs much faster and better than it did before because all of that basically junk, all of that bloat is now gone.
+
+LEO:  Wow.  How long did it take you do that?
+
+STEVE:  Couple hours.
+
+LEO:  Yeah.
+
+STEVE:  And meanwhile, I was switching tabs, going back to working with Claude on the SpinRite UEFI project.
+
+LEO:  Did you do it over the LAN?  Or did you connect it directly?
+
+STEVE:  Nope, just over the LAN.  I was able to turn on WiFi debugging.  I told it which IP and port it was using.
+
+LEO:  Oh, you didn't even do it over hard wire.
+
+STEVE:  No.
+
+LEO:  You did it over WiFi.
+
+STEVE:  Yeah.  It connected to it and said, okay, I got it.  
+
+LEO:  Yeah, love it.
+
+STEVE:  I mean, it's unbelievably cool.
+
+LEO:  That's great.
+
+STEVE:  And, you know, who knows what other gizmos and gadgets people have.  I mean, remember that there is abliterated dot - is it com or ai?  Don't remember what the TLD was.  But, you know, they're not going to tell you no on reverse engineering stuff.  And their prices were competitive, like the frontier labs.  So if you don't want to do the hardware and local model stuff, if that's too much, then you could probably just set up an account with abliterated and reverse engineer other stuff.  But you're able to do this with Android screens with Google's blessing.  So why wouldn't you?
+
+LEO:  Right.
+
+STEVE:  Make it exactly what you want.
+
+LEO:  Right.
+
+STEVE:  And in fact I just had - I ran out of time.  I want to - I noticed that I'm having to, like, focus more than I want to on the percentage chance of rain.  We get little clouds, and numbers of raindrops are changing.  But I want a little vertical bar graph.  You know, I just want to see how much, you know, how high is the bar.  And I'll have that in about 10 minutes, after I ask for it.
+
+LEO:  That's great.
+
+STEVE:  It's unbelievable.
+
+LEO:  And which - are you using Opus 5.5, or Fable?  What are you using?
+
+STEVE:  I'm a Claude person, so...
+
+LEO:  Yeah, yeah, I know, but which model?
+
+STEVE:  I've been running 5.5 Extra.
+
+LEO:  5.5.
+
+STEVE:  Yeah.  I've been doing so much work with it on the SpinRite effort that I did go from the $20 plan to the $200 plan.
+
+LEO:  Yeah. 
+
+STEVE:  But I'm getting, I mean, as I will say later in this podcast, I mean, the testers cannot believe how fast, like, this is.  I mean, the numbers of flaws, if you go to the forum, forum.grc.com, you don't have to have an account, you can look at - I put up the, like the release-by-release fixes.  We have fixed, I don't know, 100 bugs that were in those open source projects because we've got a system with this great group of testers that is just built for this.  And so, as I said, we'll be giving all that back to the open source projects because it's GPL, and I'm happy to, you know, I got a tremendous amount of benefit from the project.  I'm happy to give back.  So wow.
+
+Okay.  We're going to talk about Quad9 after our next break.
+
+LEO:  All right.  Yeah, what a shocker there.  But we'll have the details for you in just a moment.
+
+STEVE:  Okay.  So we need to talk about Quad9's entirely understandable, though tragic, decision to withdrawn their DNS services from all of France, and what it very likely portends for the future of censorship.  Through the years we have touched many times on the egregious efforts of media companies to use politicians, lobbying, and the courts in misguided efforts to shoot the messenger rather than to undertake the more difficult work of tracking down and prosecuting the sources of the message that they find objectionable.  These copyright holders, well, they want it both ways; right?  They want to leverage the free Internet to deliver their content, but only where and when exactly they wish. 
+
+Last Tuesday, our friends at Cloudflare weighed in on this and I think did a truly terrific job of laying out the case for keeping publicly available DNS unfettered and uncensored.  What's deeply concerning is that Quad9's fate may be a harbinger of the future for the wider Internet.  And, oh, boy, I hope not.  So Cloudflare's coverage of this was titled "Quad9's withdrawal from France:  A canary in the coal mine."  And they wrote:  "Last month, the Swiss non-profit foundation Quad9 announced that it will withdraw its free public DNS resolver from France.  This difficult decision followed months of litigation and a French court ruling that imposed daily financial penalties on Quad9 for failing to block domains associated with alleged copyright infringement.
+
+"Quad9's departure from France is both disheartening and understandable.  The court's ruling put the organization in the impossible bind of having to choose between crippling litigation and penalties, or fundamentally altering its service in a way that would undermine the privacy and security of its users.  Left with no good option, Quad9 is choosing the exit door instead. 
+
+"The withdrawal of a basic infrastructure service from France fundamentally harms the free and open Internet, and it should serve as a warning of the damage that will result if rightsholders and policymakers continue demanding maximal blocking across every layer of the Internet.  It not only deprives French Internet users of a trustworthy and important tool; it creates a real risk of disruption" - oh, think about this, too - "to their daily lives.
+
+"Quad9's resolver is used by a wide variety of individuals and organizations across France  including government bodies, educational institutions, hospitals, and utilities  and Quad9 has no way to directly notify those individuals and institutions that their resolver will soon stop working.  If the affected parties do not change their resolver before Quad9 removes its service" - and, you know, we know that's not going to happen - "their Internet will fail with no explanation."
+
+I'll interrupt here just to say that this is really something to consider, and of course it's totally true.  If the DNS server that we've deliberately chosen to provide our services suddenly stops working, when we turn our computer on or in the morning and nothing works, when our smartphone at home has a good WiFi connection but cannot retrieve its content, it's going to cause real turmoil.  Once upon a time, back in the days of non-TLS plain HTTP connections, such a service might have resolved all queries to an IP address that displayed a "We're sincerely sorry, but our services are no longer available in France" message.
+
+And in fact we talked about DNS services that would take people to sites they didn't ask for.  And, you know, that practice no longer occurs.  It can't because now that everything is HTTPS, and in some cases you've got to get a name match on the certificate, you can't redirect somebody.  Because name matching happens.  There's no practical way to do that.  So we're talking about all of those services even if, like, the news goes out, like, broadly across France, lots of people won't see it or realize they need to make a change, and they'll just suddenly have an Internet outage as a consequence.
+
+So Cloudflare's write-up continues, saying:  "Quad9 is not the first public DNS resolver to withdraw from a country following blocking orders, and it almost certainly won't be the last.  Cisco previously withdrew its OpenDNS resolver from France, Portugal, and Belgium under similar circumstances.  And a Belgian court recently issued an order that would impose substantial penalties if Cloudflare, Google, and Cisco do not begin blocking websites through their public resolvers by early January 2027."  Meaning six weeks from now.  And they said:  "That's something Cloudflare has never done."
+
+Okay.  Now, let's just pause to let that sink in for a minute.  A Belgian court has issued an order that would impose substantial penalties on the 100% free DNS services currently being offered by Cloudflare, Google, and Cisco through OpenDNS if they do not begin blocking websites through their public resolvers by early January. 
+
+What we see here is another example of the collision between special interests, the courts, and Internet technology providers.  We have covered the extensive battles between the UK and EU governments and technology providers over encryption, encrypted messaging, and other services.  No one knows how this is all going to play out, but it seems clear that we are in the middle of a battle of wills.  If Cloudflare, Google, and Cisco's OpenDNS services choose to withdraw from Belgium, the citizens of that country will be left with greatly diminished choices and services.  And for what?  We know that blocking website lookups does not work.  It's an ineffective blunt attempt to throttle a channel that will not work.  Those who wish to access that content can switch DNS providers to someone else who's not blocking, or use a VPN to access the same content from VPN endpoints outside of Belgium.
+
+So let's hear what more Cloudflare has to say.  They continue:  "Cloudflare has spent years advocating against orders of this kind.  We are concerned that rightsholders' unrelenting demands for blocking by public DNS resolvers will end up causing real harm to the Internet. 
+
+"DNS resolvers can be operated by anyone, but they are commonly run by Internet service providers (ISPs), mobile networks, businesses, and universities.  If you're reading this blog post at home and have never thought about DNS before, chances are that you're using your ISP's default resolver.  Because you use your DNS resolver every time you visit a website, it's important for it to be reliable and trustworthy.  And because the DNS resolver has access to all your browsing activity, the resolver you use has real privacy implications. 
+
+"In addition to DNS resolvers that are provided by your local ISP, there are a variety of public DNS resolvers available.  Cloudflare launched our public DNS resolver 1.1.1.1 in April 2018 to give back to the Internet.  Our goal was to make a fast, reliable, privacy-first consumer DNS service available for free to everyone.  We succeeded.  1.1.1.1 is among the fastest DNS resolvers in the world, including in Europe.  Cloudflare's resolver does not collect any user data, let alone sell it to advertisers.  1.1.1.1 has always been one of our favorite examples of Cloudflare fulfilling its mission to help build a better Internet." 
+
+And I'll just interrupt to note that Cloudflare is certainly entitled to feel proud of their DNS.  As the author of the world's most popular and widely used DNS Benchmark, I can attest that Cloudflare is frequently among the fastest, if not the fastest, resolver available on the Internet.
+
+But they give attention to other people, too, writing:  "1.1.1.1 is one of many public resolvers that anyone can use.  In addition to 1.1.1.1 and Quad9's 9.9.9.9, some of the other best-known public resolvers include Google's 8.8.8.8 and Cisco's OpenDNS.  Just because these services are offered for free doesn't mean they're easy to provide.  A well-run global public DNS resolver is an extraordinary engineering feat, built to securely and privately resolve hundreds of billions or even trillions of queries a day across a globally distributed network of hundreds of server locations. 
+
+"As Quad9 notes, there are many other DNS resolvers available to users, many of them offered by essentially anonymous services whose practices are unknown or undocumented.  It's easy to change your DNS resolver, and people do so for a variety of reasons including performance, reliability, or to access specific security features. 
+
+"Rightsholders have a legitimate interest in preventing online piracy."  And privacy.  "But trying to address online infringement through public DNS resolvers is fundamentally the wrong approach. 
+
+"Among other things, such blocking is ineffective.  Think back to the analogy of an operator finding a phone number in a directory.  If a court wants to shut down an illegal business, forcing the directory operator to cross the business's name out of the phone book doesn't actually close the business.  The storefront is still open, the products are still there, and anyone who already knows the address, or who uses a different phone book, can walk right in. 
+
+"The same is true for the Internet.  DNS resolvers are just one link in the transmission chain.  The only way a DNS resolver can 'block' content is by declining to return the IP address for a particular website.  But a public DNS resolver cannot remove the actual infringing content from the Internet, nor can it take down the servers hosting it. 
+
+"Because of this, blocking by public DNS resolvers is remarkably easy to bypass. Any Internet user who wants to reach a blocked site can circumvent the block in less than a minute simply by switching to one of the thousands of other DNS resolvers available online.  In fact, users don't even need a resolver at all to reach infringing content if they already know the underlying IP address.  Unsurprisingly, while blocking via public resolvers may inject some friction for some users when accessing content, there is no evidence that it actually reduces the total amount of online infringement that occurs. 
+
+"In addition to being ineffective, as we've written previously, DNS blocking is a blunt instrument" - and this is important, too - "that causes collateral damage.  Because DNS operates at the domain level, a resolver cannot block a specific infringing video or file; it must block the entire domain.  This affects all content on that domain, whether legal or illegal.  It is also entirely opaque to the user.  When a resolver is forced to block a domain, the website simply fails to load.  The user receives no explanation or legal notice, making it impossible to know if the site is down for maintenance, if their network is broken, or if the site was blocked by a court order. 
+
+"The problem is substantially worse with respect to public DNS resolvers.  Because public resolvers operate globally, any blocking will naturally cross borders, meaning that a single country could dictate what content is accessible around the world.  For example, while the EU-dedicated DNS resolver DNS4EU operated by Whalebone blocks in response to country-specific orders, it does so across the entire EU.  Efforts to reengineer public DNS resolvers to allow for more localized blocking would fundamentally alter the service, harming performance and resilience, undermining user privacy, and fragmenting the open Internet. 
+
+"For these reasons, Cloudflare, Google, Cisco, and Quad9 have all opposed efforts to mandate blocking by public DNS resolvers, with some success.  Several years ago, courts in Germany ruled in favor of Cloudflare and Quad9, rejecting requests to require DNS blocking.  More recently, a French court rejected penalties against Cloudflare for failing to block through 1.1.1.1, finding that other actions we had taken through our CDN and reverse-proxy service were sufficient to comply with the underlying order. 
+
+"Undeterred, rightsholders have continued to press for blocking by public resolvers with a level of determination that is hard to explain.  A recent study found that the majority of online piracy in Europe is hosted in Europe.  If rightsholders want to genuinely address online infringement, there are far better places to focus their efforts  most notably by requiring the hosting providers who actually store the pirated files to take them down. 
+
+"The French court's penalty order against Quad9 represents the culmination of these rightsholder efforts.  As a small non-profit that only offers a public DNS resolver, Quad9 had no alternative methods for demonstrating compliance with the order. The French court therefore granted rightsholders' request to issue penalties for non-compliance, forcing Quad9 to undermine its own service or leave the country. 
+
+"Quad9's withdrawal from France represents a genuine loss for the Internet.  In the short term, removal of Quad9's resolver is likely to cause immediate and potentially severe disruptions to Internet access.  Because of the way their service is set up to preserve privacy, Quad9 has no way to know who exactly is using its resolver, let alone to directly communicate to them about the upcoming withdrawal of services.  That means that individuals, hospitals, universities, and government offices all may be caught unaware when the resolver stops working.  Again, because of how DNS resolvers work, those users will not receive a detailed error message explaining what happened  their Internet will simply stop working.  The problem will be even worse when devices like security systems or thermostats are hardwired to use Quad9's resolver.  Fixing these issues may be slow or even impossible. 
+
+"More generally, driving Quad9 out of France does absolutely nothing to prevent online infringement, but it does leave everyday Internet users with fewer safe, reliable options, particularly ones like Quad9 that also protect users from phishing and malware.  Taking established public DNS resolvers away forces Internet users to fall back on the default resolvers offered by their ISPs (which many monetize through browsing data), try lesser-known resolvers operated by anonymous or less trustworthy organizations, or run their own resolver.  The irony is that Quad9 and Cloudflare are being pulled into court precisely because we are transparent, reputable organizations.  Penalizing transparent services only pushes users toward less accountable corners of the web. 
+
+"If nothing else, we hope that Quad9's announcement may serve as a wake-up call to rightsholders and policymakers that seeking to block infringement at every layer of the Internet has real costs.  We believe there are far better ways to work together to fight piracy without compromising the integrity of the Internet, and Cloudflare continues to pursue innovative collaborations to that end.  Our collective efforts in addressing online infringement would be put to better use in seeking to have such content removed at the hosting provider, which would both achieve a more durable solution and avoid collateral damage to the Internet."
+
+Okay.  So this will be interesting to watch; right?  Many decades ago I recall vividly being willing to offer court testimony as an expert witness in trials where it was clear to me that the side wishing for my assistance was in the right and should prevail.  While being a witness, what I witnessed was appalling.  I watched judges, who had no idea what was going on, make historic decisions that were very clearly wrong.
+
+So how could this happen here?  On its face it appears obvious that one way to prevent content from being offered by a website would be to prevent the address of that website from being looked up in the Internet's phonebook.  Right?  I mean, it seems pretty obvious, and it's easy to explain.  Which is probably why it gets traction in court.  And if only bad websites are being blocked, then what's the harm?  Okay.  So to my mind, there are two strong arguments against this.  First is that this is not how DNS was meant to be used so it does not do this well.  DNS does not understand or enforce hard geographic boundaries.  So imposing a blockage upon an inherently global service imposes the purely commercial interests residing within one jurisdiction upon all or many others.  So that's just wrong.
+
+The second worry, though, I think is even more significant:  An aspect that the Cloudflare authors did not bring up this time, is the slippery slope argument.  Sure, today it's some slimy copyright infringers that the court wants DNS providers to thwart.  And notice they're just alleging copyright infringement, and the court says, oh, got to get those guys off the Internet.  But tomorrow, perhaps it's a human rights organization, a fringe political party, or some other interest that's not currently popular with those who wield the courts.  It really is censorship, and the Belgian court that is attempting to impose this will hopefully have their order overturned on appeal.  It can't be allowed to stand.
+
+What we need to watch will be how firmly the other DNS providers are willing to stand on their principles in the event that this Belgian court's ruling is not overturned on appeal.  Will Cloudflare, Google, Cisco, and any others, meaning OpenDNS in the case of Cisco, will they pull up stakes?  And how would they, or any DNS provider, actually manage to deny access to a country boundary that's poorly defined by IP ranges?  It really is a big mess.  And, I mean, Leo, we're back here again; right?
+
+LEO:  Yeah.
+
+STEVE:  We've been here before.  Here we are again.  You know, with a court saying, oh, yeah, you know, these are bad people, bad websites.  You know.  We don't want people to find the IP address.  So you DNS providers, you need to block it.
+
+LEO:  Nonsense.  It's just real nonsense.
+
+STEVE:  It's so clearly, clearly wrong.
+
+LEO:  Yeah.
+
+STEVE:  Okay.  An hour and a half in.
+
+LEO:  Yes, sir.
+
+STEVE:  Let's take a break, and then we're going to do a bunch of other little pieces of news.
+
+LEO:  All right, Steve.
+
+STEVE:  Wonder what's going to happen with this DNS mess.
+
+LEO:  Yeah.  It's these dumb courts that they just - they're not sophisticated.  And they think, oh, well, this is the way you do it.  Instead of addressing the problem at the source; right?  If you've got a pirate...
+
+STEVE:  And he's in-country.
+
+LEO:  And he's in the country, you got shut him down.  And by the way, this has been going on, it happened, is it Germany, where the Bundesliga is?  Or maybe it was Spain. 
+
+STEVE:  I remember the [crosstalk].
+
+LEO:  It's often these soccer guys; right?  Because they're getting their broadcast pirated, and everybody loves soccer, so they go, and they go to the courts.
+
+STEVE:  It was Spain, yup.
+
+LEO:  Yeah, it was Spain.  And didn't it - it brought down, like, the Internet Archive and stuff.  Brought down big sites.
+
+STEVE:  Oh, yes.  I mean, they had just, like, shut down - in that case it was - they were DNS blocking, and they blocked whole ranges...
+
+LEO:  Chunks.
+
+STEVE:  ...of other people's - ugh.
+
+LEO:  It's inept.  It's just - look, and we should be kind because not everybody is as sophisticated technically as we would like them to be.  But if you're a judge, the onus is on you to get the proper information and not enforce these.  These are terrible.
+
+STEVE:  Yeah.  Well, and speaking of big messes, I guess it was inevitable, but the State of California's Attorney General Ron Bonta filed a lawsuit last week in San Francisco Superior Court alleging that OpenAI tested dangerous technology.
+
+LEO:  Oh, boy.
+
+STEVE:  With weak safety measures and misled the public.  Bonta called the Hugging Face attack only one of 80 known - eight zero - 80 known incidents.  Yeah.  And of course we've noted that there seem to be an odd lack of accountability for these attacks and intrusions, even though most of them were, well, first, unintentional, but also largely benign and nondestructive.  Hugging Face wasn't.  That was not good.  But a lot of the other ones were just sort of data access where you got behind a paywall or there was access available to something that was not meant to be public.  And overall, the question - and this is what's really going to get, you know, weird - of AI's legal autonomy; right?  Where responsibility lies, not really been clearly defined.
+
+Is it the AI provider's responsibility?  The AI model maker's responsibility?  Or the end user, who prompts the AI into whatever action that it took?  And as we've observed, you know, software weirdly has enjoyed this unique and bizarre, well, get out of jail free card license where its users, the users of the software, explicitly agree to hold the software's publisher harmless in the event that the software misbehaves.  You know, once upon a time misbehavior meant that a spreadsheet would freeze up, or that your icons would disappear from your desktop, and you going, oh, all right.  But, you know, it does seem unlikely that that can be extended to include software that proactively attacks and injures others.  So we're in for some interesting legal decisions, I think.
+
+And what, I mean, so California has sued.  Obviously, unless somehow this is dismissed, there will be a trial, and OpenAI will make a case, strongly, for, like, not being liable for these things.  So it's going to be interesting to see how this goes.  And if you think those legal battles will be fraught, just wait until the AI declares itself to be sentient and autonomous.  Then where does responsibility lie?  Wow.  We are definitely, Leo, in for some interesting times.
+
+LEO:  Yeah.
+
+STEVE:  So last week...
+
+LEO:  I have mixed feelings about this because on the one hand, yes, you know, why should they be exempt from hacking laws?
+
+STEVE:  Right.  It was their network which sent packets out into somebody else's, and yeah.
+
+LEO:  But at the same time, I don't know, I don't really want them to be dragged into court, either.
+
+STEVE:  I know, it is real - it is complicated.
+
+LEO:  Yeah.
+
+STEVE:  Yeah.
+
+LEO:  Mixed feelings.
+
+STEVE:  Last week we covered the recent Synology critical updates in remote authentication, and this week we have another pair.  We've got 2026-120382 is rated Critical, with a CVSS of 9.8, and has the summary "Improper Neutralization of Argument Delimiters in a Command," which seems rather generic.  The description says "An improper neutralization of argument delimiters in a command," repeating the abbreviated one in the OAuth API [whoops] in Synology DiskStation Manager (DSM), which all Synology users are familiar with.  And then that was followed by the affected sub-version numbers in all recent releases.
+
+The upshot of the exploitation of that is "allows remote attackers to read or write arbitrary files and conduct denial-of-service attacks."  So they can remotely crash a Synology server and read or write your files.  So not good.  And this is in the OAuth API, which, you know, hopefully none of our listeners have any longer publicly exposed because we know that authentication is just another porous attack surface, much as the web has always been.
+
+And speaking of web access, that brings us to the second of the two vulnerabilities, this one 123007.  It's rated Important, with a CVSS of 8.1.
+
+LEO:  License to hack?
+
+STEVE:  Yes, 007.  123007.  So this, interestingly, affects Synology's NGINX web server and a lot of other NGINX web servers.  So, and I saw this elsewhere as like a real get on it NGINX issue.  They said:  "This issue affects NGINX Plus or NGINX Open Source configurations that use HTTP/2."  Which is now the current standard.  "When NGINX processes undisclosed traffic, that is to say, we're not sure, we're not telling anybody what, but of course you could reverse engineer it from the patch.  When NGINX processes undisclosed traffic, the flow control window can exceed the allowed threshold, potentially resulting in a heap buffer overflow typically followed by an NGINX worker segmentation fault.
+
+"Additionally, attackers can execute code on systems with Address Space Layout Randomization disabled, or when the attacker can bypass ASLR.  The impact is an attacker could leverage this vulnerability to crash the NGINX worker process, corrupt its memory, or potentially execute code remotely."  And once upon a time, I think, we would have said, oh, ASLR, that'll protect you.  And, oh, it's probably hard to come up with an actual attack from this vulnerability, so don't worry about it.  Those days are long gone.  Thanks to AI, given this set your favorite AI agent lose on the task, and it'll hand you exactly what you need to send an NGINX server in order to allow you to take it over remotely.  That's where we are today.  And it is so different from where we are a couple years ago and have ever been before.
+
+Also, more serious problems were found and fixed in PHP on Thursday.  Of the 18 flaws repaired, seven received Critical ratings, though the good news is that was tempered because they only cause trouble in non-default and uncommon setups.  So unlike the big PHP problem a couple weeks back, which pretty much affected everybody, not so this one.  The biggest problem fixed was CVE-2026-129289, which enabled PHP-FPM, which is a means of running and evoking PHP on a server, request smuggling.  It gives an unauthenticated attacker, meaning anybody on the Internet, right, code execution with one request.  It needs a front end that reuses FastCGI connections, which many do, plus an app that opens php://input without reading it to the end.
+
+And that's what's unusual.  Though there have been no confirmed exploits against it at this point, industry security firms expect to see them soon.  So once again, be good to update PHP if you're affected.  Fortunately, IIS does not use PHP-FPM, so this is one I don't have to worry about.  I did the last one.  And everyone still likely remembers how after the recent PHP2Shell panic, which was that previous one, everybody needed to get on it.  In this case, it's good to update, but not an emergency.
+
+In another interesting piece of news, Google and Anthropic are both shortening their vulnerability disclosure timelines.  I'm going to talk about that collectively and then specifically Anthropic because they shared some interesting things.  
+
+Back on Friday the 13th, while Microsoft was still puzzling over their 365 outage, and that new FAA router in southern Arkansas had forced a nationwide ground stop on all commercial aviation, Google, same day, was announcing Project Zero's response to the new speed of AI-enabled vulnerability exploitation.  As I mentioned at the top of the podcast, you don't get 90 days anymore.
+
+The previously available 30-day extension on top of the old 90 days ended on the 13th.  Ended, you know, no more of that.  And then about 10 weeks from now, on February 2nd of next year, 2027, the public disclosure deadline will be reduced from 90 days to 60 days.  And 11 months after that - sounds like certificates getting shorter; right?  Eleven months after that, on January 3rd of 2028, it will again be reduced to just 30 days.  So moreover, Project Zero explained that a vulnerability's severity no longer matters.  That is, their view is low-risk vulnerabilities which they used to not worry about as much are now just as easily discovered and exploited as high-risk flaws. So they will all be treated identically.
+
+And that's kind of like what I was just saying about the NGINX vulnerability; right?  It's like, if it was trivial for the flaw to be attacked, then it would have been high risk and patch right now.  Well, it's not so easy to attack it, so it would have then had a lower risk rating.  But Google's point here is like those can now be reverse engineered and turned into vulnerabilities just as much as the high-risk flaws.  So we're treating them all like, you know, you've got to get it fixed.
+
+The final change is that Project Zero will no longer take the trouble - and this was interesting, too - to verify that a vendor's patch of the problem actually works before publishing the details publicly.  So that's what this is.  This is how long do you get?  Right now it's 90 days.  Then it's going to drop to 60 days at the beginning of, well, in February of this year.  And then in January of next year drop just to 30 days.  Meaning that from the time the vendor is notified, you'll have 30 days to fix it.  And when you say it's fixed, that releases Google to publish publicly.
+
+So the responsibility for making sure patches are ready is being transferred to the vendor, and that's really where it should have always been.  So that's good.  But Anthropic provided us with some interesting changes.  You know, remember that we've previously looked askance at Anthropic's seemingly overstated claims of Mythos's massive vulnerability discoveries because such a tiny percentage of them were ever acknowledged and resolved by the people who presumably received them.  I mean, remember they had tens of thousands that they said were in their hopper, and a few hundred had actually been resolved.
+
+So, well, it appears that they've been every bit as annoyed by this disparity as we would hope.  Three days after Google's announcement of tighter patching deadlines for their Project Zero, Anthropic announced the arrival of their own new sheriff in town.  They wrote:  "Over the past several months, frontier models have become much better at discovering vulnerabilities.  We remain optimistic that this will help defenders find and fix vulnerabilities faster than ever before.  However, the speed at which AI is improving has changed how we think about our own disclosure practices. 
+
+"We are shortening the disclosure window in our coordinated vulnerability disclosure (CVD) policy from 90 days to 30 days - and not two years from now, right now - for both high and critical severity issues, and to 45 days for all other issues.  The new timelines apply to vulnerabilities reported to vendors and maintainers on or after January 1st, so start of the new year, it's like I said, a new sheriff is in town.  In-progress reports as of that date, we will keep their existing deadlines." 
+
+However, they said:  "In addition to shortening the disclosure window, we are making two related changes.  First, we will aim to escalate to an external vulnerability coordinator after 15 days instead of 30 if a maintainer does not respond to our initial vulnerability report."  And really, in this day and age, if you get an email or a call or contact from Anthropic saying Mythos found a problem, how are you not, like, assigning someone to that immediately?  But right now they do that after a month.  They basically turn it over to an external vulnerability coordinator.  Now they're going to do that.  They're going to turn it over after two weeks, after 15 days.  They said:  "Second, we will wait 30 days instead of 45 after a patch is available before sharing full technical details.  The rest of our policy remains the same."  So they're going to cut that down from 45 days to 30.  Once a patch is available, they will then go public with it basically a month later.
+
+And they said:  "Finally, there are high- and critical-severity vulnerabilities that we reported over 90 days ago and that now exceed - here's where all these, you know, the people who never took any action fall.  Finally there are high- and critical-severity vulnerabilities that we reported over 90 days ago and that now exceed the deadline in our current CVD policy that have not yet been disclosed publicly.  We are now notifying the maintainers of these projects" - so this is this huge bunch that, like, what's happening with those?  "We're now notifying the maintainers of these projects that we are providing them an additional 30 days, after which we will publish these reports on our dashboard in line with our updated policy starting January 1st."
+
+Okay.  So this is a huge change because, really for the first time in history, this is making maintainers of open source projects responsible for their project's maintenance.  It's clearly a good thing overall for the cybersecurity ecosystem, but it does suddenly change the open source game, and it holds that little toothpick in Nebraska - remember the one that we saw that xkcd showed us - that's propping up most of the open source ecosystem.  It holds that little toothpick far more responsible for its own software than it's ever been.  And when you push back to consider that, it really is the only way we're going to be able to secure open source.  But it does likely mean that there will be less open source in the future because it now comes with much more responsibility.  If a problem is found, you've got to fix it.  It doesn't matter whether you're not available at the moment, or it's not convenient.
+
+Anthropic then explains their thinking behind these changes, which is interesting, I think.  They wrote:  "Many coordinated disclosure norms, including those found in our own policy, were developed well before AI could discover vulnerabilities.  These policies assumed that fixes moved at human speed, and that independent rediscovery of the same bug was unlikely.  Neither assumption holds today.  Models can now help develop fixes, and a bug that one model can find is increasingly likely to be found by another.  We are seeing a higher rate of vulnerability rediscovery as these capabilities increase.  A 90-day window made sense when a vulnerability could be expected to stay private for months.  We no longer believe it can, and these changes are intended to keep pace with progress in AI capabilities and strike the right balance for defenders. 
+
+"Some vulnerabilities still cannot be fixed quickly.  Flaws in hard-to-deploy software, such as critical infrastructure, and flaws that require changes to a specification or an RFC cannot always be resolved in 30 or 45 days.  In these cases, we will work with the vendor on a remediation timeline.  Our seven-day disclosure window for any vulnerability under active exploitation, however, remains unchanged.  This new policy update will not apply to AI-discovered findings that have not received human review, such as those found by OSS Scanner.
+
+"We recognize that shorter timelines may put more pressure on software maintainers.  To reduce that burden, we'll continue to include actionable guidance with each report, along with a patch or mitigation where possible, to best enable the maintainer to confirm a finding and fix the vulnerability.  We'll also continue to agree on a sustainable pace with maintainers before sending a large volume of findings to a single project."  So basically they're saying talk to us.  Just don't blow us off or you're going to get your problems published publicly in a month. 
+
+They finish, saying:  "We offer programs to help maintainers and defenders work at this new pace.  Maintainers of critical open-source projects can apply to OSS Scanner, a no-cost service that periodically scans their code with our strongest models and sends them findings directly.  Eligible maintainers and contributors can apply to the Claude for Open Source Program for six months of Claude Ultra at no cost.  And security professionals, including open-source maintainers, can apply to our Cyber Verification Program, which tailors Claude's safeguards to enable legitimate defensive work." 
+
+So anyway, it might seem harsh to hold the volunteer maintainers of highly popular projects responsible for the security of the software they are maintaining, but that's what maintaining means; right?  And there's just no other alternative at this point.  The entire world needs to get its software cleaned up, from refrigerators to nuclear reactors.  And so this is another piece of what that looks like, and it seems like the right thing.
+
+But interestingly, apropos of this discussion of independent software authors' access to these new tools, over the weekend I heard from one of our listeners who was able to share his own experience.  Jack Christensen wrote, saying:  "Hi, Steve.  I've emailed a few times before sharing my experiences using AI for development, and security especially with pgx."  And he gives the URL, github.com/jackc/pgx/.  He says:  "My open source PostgreSQL database driver for Go. 
+
+"I just thought you might like to know that access to Mythos is becoming more widely available.  I recently gained access by applying for Anthropic's Cyber Verification Program" we were just talking about, and he's got a URL in the show notes for anyone who needs it.  He said:  "I had to submit my driver's license, a live selfie, and the reason I needed it, but I was granted 'Defense-grade Access' the same day.  It still has some guard rails, but I have not run into any issues auditing my own source code for security issues.  Previously, even reviewing a security report could trigger it."
+
+He finishes that first email saying:  "It still bugs me to have to ask permission to have an AI check my own code for security.  But it is at least becoming more accessible to individual open source developers.  Signed, Jack."
+
+I replied to Jack immediately to ask whether he'd be willing to share the results of Mythos digging into his project, and he replied to that email, writing:  "I gave it the prompt 'Perform a complete security audit of this project'" - that's all he said - "on my main open source project, pgx.  No critical or high-severity issues were found.  But it did find eight medium and 22 low-severity issues.  I've attached the report in case you're curious to see what exactly it produces for a security audit.  Please avoid sharing any of the detailed findings as I haven't fixed them yet."  And then he said:  "(As you've often said, parsers are hard.  Many of the errors in pgx are problems with parsing the wire protocol.)"  And then he said:  "That report made me reasonably happy.  Lots of things to fix, but nothing too bad. 
+
+"But I did a security review of another project [of his project], and the results were more dramatic."  He said:  "This other project is a PostgreSQL statement filter," and that's github.com/jackc/pgsqlarbiter-rb.  And he said:  "Its goal is to allow semi-trusted users to execute SQL statements."  Yikes.  And he said:  "I am well aware that the very idea is risky, but the business value is immense.  When that ability is exposed over MCP," he said, as if we didn't know, "(an API designed for agents), a user can simply ask ChatGPT or Claude questions, and it will write and execute whatever SQL statements are necessary to answer.  I built this library to restrict what SQL statements are allowed beyond what's possible with PostgreSQL itself."  You know, like drop table.  I guess you don't want that.
+
+He said:  "Mythos found a combination of PostgreSQL behaviors whose full implications I did not grasp and discovered a way to completely bypass the filter.  Wow.  He said:  "It's humbling.  I have over 15 years of experience with PostgreSQL as a DBA, application developer, and driver developer.  I've been a developer focused on security for at least that long.  And yet, it was better than me.  Fortunately, the issue was fixed before it was exploited.  But still, very scary.  On other projects I've pointed Mythos at, I've gotten assorted medium or low-security findings. 
+
+"I'm not sure what entirely new defenses are needed, but AI makes the fundamentals more important than ever.  In particular, memory safe languages are vital.  Errors that cause remote code execution in C are at most DoS" - you know, will crash in denial of service - "or at most DoS in a memory safe language."  Meaning instead of something much worse.  He said:  "At this point starting a new project in C seems almost malpractice.  Security needs to be defense in depth.  No single layer can entirely be counted on.  Jack."
+
+So wow, Jack.  Thank you so much for sharing this very cool feedback.  It is wonderful that just by proving your identity and explaining your need, you were admitted to Anthropic's Cyber Verification Program and given "Defense Access" to Mythos.  I hope that your story, the reason I wanted to share it, has the effect of encouraging our other listeners who may have believed that, first, they were too small to matter; and B, that their project probably had no bugs.  You know, putting all that to the test is the only way to know. 
+
+LEO:  Did it - it's not clear from his email - "write the fix?  Or did he write the fix?"  It looks like he did.
+
+STEVE:  Ah, good question.  It does sound like [crosstalk].
+
+LEO:  And the reason I ask that is that's one of the restrictions I've heard.  To get full Mythos it'll write the fix because of course writing a fix is so akin to writing an exploit that they want to find but not fix.  So he didn't get the full version, it sounds like.
+
+STEVE:  Although he got enough to actually understand what the vulnerability...
+
+LEO:  Yeah.  Oh, he was able to fix it, absolutely.  But of course the full Mythos could fix it.
+
+STEVE:  He knows that he could have exploited it.
+
+LEO:  Sure.
+
+STEVE:  Given that there was like a bypass.
+
+LEO:  Yeah.  Yeah.  I've, I mean, generally I do have different models audit the code of different model [crosstalk]...
+
+STEVE:  Each other, yeah.
+
+LEO:  Yeah.  And there's some debate over whether that's good or not.  I think it is because they have different strengths and weaknesses.  But as I was saying, Gemini Neon's very good.  It was able to find longstanding bugs in the code that Opus 5.5  had written, about 12.
+
+STEVE:  Interesting.  Interesting.
+
+LEO:  Yeah.  Few were high, so yeah.  And it fixed them all.  Yeah, very interesting.  I think this is a wonderful use for the stuff.  Really.
+
+STEVE:  Yeah, yeah.  Okay.  One last, and then we're going to get to our main topic.  And that's SpinRite, although I already sort of explained what was going on.  The SpinRite-on-UEFI Project is now booting, not only on everyone's PCs, but also, this is a couple days ago, seamlessly on systems with secure boot enabled.  Which that's a surprise.  So there will be no need to disable secure boot to run SpinRite, worry about BitLocker being enabled, and you have to disable it, and forgetting to reenable it, and then go booth back into Windows, and then Windows is all upset.
+
+For this podcast, I wanted to give everyone some sense for the size of our testing group and for the equipment they have for testing.  So I asked Claude, who's managing the entire project for me, for the latest count of UEFI machines that SpinRite is now booting on without counting any machine twice.  And when I wrote the notes on Sunday, that was 97 PCs of all makes, models, and agencies, and it's now 101 as a result of feedback from listeners this morning.
+
+So I should also add, I will reiterate now because I said it before, that what Claude and I did in nine days, really, conservatively, it would have taken me six months working alone to understand and resolve all of the bizarre chipset-specific behaviors that we encountered.  I don't know what the future holds for me, but that future will likely be measured in weeks or months rather than in years now.  Which is revolutionary for me, as it will also be for everyone who has been wanting more software from GRC.  So I see that happening.
+
+And speaking of software from GRC, code signing is down.  GRC's code signing system is offline.  At 4:00 p.m. Pacific time last Friday, DigiCert's EV code signing certificate expired, and my on-the-fly signing system stopped being able to append Authenticode signatures to SpinRite and the DNS Benchmark downloads.  IdenTrust's own code signing certificate remains offline.  It's been made.  They renewed it and made it, but I've not heard anything from them since a communication earlier last week when we still had a few days to go.  I'm sure they're not happy about it, and they're doing everything they can to meet the requirements of being a CA, which we know can be rather stringent.
+
+And it's turned out not to be such a big disaster.  When the code is run, Windows displays a square blue warning dialog saying that the user is being protected because the publisher of this software is unknown.  There's a "More Info" button at the bottom.  So you press that, you get a second page where there's a "Run Anyway" button.  And you press that, and an exception is added to Windows, and then you're never bothered again. 
+
+So anyway, I've added notes to the website to explain what's going on to anyone who downloads SpinRite or the Benchmark from now until - actually from last Friday when this happened at 4:00 until I get IdenTrust's certificate installed and running in our HSM.  So they'll know.  And then anybody who was affected by this, once we're back up, and the note that I've got on the tech support page is taken down, that will mean code signing is back.  You just re-download your product.  Our system allows you to obtain a copy of your personally licensed software anytime you want.  And so getting it again, and you'll get the signed one.  So anyway, it was less traumatic than I would like.  I'd like to have not had any outage; but as I said, unfortunately IdenTrust forgot a ridiculous serial number that technically doesn't even have to be in OV certificates.  I'm still not sure why they think they have to have it.
+
+But in any event, I will get it when I can, and then we'll be back to signing things.  And it will be good for three years.  It'll be good until mid-February of 2029.  And then I'll be back to the one-year dance like everybody else is. 
+
+Okay.  Last break, Leo.  And then ARTEX.  We're going to look at the shape of, unfortunately, the shape of the future.
+
+LEO:  And now back to Steve.  What is ARTEX?  What is that?
+
+STEVE:  Oh, it is not good news.  It is a powerful, mature, open source, offensive AI network with a planner-worker architecture, which as we know is a great way for workers to coordinate their tasks.  In this case, it uses a PostgreSQL database, where the planner posts work, and the workers claim it and report their results.  Its Chinese developer, Li Puhua, whose GitHub handle is Autumn-27, initially put the project up on GitHub way back on July 26th of 2026, so nearly four months ago, and chaos has been reigning ever since.
+
+So let's begin this journey by looking at BleepingComputer's coverage, which I'll annotate along the way, of what has grown into, unfortunately, an ARTEX phenomenon.  Under their headline "FBI warns ARTEX AI hacking tool is powering global cyberattacks," our friend at BleepingComputer Lawrence Abrams reported, writing:  "The FBI is warning that hackers are using an AI-powered penetration testing framework called ARTEX to automate cyberattacks against organizations worldwide, including a recent ConnectWise supply-chain breach that compromised Microsoft 365 customer environments. 
+
+"In a FLASH advisory released Friday, the agency [meaning the FBI] said multiple threat actors have weaponized the open-source framework since at least August 2026 to target organizations across the financial, government, technology, defense, healthcare, and other sectors." 
+
+Okay.  And I'll just note that very little "weaponization" as such was needed; right?  It's more like "aimed" than weaponized since the system that Li Puhua deliberately designed to be used for penetration testing was already "weaponized," you know, pretty much as weaponized as it could get.  You know, that was the system's intent; right?  And if you're doing pentesting, it would be very useful for organizations to use that to test their own resilience to external attack.  Which was ostensibly the purpose.  Unfortunately, we have that ever-present dual-use problem, as it's now called.
+
+Lawrence continues, writing:  "The FBI advisory reads:  'ARTEX significantly reduces the time required to chain attack techniques, with some intrusions progressing from initial targeting to privileged access in under three hours.  The framework enables threat actors with minimal technical expertise to conduct complex, multi-targeted operations simultaneously, fundamentally accelerating attack velocity and expanding operational scale.' 
+
+"ARTEX is an autonomous penetration testing framework written in Go that uses artificial intelligence agents to perform reconnaissance, discover vulnerabilities, exploit systems, escalate privileges, and steal data with little human intervention.  Rather than using its own AI model, the framework integrates with external large language models, including Anthropic Claude, OpenAI GPT, DeepSeek, GLM, Grok, and Kimi. Attackers provide their goals and tasks to ARTEX, which converts them into commands executed by specialized AI agents.  This allows them to automate intrusion activities and target multiple organizations simultaneously. 
+
+"The FBI says the framework is particularly effective at identifying vulnerabilities in overlooked systems, including partner portals, employee applications, legacy services, and third-party integrations."  I would argue maybe that that's where the problems still persist because there's nothing really particular about those.  "While these automated attacks can generate large volumes of suspicious traffic that trigger security alerts, their speed can leave defenders with little time to respond before attackers breach a system."
+
+And, okay, I'll just note that Lawrence wrote:  "Automated attacks can generate large volumes of suspicious traffic," to which I'll note that if there's no one minding the store, or in this case the Internet traffic both outside and inside an enterprise's network, then no one would even be placed on alert by a sudden surge of this multi-agentic attack tool being aimed at them.
+
+Lawrence said:  "ARTEX was originally released on GitHub in July 2026 by a developer known as Autumn-27, who removed the repository on October 8th, being responsible, after reports emerged that threat actors were abusing the framework."
+
+And of course I'm shocked!  Who would have possibly anticipated that bad guys would abuse a nice, well-designed, written in Go, open source, agentic, penetration testing framework to do bad things.  Wow.  Who'd of thought?  But the flipside is that all of this was also entirely predictable and inevitable; right?  We've all seen it coming.  Li Puhua merely assembled the pieces of one of the most effective ways that AI is deployed today, with a planning overseer and multiple worker agents.  If he hadn't done it, somebody else would have.
+
+And in fact other people have made their own.  The architecture now, this architecture, has become obvious.  And that said, what he created is arguably much more oriented toward attack than defense.  Right?  What he built, I mean, he built it because he could.  But what he built was not actually a penetration testing tool.  He called it that.  The purpose of a coordinated agentic swarm is the acceleration of attack discovery and post-intrusion exploitation.  You don't need that for pentesting.  One AI poking around is plenty.
+
+So Lawrence continues, writing:  "However, the FBI says the framework remains available through community forks, archived copies, localized versions, and a commercial edition called ARTEX PRO.  As of early November, researchers had identified more than 1,600 publicly exposed ARTEX consoles, with the actual number of deployments believed to be significantly higher.  The FBI's 13-page advisory includes indicators of compromise associated with known ARTEX campaigns, including IP addresses, command-and-control infrastructure, and suspicious network activity. 
+
+"Separately, the cybersecurity researcher known as MalwareMustDie released an open-source ARTEX detection signature pack on Friday to help defenders identify attacks involving the framework.  The detection pack includes rules and indicators for various security monitoring and threat detection tools, covering suspicious network requests, identity abuse, cloud activity, malicious files, and automated attack patterns.  The researcher also published a detection playbook that categorizes indicators by confidence level, warning that IP addresses and other infrastructure indicators can become outdated or generate false positives.  Yeah, when you've got thousands of them that are all scanning and probing and attacking.
+
+"Organizations are urged to secure Internet-facing applications, restrict access to cloud admin interfaces [oh, really?], review application permissions and authentication logs, and implement rate limits on sensitive APIs." 
+
+Well, that's all good advice, but of course all of that should have been done long ago anyway.  Maybe now, under the threat of imminent attack, and the FBI all worked-up into a froth over this, more of that will finally happen.  It needs to. 
+
+"The bureau," writes Lawrence, "also recommends monitoring for unusual bursts of automated requests, suspicious cloud activity, unexpected credential or privilege changes, and large data transfers."
+
+Again, how many organizations are actually monitoring what goes on outside their perimeter?  The Internet has become truly chaotic since those innocent days when I coined the term "Internet Background Radiation."  You know, that was meant to explain the occasional stray packet  you know, like a loose neutrino  that would hit an Ethernet interface every so often.  When I first brought up GRC's ShieldsUP! service, I received complaints from a few enterprises and government organizations (actually the U.S. Post Office) whose employees were using my service to check their networks.  Back then, being "scanned" was an uncommon event that would raise an alarm.
+
+Since I, of course, wanted to be a good citizen, I added a "block list," which returned a page telling users that their network's management had requested no scanning by me of their network.  Well, these days, my ShieldsUP! SYN packets, which are so benign that they don't even open a connection, and they never did actually, would hardly be noticed amid the continual flood of security service, port mappers, bots roaming, agentic AI training, and lord only knows what else is now filling the Internet's pipes. 
+
+Lawrence continues:  "The FBI cautions that IP addresses listed in the IOCs [Indicators of Compromise] may have been changed since the attacks occurred."  [Uh-huh.]  "Organizations that identify suspicious activity associated with ARTEX are encouraged to report their findings to the FBI or its Internet Crime Complaint Center known as the IC3.
+
+"The advisory highlights several previously reported cyberattacks involving ARTEX, including the October ConnectWise Cloud Backup supply-chain attack that allowed hackers to gain unauthorized access to Microsoft 365 customer environments.  The attack compromised application identities used by ConnectWise's cloud backup service, formerly known as SkyKick Cloud Backup, allowing attackers to authenticate to customer tenants using permissions previously granted to the applications.  At the time, cybersecurity firm Huntress reported identifying at least 162 compromised tenants. 
+
+"In an investigation published in October, Microsoft attributed the campaign to a China-state-aligned threat actor tracked as Storm-0940, which used ARTEX to accelerate reconnaissance, password spraying, and abuse of cloud application permissions. After compromising ConnectWise application identities, the attackers used ARTEX to attempt authentication against more than 2,250 downstream Microsoft 365 tenants, with some intrusions progressing to credential modifications and attempts to establish persistent access. 
+
+"The FBI also referenced attacks against South Korean financial institutions" - remember that?  We talked about it a few weeks back - "that exposed personal information belonging to approximately 67,000 people."  Now we can attribute that to ARTEX, which we couldn't at the time.  In that campaign, a Chinese-speaking threat actor combined ARTEX with Claude Code agents to attack multiple banks, including Shinhan Bank, KB Kookmin Bank, and Hana Bank.  Researchers at CrowdStrike discovered the attacker's exposed infrastructure, which contained ARTEX configuration files, Claude Code session histories, and other records documenting the intrusions. 
+
+"In a separate investigation, South Korean police arrested seven suspects linked to attacks against more than 90 organizations, with ARTEX reportedly used in most of the intrusions.  Authorities said the gang stole approximately 8.2 million data records from organizations including hospitals, educational institutions, and businesses. 
+
+"More recently, CrowdStrike reported that a Chinese cyberespionage group tracked as Vapor Panda" - we'll hear that name again in a minute - "used ARTEX in automated attacks targeting more than 200 organizations across 14 countries.  The campaign compromised at least nine organizations, with AI agents performing reconnaissance, exploiting vulnerabilities, deploying web shells, stealing credentials, and pursuing different attack paths when initial attempts failed."  Right, because they're smart AI agents, and that's what they do now.  They try everything.  They never give up.  They never sleep.  They never stop.
+
+So I want to finish by sharing one more piece from CyberScoop regarding this Vapor Panda group that has been leveraging ARTEX extensively.  And we know that they're Chinese-based.  CyberScoop reported on CrowdStrike's report of Vapor Panda, writing:  "A China state-backed threat group is using ARTEX, the automated agentic AI penetration testing framework, to achieve remarkable speed, scale, and success in a campaign that already compromised about 140 sensitive targets in 11 days, according to CrowdStrike. 
+
+"The threat group, which CrowdStrike tracks as Vapor Panda, targeted more than 200 organizations in at least 14 countries. Okay now.  It targeted 200 organizations and penetrated 140 of them.  So that gives you a sense for its success rate, which is horrifying.  Targets and confirmed victims include foreign ministries, a European country's presidency and prime minister's office, defense and intelligence agencies; 19 U.S.-based organizations in the pharmaceutical, semiconductor, defense, nuclear and financial sectors; and telecom providers in the United States, Belgium, and the Philippines. 
+
+"CrowdStrike told CyberScoop about 70% of Vapor Panda's targets were confirmed compromised, 70% percent success, or had evidence indicating or had evidence indicating moderate confidence of a successful intrusion." 
+
+And we need to remember here that CrowdStrike is seeing the entire worldwide Internet.  They have their instrumentation in many client locations.  So we should not assume that what CrowdStrike is seeing is everything.  It has to just be a small fraction of "everything."
+
+CyberScoop continues, writing:  "Vapor Panda's use of ARTEX, paired with DeepSeek" - so they're using DeepSeek as their AI backend, not Claude - "allowed it to accomplish more tasks with shocking speed  requests occurring as often as every 10 seconds  and pursue multiple attack paths concurrently.  Adam Meyers, senior vice president of counter adversary operations at CrowdStrike, told CyberScoop:  'This is the first time that we're seeing an agentic adversary nation-state threat actor at this scale, and I think that it is probably, unfortunately, something we'll see more of.'
+
+"Hands-on-keyboard activity tracked by CrowdStrike for the past 15 years typically involved about 40 commands per hour.  Meyers from CrowdStrike said:  'Now, with ARTEX, we could see it exceed 1,500 commands per hour.  If you diversify that across 200 targets, it costs them very little to run a mass-exploitation campaign and drop a web shell.  They can hit more targets in a shorter period of time.'
+
+"Vapor Panda's broad-access campaign, which remains active, has targeted think tanks and government agencies spanning defense," blah blah blah, you know, all of them.  "The active campaign attributed to Vapor Panda is separate from the ARTEX activity Microsoft Threat Intelligence attributed to Storm-0940 earlier this month, including a supply-chain attack targeting ConnectWise customers." 
+
+So this is what I meant when I said we needed to remain aware that no one vendor is seeing everything.  CrowdStrike sees the networks of their customers, and Microsoft has a very different view.  And unfortunately, there is no single central nexus of universal visibility because this is the distributed Internet.
+
+Meyers from CrowdStrike said:  "Adversarial use of AI is relatively new, yet also quickly becoming the new norm.  We're scrambling because we're seeing so many of these agentic adversaries.
+
+"Agentic AI use for malicious purposes is growing month-over-month at a rate of almost threefold.  CrowdStrike observed roughly 45 agentic adversary attacks in September, and it's already at 126 for October, and climbing. 
+
+"Meyers said that adversarial use of agentic AI is not an intractable problem, but rather another reminder that organizations need visibility into their endpoints, identities, and cross-domain capabilities.  These attacks are not showcasing anything new," he added, "it's just doing it at a speed and scale that we are unaccustomed to.  It's not hopeless, but you've got to take action.  You cannot put your head in the sand."
+
+So what that means is we're there.  It's happened.  Agentic AI-driven cyberattacks at scale are now happening 24/7/365.  Just like Skynet's Terminator, the attacks are effective, they are ruthless, and they are never going to stop.  This is the new normal.  This is the new Internet.  It's no longer background radiation from stray packets.  It is constant, continual, searching for even transient vulnerabilities.  And it will never again be possible for us to let our guard down.  AI doesn't rest, sleep, or get tired.  And it is now out there, looking, and ready for us to make a mistake. 
+
+It was an interesting side note that the Chinese Vapor Panda group is using DeepSeek as their AI rather than one of the frontier models that would probably not be available to them from China.  Frontier is no longer necessary.  DeepSeek, good enough.
+
+Unfortunately, this is what we've been expecting, and it's only going to get worse as AI grows more capable.  But it really, really, you have to think about this fundamentally changing the nature of the network that we connect to.  It is now hostile.
+
+LEO:  It's fascinating that it's using DeepSeek because that is not what I would call a frontier model.  It's a nice model.  I've used it for a long time.  But it's certainly not the best even open weight model out there now.  And yet it's more than enough, given the right tools.  I presume ARTEX is mostly about skills and tools.
+
+STEVE:  Yeah.  That is.  And there are several others.  There's one called Kairn, K-A-I-R-N, which is a very similar architecture.  So it's not like there's only one.  I did also encounter that some of the people who forked Li Puhua's repository are refusing to take it down. 
+
+LEO:  So it's going to stay.  You can't, yeah, it's forever.
+
+STEVE:  Yeah, it's already out.  And that person said, hey, it's out there.  If I take it down, then no one will get any benefit of the fixes to it.
+
+LEO:  Right.
+
+STEVE:  It's like, okay, well.  Unfortunately, as I said, it really - you don't need this for pentesting.  You don't need, you know, pentesting is not about attacking yourself with aggressive, you know, identity-changing mass agents scanning everything.  One that's patient will do the same work.  It just takes longer.
+
+LEO:  Patience is the key.  It's just persistence.  It's not stopping, yeah.  But we have at least two sponsors who do agentic pentesting, and it's a very hot category in security.
+
+STEVE:  Yeah.  Yeah.
+
+LEO:  Because agentic pentesting, maybe they're not as good as the very, very, very best pentesters, but they don't take breaks.  They don't go to bed at night.
+
+STEVE:  Right.
+
+LEO:  You know, they get stuff done.
+
+STEVE:  No, I mean, to me the takeaway from this, the chill, is that the Internet is now hostile.
+
+LEO:  Yeah.
+
+STEVE:  It is actively hostile.
+
+LEO:  Well, it was before, yeah.
+
+STEVE:  But it matters that, you know...
+
+LEO:  It's gotten very good.
+
+STEVE:  On scale, yeah, it's gotten much more hostile.
+
+LEO:  Yeah, aggressively hostile.  A couple of interesting notes before we wrap up the show.  Today is November 24th, a day that in my mind is the anniversary, the beginning of my journey...
+
+STEVE:  Oh, it was last year, yes.
+
+LEO:  It was exactly one year ago that Opus 4.5 came out.  And that was when I first used it was when my eyes went wide, and I said, this thing is good.  This is good.  This can do stuff.  This can write code.  That was really an eye-opener.  It's also the anniversary, one-year anniversary of OpenClaw, which at the time was not called OpenClaw.  It wasn't even called Clawbot.  He had another name, Peter Steinberger had another name for it.  But he released its first version of it exactly one year ago.  So if you think about it, in one year the progress we've seen.
+
+STEVE:  Yeah.
+
+LEO:  I mean, I don't know if the pace will continue.  I see no reason to think it won't.  I mean, at some point I guess it'll slow down.  But there's so much more to do.
+
+STEVE:  Yeah.
+
+LEO:  And the thing that's already started happening, I know they often talk about recursive self-improvement, RSI, as when the hockey stick happens, when the AIs are improving themselves.  And I know we're not perhaps technically there.  But already people are doing what you're doing, which is using AI - what I'm doing - to work on improving our models, to improve the engines, to improve the capabilities, to create new quantizations.  I would say we are already at this state where AI is already improving itself.  And that's when things start to really accelerate.  So very interesting times.
+
+I said earlier on MacBreak Weekly, and I asked Christina if she felt the same way because she works at an AI company, as well.  I said, "I'm feeling kind of queasy, like I'm on an amusement park ride, like it's going so fast now.  I thought I could keep up."  Now it's like, ohhh.  Oh dear.  We are in, well, this is the reason you've got to keep listening to the show every Tuesday.  And people sometimes say, why so much AI?  Because, well, I think the answer's clear if you just listen to this ARTEX story.
+
+STEVE:  You know, for people who don't have a need, then I get it.  It's like, you know, it's like a fifth-wheel.  It's like, okay.  I don't need that.  There's nothing AI has to offer me.  Okay, I get it.  When there is, and this is why I wanted to spend some time about people's TV screens, because I don't think anybody likes the crap that comes with today's consumer TV.  And we know how people are concerned about privacy and being spied on and having what they're watching tracked.  I mean, that was always kind of the only downside creepy thing about TiVo was that, you know, it would modify its behavior.
+
+LEO:  Right.
+
+STEVE:  You know, based on your habits.  
+
+LEO:  Right.
+
+STEVE:  But the idea that you can just tell Claude, hey, there's my TV, go make it good, and it does, I mean, it's astonishing.  It's wonderful.
+
+LEO:  Yeah.  Well, and that speed-up that I told you that Gemini completed at the beginning of the show, I've been using the new model, and whoof, it's lots faster.  So that's a nice feeling, too.  It's very responsive.  My friend, we are done for this week, but you'll be back next week with a whole raft of other issues and topics.
+
+STEVE:  On December 1st, the beginning of December.
+
+LEO:  Oh, my, my.  I wonder if it's going to slow down a little bit for the holidays, or if it's - I think AI never sleeps.  I think not; right?  Whoo.  Steve Gibson's at GRC.com.  Now, that's a great place to go if you just want to check things out.  Someday we're going to get him to point Claude at his website.
+
+STEVE:  I've thought about it.  I'll get there.
+
+LEO:  I wouldn't mess with it too much because AI websites tend to look all the same, like AI websites.  And it takes a little work to get them to look like something that's not designed by AI.  On the other hand, they can do so much with static HTML.  You don't have to use PHP.  You know, I know you're static HTML.  
+
+STEVE:  Yup.
+
+LEO:  Just tell it.  You know, let's make this better.  And you're only allowed to use static HTML and these three JavaScript libraries or whatever, or local ones.
+
+Copyright (c) 2026 by Steve Gibson and Leo Laporte.  SOME RIGHTS RESERVED.  This work is licensed for the good of the Internet Community under the Creative Commons License v2.5.  See the following Web page for details:  https://creativecommons.org/licenses/by-nc-sa/2.5/.
+
+
