@@ -1,9 +1,9 @@
 # Filename: profile-scheduler.ps1
-# Revision : 2.4.1
+# Revision : 2.4.2
 # Description : Runs scripts on per-script intervals based on each script's own last run time
 # Author : Jason Lamb (with help from Claude Code)
 # Created Date : 2026-04-01
-# Modified Date : 2026-12-03
+# Modified Date : 2026-12-09
 # Changelog :
 # 1.0.0 initial release
 # 1.1.0 added per-script last run tracking to state JSON
@@ -16,6 +16,7 @@
 # 2.3.0 move-s-it-public-to-g-it uses new 'Monday' interval: due every Monday after 12:00 AM if not yet run that day (was 168-hour rolling window)
 # 2.4.0 added daily git-update-all (own minimized window, log in $psexports) and daily load of https://jasr.me/fs in Chrome (page JS triggers the ticket pull)
 # 2.4.1 sort-scans-by-date now runs sort-scans-all-folders.ps1 with -NoEmail so the scheduled run never prompts for an email draft
+# 2.4.2 shared-folder-growth is skipped (retried next session) when altfs01v is not reachable on TCP 445, i.e. off the corporate network/VPN
 
 $schedulerStatePath = "$psexports\profile-scheduler-state.json"
 
@@ -191,12 +192,30 @@ foreach ($staleWindow in ($sharedFolderGrowthWindows | Where-Object { ($now - $_
     Write-Host "  [WARN] stale shared-folder-growth window ignored (started $($staleWindow.CreationDate.ToString('MM-dd HH:mm')), PID $($staleWindow.ProcessId)) - close it" -ForegroundColor Yellow
 }
 
+# Only launch from a machine on the corporate network (office or VPN): the scan needs the Altronic file server over SMB.
+# A quick TCP 445 check keeps home / off-VPN computers from opening a window that just fails after its retries.
+$sharedFolderGrowthServer = 'altfs01v'
+$sharedFolderGrowthOnNetwork = $false
+if (-not $sharedFolderGrowthDoneToday -and -not ($now.DayOfWeek -in @([DayOfWeek]::Saturday, [DayOfWeek]::Sunday))) {
+    $smbClient = [System.Net.Sockets.TcpClient]::new()
+    try {
+        $smbConnect = $smbClient.ConnectAsync($sharedFolderGrowthServer, 445)
+        $sharedFolderGrowthOnNetwork = $smbConnect.Wait(2000) -and $smbClient.Connected
+    } catch {
+        $sharedFolderGrowthOnNetwork = $false
+    } finally {
+        $smbClient.Dispose()
+    }
+}
+
 if ($now.DayOfWeek -in @([DayOfWeek]::Saturday, [DayOfWeek]::Sunday)) {
     Write-Host "  [SKIP] shared-folder-growth (Daily) — weekends excluded" -ForegroundColor DarkGray
 } elseif ($sharedFolderGrowthDoneToday) {
     Write-Host "  [SKIP] shared-folder-growth (Daily) — finished today at $(([datetime]$sharedFolderGrowthDoneToday.RunEnd).ToString('HH:mm')) (took $($sharedFolderGrowthDoneToday.Duration))" -ForegroundColor DarkGray
 } elseif ($sharedFolderGrowthRunning) {
     Write-Host "  [SKIP] shared-folder-growth (Daily) — already running since $($sharedFolderGrowthRunning.CreationDate.ToString('MM-dd HH:mm')) (PID $($sharedFolderGrowthRunning.ProcessId))" -ForegroundColor Yellow
+} elseif (-not $sharedFolderGrowthOnNetwork) {
+    Write-Host "  [SKIP] shared-folder-growth (Daily) — $sharedFolderGrowthServer not reachable (not on corporate network/VPN), will retry next session" -ForegroundColor Yellow
 } else {
     Write-Host "  [RAN]  shared-folder-growth (Daily) — started in a separate minimized window" -ForegroundColor Green
     Start-Process -FilePath 'pwsh.exe' -WindowStyle Minimized -ArgumentList @(
