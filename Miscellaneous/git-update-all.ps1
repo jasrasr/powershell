@@ -49,7 +49,7 @@ git-update
 
 .NOTES
 Filename : git-update-all.ps1 (standalone copy generated from the GitUpdate module)
-Revision : 1.4.5
+Revision : 1.5.0
 Author   : Jason Lamb
 Created  : 2026-06-13
 Modified : 2026-12-10
@@ -81,6 +81,8 @@ Changelog:
   1.4.3 added jl-wp-updater to the repository allowlist
   1.4.4 added VPS to the repository allowlist
   1.4.5 added JL-WP-Today-in-History to the repository allowlist
+  1.5.0 at the end runs Sync-StandaloneCopies.ps1 (module root) to refresh the standalone copies in Miscellaneous;
+        best effort and silent if the script is missing, with a dim one-line note on error; never blocks repo updates
 #>
 function git-update-all {
     param(
@@ -185,6 +187,22 @@ function git-update-all {
         Write-Host "AI usage: none (-Quick)." -ForegroundColor DarkGray
     } else {
         Write-Host "AI usage: no OpenAI calls were made." -ForegroundColor DarkGray
+    }
+
+    # Best effort: refresh the standalone copies in Miscellaneous\ from this module. Never blocks or fails the repo
+    # updates above; a missing script or any error only prints a dim one-line note.
+    try {
+        $syncRoot = if ($MyInvocation.MyCommand.Module) { $MyInvocation.MyCommand.Module.ModuleBase } else { Split-Path $PSScriptRoot -Parent }
+        $syncScript = Join-Path $syncRoot 'Sync-StandaloneCopies.ps1'
+        if (Test-Path -LiteralPath $syncScript -PathType Leaf) {
+            $syncOutput = & $syncScript -ErrorAction Stop *>&1 | Out-String
+            if ($syncOutput -match '\[SYNC\]') {
+                Write-Host "Standalone copies refreshed from the module (committed on the next git-update-all)." -ForegroundColor DarkGray
+            }
+        }
+    }
+    catch {
+        Write-Host "Note: standalone copy sync skipped ($($_.Exception.Message))" -ForegroundColor DarkGray
     }
 
     Write-Host "Finished running git-update for allowlisted repositories." -ForegroundColor Green
