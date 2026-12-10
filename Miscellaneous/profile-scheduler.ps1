@@ -17,7 +17,7 @@
 # 2.4.0 added daily git-update-all (own minimized window, log in $psexports) and daily load of https://jasr.me/fs in Chrome (page JS triggers the ticket pull)
 # 2.4.1 sort-scans-by-date now runs sort-scans-all-folders.ps1 with -NoEmail so the scheduled run never prompts for an email draft
 # 2.4.2 shared-folder-growth is skipped (retried next session) when altfs01v is not reachable on TCP 445, i.e. off the corporate network/VPN
-# 2.5.0 scheduler state is now per computer (profile-scheduler-state_<COMPUTERNAME>.json, seeded once from the old shared file) since $psexports syncs through OneDrive;
+# 2.5.0 scheduler state is now per computer (profile-scheduler-state_<COMPUTERNAME>.json, seeded once from the old shared file minus git-update-all) since $psexports syncs through OneDrive;
 #       git-update-all uses new 'Daily0600' interval (once per computer per day, day rolls over at 06:00 so the first run of the day is never held back) and writes a per-computer log git-update-all_<COMPUTERNAME>_yyyyMMdd_HHmmss.log (30-day cleanup)
 
 # $psexports syncs through OneDrive, so one shared state file would make every computer look like it already ran.
@@ -25,7 +25,10 @@
 $schedulerLegacyStatePath = "$psexports\profile-scheduler-state.json"
 $schedulerStatePath = "$psexports\profile-scheduler-state_$env:COMPUTERNAME.json"
 if (-not (Test-Path $schedulerStatePath) -and (Test-Path $schedulerLegacyStatePath)) {
-    Copy-Item -LiteralPath $schedulerLegacyStatePath -Destination $schedulerStatePath
+    # git-update-all is dropped from the seed: the shared file holds whichever computer ran last, not this one.
+    $legacyState = Get-Content $schedulerLegacyStatePath | ConvertFrom-Json
+    if ($legacyState.Scripts) { $legacyState.Scripts.PSObject.Properties.Remove('git-update-all') }
+    $legacyState | ConvertTo-Json -Depth 3 | Set-Content $schedulerStatePath
 }
 
 # Load or initialize state
