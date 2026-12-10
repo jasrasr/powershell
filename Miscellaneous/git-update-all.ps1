@@ -75,10 +75,10 @@ https://github.com/jasrasr/powershell/tree/main/Modules/GitUpdate
 
 .NOTES
 Filename : git-update-all.ps1
-Revision : 1.1.7
+Revision : 1.1.8
 Author   : Jason Lamb
 Created  : 2026-06-13
-Modified : 2026-12-02
+Modified : 2026-12-10
 Requires : git-update.ps1 (Miscellaneous\git-update.ps1, same folder; or pass -GitUpdateScript)
 Usage    : Dot-source this file (for example from the PowerShell profile), then call git-update-all.
 Changelog:
@@ -96,6 +96,7 @@ Changelog:
   1.1.5 header now states the requirement on git-update.ps1 (comment and NOTES; no code change)
   1.1.6 added jl-wp-updater to the repository allowlist
   1.1.7 added VPS to the repository allowlist
+  1.1.8 added JL-WP-Today-in-History to the repository allowlist
 #>
 function git-update-all {
     param(
@@ -131,6 +132,7 @@ function git-update-all {
         'C:\Users\Jason.Lamb\OneDrive - Cooper Machinery Services\Documents\Github\website'
         'C:\Users\Jason.Lamb\OneDrive - Cooper Machinery Services\Documents\Github\jl-wp-updater'
         'C:\Users\Jason.Lamb\OneDrive - Cooper Machinery Services\Documents\Github\VPS'
+        'C:\Users\Jason.Lamb\OneDrive - Cooper Machinery Services\Documents\Github\JL-WP-Today-in-History'
     )
 
     $repositories = @(
