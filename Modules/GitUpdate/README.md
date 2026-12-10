@@ -103,10 +103,11 @@ git-release
 3. Add a line at the top of `ReleaseNotes`: `<module version> (<date>) <function> <revision>, ...` plus a short description.
 4. Reload and check: `reload-profile` (or `Import-Module GitUpdate -Force -DisableNameChecking`), then `Get-GitUpdateVersion`.
 5. Test before pushing. Use a throwaway repo with a local bare remote, not real repositories, for anything that touches the commit or push path.
-6. Commit and push (`git-update`).
+6. Regenerate the standalone copies: `.\Sync-StandaloneCopies.ps1` (run it from this folder). Use `-Check` to see whether they have drifted.
+7. Commit and push (`git-update`).
 
 Adding a new command: create `Public\<Name>.ps1` with comment-based help (`.SYNOPSIS`, `.DESCRIPTION`, `.EXAMPLE`, `.LINK`, `.NOTES` with `Revision` and `Modified`), then add the name to `Export-ModuleMember` in `GitUpdate.psm1` and to `FunctionsToExport` in `GitUpdate.psd1`.
 
 ## Related
 
-The standalone scripts [`Miscellaneous/git-update.ps1`](../../Miscellaneous/git-update.ps1) and [`Miscellaneous/git-update-all.ps1`](../../Miscellaneous/git-update-all.ps1) in this repo are the original dot-source versions. They are kept for reference and for anyone who does not want a module. They are separate from this module and are not updated with it.
+The standalone scripts [`Miscellaneous/git-update.ps1`](../../Miscellaneous/git-update.ps1) and [`Miscellaneous/git-update-all.ps1`](../../Miscellaneous/git-update-all.ps1) in this repo are the original dot-source versions. They are kept for anyone who does not want a module. They are generated from this module by `Sync-StandaloneCopies.ps1`, so they always match it except for a header note and a dot-source loader in `git-update-all`. Do not edit them by hand; edit `Public\` and re-run the sync script.
