@@ -1,9 +1,9 @@
 # Filename: profile-scheduler.ps1
-# Revision : 2.4.2
+# Revision : 2.5.0
 # Description : Runs scripts on per-script intervals based on each script's own last run time
 # Author : Jason Lamb (with help from Claude Code)
 # Created Date : 2026-04-01
-# Modified Date : 2026-12-09
+# Modified Date : 2026-12-10
 # Changelog :
 # 1.0.0 initial release
 # 1.1.0 added per-script last run tracking to state JSON
@@ -17,8 +17,16 @@
 # 2.4.0 added daily git-update-all (own minimized window, log in $psexports) and daily load of https://jasr.me/fs in Chrome (page JS triggers the ticket pull)
 # 2.4.1 sort-scans-by-date now runs sort-scans-all-folders.ps1 with -NoEmail so the scheduled run never prompts for an email draft
 # 2.4.2 shared-folder-growth is skipped (retried next session) when altfs01v is not reachable on TCP 445, i.e. off the corporate network/VPN
+# 2.5.0 scheduler state is now per computer (profile-scheduler-state_<COMPUTERNAME>.json, seeded once from the old shared file) since $psexports syncs through OneDrive;
+#       git-update-all uses new 'Daily0600' interval (once per computer per day, day rolls over at 06:00 so the first run of the day is never held back) and writes a per-computer log git-update-all_<COMPUTERNAME>_yyyyMMdd_HHmmss.log (30-day cleanup)
 
-$schedulerStatePath = "$psexports\profile-scheduler-state.json"
+# $psexports syncs through OneDrive, so one shared state file would make every computer look like it already ran.
+# Keep state per computer; on first run seed it from the old shared file so existing last-run dates carry over.
+$schedulerLegacyStatePath = "$psexports\profile-scheduler-state.json"
+$schedulerStatePath = "$psexports\profile-scheduler-state_$env:COMPUTERNAME.json"
+if (-not (Test-Path $schedulerStatePath) -and (Test-Path $schedulerLegacyStatePath)) {
+    Copy-Item -LiteralPath $schedulerLegacyStatePath -Destination $schedulerStatePath
+}
 
 # Load or initialize state
 if (Test-Path $schedulerStatePath) {
@@ -64,11 +72,19 @@ foreach ($entry in $scriptState.Values) {
     }
 }
 
+function Get-SchedulerDayStart {
+    # Most recent 06:00 (today's if it is already 06:00 or later, otherwise yesterday's)
+    if ($now.Hour -ge 6) { return $now.Date.AddHours(6) }
+    return $now.Date.AddDays(-1).AddHours(6)
+}
+
 function Should-RunScript {
     param([string]$Key, [string]$Interval)
     $lastRun = if ($scriptState.ContainsKey($Key)) { ConvertFrom-SchedulerTimestamp $scriptState[$Key].LastRun } else { [DateTime]::MinValue }
     switch ($Interval) {
         'Daily'   { return $lastRun.Date -lt $now.Date }
+        # Daily with a 06:00 rollover: due once per "day" that starts at 06:00, so the first run after 06:00 is never held back
+        'Daily0600' { return $lastRun -lt (Get-SchedulerDayStart) }
         'Weekly'  { return ($now - $lastRun).TotalHours -ge 168 }
         # Calendar-based: due on any Monday once the last run is before today's 12:00 AM
         'Monday'  { return ($now.DayOfWeek -eq [DayOfWeek]::Monday) -and ($lastRun -lt $now.Date) }
@@ -81,6 +97,7 @@ function Get-TimeRemaining {
     $lastRun = if ($scriptState.ContainsKey($Key)) { ConvertFrom-SchedulerTimestamp $scriptState[$Key].LastRun } else { [DateTime]::MinValue }
     $nextRun = switch ($Interval) {
         'Daily'   { $lastRun.Date.AddDays(1) }
+        'Daily0600' { (Get-SchedulerDayStart).AddDays(1) }
         'Weekly'  { $lastRun.AddHours(168) }
         'Monday'  {
             # Next Monday 12:00 AM after today (only shown when not currently due)
@@ -135,23 +152,26 @@ if (Should-RunScript 'sort-scans-by-date' 'Daily') {
 
 # git-update-all: commits and pushes every allowlisted repo under Github. Runs in its own minimized window
 # so the profile is not held up; -NoProfile avoids re-running this scheduler (GitUpdate autoloads from PSModulePath).
-# Output is kept in $psexports\git-update-all-scheduled.log (overwritten each day). The window closes when done.
-if (Should-RunScript 'git-update-all' 'Daily') {
+# Once per computer per day (state is per computer; the day rolls over at 06:00). Each computer writes its own log,
+# $psexports\git-update-all_<COMPUTERNAME>_yyyyMMdd_HHmmss.log; this computer's logs older than 30 days are removed.
+if (Should-RunScript 'git-update-all' 'Daily0600') {
     $gitUpdateParent = "$env:OneDrive\Documents\Github"
     if (Test-Path -LiteralPath $gitUpdateParent) {
-        Write-Host "  [RAN]  git-update-all (Daily) — started in a separate minimized window" -ForegroundColor Green
-        $gitUpdateLog = "$psexports\git-update-all-scheduled.log"
+        Write-Host "  [RAN]  git-update-all (Daily 06:00) — started in a separate minimized window" -ForegroundColor Green
+        Get-ChildItem -Path $psexports -Filter "git-update-all_$($env:COMPUTERNAME)_*.log" -ErrorAction SilentlyContinue |
+            Where-Object LastWriteTime -lt $now.AddDays(-30) | Remove-Item -Force -ErrorAction SilentlyContinue
+        $gitUpdateLog = "$psexports\git-update-all_$($env:COMPUTERNAME)_$($now.ToString('yyyyMMdd_HHmmss')).log"
         $gitUpdateCmd = "Start-Transcript -LiteralPath '$gitUpdateLog' -Force | Out-Null; git-update-all -ParentPath '$gitUpdateParent'; Stop-Transcript | Out-Null"
         Start-Process -FilePath 'pwsh.exe' -WindowStyle Minimized -ArgumentList @(
             '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', "`"$gitUpdateCmd`""
         )
-        $scriptState['git-update-all'] = [PSCustomObject]@{ LastRun = Format-SchedulerTimestamp $now; Interval = 'Daily' }
+        $scriptState['git-update-all'] = [PSCustomObject]@{ LastRun = Format-SchedulerTimestamp $now; Interval = 'Daily0600' }
         $stateChanged = $true
     } else {
-        Write-Host "  [SKIP] git-update-all (Daily) — Github folder not found, will retry next session" -ForegroundColor Yellow
+        Write-Host "  [SKIP] git-update-all (Daily 06:00) — Github folder not found, will retry next session" -ForegroundColor Yellow
     }
 } else {
-    Write-Host "  [SKIP] git-update-all (Daily) — $(Get-TimeRemaining 'git-update-all' 'Daily')" -ForegroundColor DarkGray
+    Write-Host "  [SKIP] git-update-all (Daily 06:00) — $(Get-TimeRemaining 'git-update-all' 'Daily0600')" -ForegroundColor DarkGray
 }
 
 # Freshservice ticket tracker: the page's own JavaScript calls api/auto.php on load, which pulls the tickets,
