@@ -50,10 +50,10 @@ git-update
 
 .NOTES
 Filename : Public\git-update-all.ps1 (part of the GitUpdate module)
-Revision : 1.5.0
+Revision : 1.5.1
 Author   : Jason Lamb
 Created  : 2026-06-13
-Modified : 2026-12-10
+Modified : 2026-12-14
 Requires : git-update (Public\git-update.ps1, same module)
 Changelog:
   1.0.0 initial release
@@ -82,6 +82,7 @@ Changelog:
   1.4.3 added jl-wp-updater to the repository allowlist
   1.4.4 added VPS to the repository allowlist
   1.4.5 added JL-WP-Today-in-History to the repository allowlist
+  1.5.1 added the jasrasr profile repository to the allowlist
   1.5.0 at the end runs Sync-StandaloneCopies.ps1 (module root) to refresh the standalone copies in Miscellaneous;
         best effort and silent if the script is missing, with a dim one-line note on error; never blocks repo updates
 #>
@@ -108,6 +109,7 @@ function git-update-all {
 
     # Approved repository allowlist (folder names under -ParentPath)
     $repositoryNames = @(
+        'jasrasr'
         'jasrasr.github.io'
         'jl-wp-plugins-pack'
         'jl-wp-theme-dark'
