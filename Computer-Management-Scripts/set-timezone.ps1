@@ -1,18 +1,34 @@
 #Requires -Version 5.1
 <#
 Filename:       set-timezone.ps1
-Revision:       1.0.0
-Description:    Prompts for and sets the local Windows time zone
+Revision:       1.1.0
+Description:    Sets the local Windows time zone. Shows a menu, or takes -Zone to run without prompts (for remote or bulk use)
 Author:         Jason Lamb
 Created Date:   2026-09-28
-Modified Date:  2026-09-28
+Modified Date:  2026-12-13
+Example:
+    Menu (prompts for a choice):
+        .\set-timezone.ps1
+    Preview without changing anything:
+        .\set-timezone.ps1 -Zone Eastern -WhatIf
+    Set a common US zone without prompts:
+        .\set-timezone.ps1 -Zone Eastern
+    Run on a remote server (no prompts, as an administrator):
+        Invoke-Command -ComputerName server01.contoso.com -FilePath .\set-timezone.ps1 -ArgumentList 'Eastern'
 Changelog:
+    v1.1.0 - Added -Zone (Eastern, Central, Mountain, Pacific) to skip the menu so
+             the script can run remotely with Invoke-Command. Reports and makes no
+             change when the zone is already set. The menu still works as before.
     v1.0.0 - Initial release. Offers Eastern, Central, Mountain, Pacific,
              or other installed Windows time zones with automatic daylight
              saving time rules. Requires administrator privileges.
 #>
 [CmdletBinding(SupportsShouldProcess)]
-param()
+param(
+    # Optional. When given, the menu is skipped (no prompts), which is what remote use needs.
+    [ValidateSet('Eastern', 'Central', 'Mountain', 'Pacific')]
+    [string]$Zone
+)
 
 $ErrorActionPreference = 'Stop'
 
@@ -20,6 +36,8 @@ try {
     $currentZone = Get-TimeZone
     Write-Host "Current time zone: $($currentZone.DisplayName)"
     $selectedId = $null
+    $zoneIds = @{ Eastern = 'Eastern Standard Time'; Central = 'Central Standard Time'; Mountain = 'Mountain Standard Time'; Pacific = 'Pacific Standard Time' }
+    if ($Zone) { $selectedId = $zoneIds[$Zone] }
 
     while (-not $selectedId) {
         Write-Host "`n1. Eastern  (EST/EDT)"
@@ -85,6 +103,11 @@ try {
             'Q' { return }
             default { Write-Warning 'Select 1, 2, 3, 4, 5, or Q.' }
         }
+    }
+
+    if ($currentZone.Id -eq $selectedId) {
+        Write-Host "$env:COMPUTERNAME is already set to $($currentZone.DisplayName). No change made."
+        return
     }
 
     if ($PSCmdlet.ShouldProcess($env:COMPUTERNAME, "Set time zone to '$selectedId'")) {
