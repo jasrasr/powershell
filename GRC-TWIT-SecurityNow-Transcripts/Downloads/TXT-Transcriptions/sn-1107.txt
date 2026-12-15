@@ -1,0 +1,801 @@
+GIBSON RESEARCH CORPORATION		https://www.GRC.com/
+
+SERIES:		Security Now!
+EPISODE:	#1107
+DATE:		December 1, 2026
+TITLE:		Did AI Crack Quantum Crypto?
+HOSTS:	Steve Gibson & Leo Laporte
+SOURCE:	https://media.grc.com/sn/sn-1107.mp3
+ARCHIVE:	https://www.grc.com/securitynow.htm
+
+DESCRIPTION:  1Password suffers an employee triggered breach.  Linux's Network File System has an RCE vulnerability.  EDR vendors (and Defender) move out of Windows' kernel.  A listener asks about whether or not there's a port 0.  The distinction between "Super" and "Artificial" Intelligence.  Is there a new reason to consider "three dumb routers"?  Does Cloudflare have a moral obligation to block content?  A listener's Supply Chain Guardian work gets noticed.  How CA's DROP privacy program protects user information.  Listeners were able to customize their TVs.  One listener managed to unbrick his home's heater.  What's all this about AI cracking security encryption?
+
+SHOW TEASE:  It's time for Security Now!.  Steve Gibson is here.  We'll talk about the 1Password breach.  He thinks there might be a good reason to go back to three dumb routers.  We'll talk about that.  Does Cloudflare have a moral obligation to block content?  And what was that all about when the word was out just a couple of days ago that Anthropic had cracked RSA-2048?  Did they?  No.  But they did something else.  Steve has the details.  He says it's pretty interesting.  Security Now! is next. 
+
+LEO LAPORTE:  This is Security Now! with Steve Gibson, Episode 1107, recorded Tuesday, December 1st, 2026:  "Did AI Crack Quantum Crypto?"
+
+It's time for Security Now!, the show where we talk about the latest security and privacy news, all the cryptanalysis news with this guy right here, Steve Gibson.  Hello, Mr. G.
+
+STEVE GIBSON:  Hello, Leo.  Welcome to December.
+
+LEO:  Yeah, isn't that wild?
+
+STEVE:  Yeah, we've had flash - my phone went crazy about half an hour ago with flash flood warnings.
+
+LEO:  Did you feel the earthquake?
+
+STEVE:  Oh, yeah.  Those were nice.  I've been worried a little bit because, you know, we've not had any for a while.  And you want incremental pressure release between the plates at the fault lines, not everything to build up to, like, as they call it, "the big one."  And so I've been happy that we've had some modest-size earthquakes that are, you know, letting this pressure out rather than holding it all up for some big...
+
+LEO:  Yeah.  And I don't think there were any disasters or...
+
+STEVE:  No.  So reports of broken windows.  But nothing down here.  We're far enough away from it.  It was like, oh, that's definitely an earthquake.
+
+LEO:  But you felt it, yeah.
+
+STEVE:  Yeah.  And in fact we've had one during the podcast, I recall.
+
+LEO:  Oh.	
+
+STEVE:  That we were recording video, and like, whoa, something shaking.
+
+LEO:  Ooh, here goes.  Well, if there is a big one, I'm at the top of the house.  We'll probably get some movement up here in the attic.
+
+STEVE:  So we're going to talk about this, what sort of rocked the 'Net over the past week with rumors and speculation, even from on high, and what actually turns out to have happened, which is significant.  The world has changed as a result of what AI has done with crypto, not in the breaking it way, but in a strengthening it way.  And as we're going to see, AI has now demonstrated itself to be a partner.  And it will never again not be used by serious cryptographers and algorithm designers.  It's very clear that, once again, as it has in so many other aspects of utility, it's there.
+
+So today's title for Episode 1107 for this first of December is "Did AI Crack Quantum Crypto?"  So I think we're going to have a lot of fun.  But first we're going to talk about a 1Password employee-triggered breach via GitHub and what that means for - what 1Password says it means, and what someone a little more conservative would argue it could mean based on the experience we've had in the past with LastPass and their breach, which they said, oh, it's nothing really to worry about.  Also turns out that Linux's network file system has a remote code execution vulnerability which could be important depending upon the way you're using Linux.  We'll cover that.  Also couple years ago, after that massive CrowdStrike-triggered outage of Windows machines that were stuck in a reboot loop, Microsoft said they were going to fix it, and they did, surprisingly.  And the EDR vendors are beginning to react.  We'll look at that.
+
+Got a bunch of listener feedback that I wanted to share.  One listener has asked whether or not there's actually a port 0.  And opinions seem to differ on that.
+
+LEO:  Interesting.
+
+STEVE:  There's this - I had a listener get involved in this issue between the terms "super" and "artificial" intelligence.  And I'm, you know, I'm the cranky old crank on this issue, so we'll have some fun there.  Also, might there be a new reason to consider the three dumb routers solution that dates back to earlier in the podcast?  Does Cloudflare have a moral obligation to do more than it is, and block content?  Also we've got a listener who has put together a very interesting-looking supply chain guardian project who asked if he could get a little notice and a shout-out, and we're going to give him that because it looks like some nice work.
+
+Also someone else explained how - which is something I've not looked at - how California's DROP privacy program, this wonderful thing that we have in California that allows you to register yourself with the state and then requires more than 650, I think, at last count, data aggregators to disaggregate you if you're among their data.  But how does that happen so that you're - because I remember saying it felt a little odd, like giving, like putting my personal confidential information into this State of California website.  Was I not giving this all to the aggregators?  Turns out no.  So we'll talk about that.
+
+Also a bunch of feedback from my mention last week of the Reverse Engineer Anything, the REA movement.  And as I said on Tuesday, I had spent time on Monday doing that.  I'm going to show a couple screenshots and also share some of our listeners' results.  And one of them is really cool, one of these unbricking events where something was brought back to life.  And then we're going to talk about what happened in this past week about AI's intersection with cryptography, how Anthropic was involved, and how it feels like OpenAI is not getting the right policy on this one.  They've actually told their researchers, don't try.  Which, uh, okay.  Anyway, and a great Picture of the Week, which has probably the shortest caption, well, I guess a shorter caption might just be an exclamation point or a question mark.
+
+LEO:  It's got three question marks.  So you could have made it shorter, yeah.
+
+STEVE:  It's one word.  I just said, "Really???"
+
+LEO:  You needed the extra question marks, though, I think, to get the emphasis.
+
+STEVE:  Yeah.
+
+LEO:  Exactly right.  All right.  Well, we'll get to that.  The Picture of the Week coming up, and all the security news in just  a moment.  All right.  Picture of the Week, Steve?
+
+STEVE:  So this one, given our history of doors and gates, like, that are just inexplicable.  Given that, this really didn't need more than one word. 
+
+LEO:  Yet another gate that does nothing.  In fact, this one really begs you to go around it.  I mean, that's crazy.
+
+STEVE:  And notice also that the sand is running out through the gate.  Which sort of suggests this was not a good idea.  And, boy, our listeners had fun with this.  So, okay, first, for those who aren't seeing this we have some, I think they're like bocce ball courts.  Is that the...
+
+LEO:  That's what it looks like, yeah.  Yeah, bocce ball, yeah.
+
+STEVE:  Yeah.  And so basically a bocce ball court, or I guess that's what you call it, is a curb, you know, a concrete curb...
+
+LEO:  Yeah, to keep the ball from escaping the court.  Right.
+
+STEVE:  Yes.  Well, and you want to have sand in there, which is what is the operative surface in this court.  So basically it's a long rectangular court, region, filled with sand, and encircled by this curb to keep the sand in.  And as you said, to keep the balls from wandering off.  And for some reason it has a gate.  And I'm thinking, wheelchair access maybe?
+
+LEO:  Yeah, but it makes it harder, not easier.  I guess the gate, though, keeps the balls in, so maybe that's the purpose of it.  It seems like there'd be an easier way to do that.  Put a ramp on it or something.
+
+STEVE:  The point is of course anybody who isn't constrained to rollers or wheels would be able to just step over the curb.  Now, our listener suggested some tie-in to the Daleks.
+
+LEO:  You don't want any Daleks in your bocce ball court, no.
+
+STEVE:  That is correct.  So, actually this would permit them, if you did want to face off against the Dalek.  That's our listeners.  That's right.
+
+LEO:  Oh, that is great.  I love it.
+
+STEVE:  So anyway, another great Picture of the Week.  So what's not great is what happened with 1Password.  Probably I would say it's safe to say that few things are more chilling than learning that the publisher and service provider behind one's password manager has suffered a major security event.  Now, first of all, we need to say that all contemporary designs are hopefully secure against that; right?  I mean, they recognize it, too.  They don't want to be having everybody's keys to their kingdoms in any form or fashion that would make them liable for their disclosure.  So, you know, encryption in every direction.
+
+So however, our longtime listeners all know that when something similar to a server-side breach occurred to LastPass, the result was a mass exodus among this podcast's listeners, at least, and many of whom, as you were just saying, Leo, moved with us over to Bitwarden, which later became, and still is, a sponsor of the TWiT network.
+
+So this time, lightning struck 1Password.  And BleepingComputer tells the story, writing:  "1Password has disclosed a data breach after an employee's corporate GitHub account was hacked and was used to deploy malicious code" - which, you know, the shivers - "to the company's backend services to steal customer data.  The company says customer password vaults and the encryption keys protecting them were not compromised in the attack."  And again, I'll say that the architecture is such that it's difficult to see, even if they were compromised - and what does compromised mean?  Well, not decrypted.  Maybe they were exfiltrated.  Hopefully that doesn't help any bad guys.
+
+Anyway, but they said, I mean BleepingComputer said:  "In a security incident disclosure published today" - which I guess was yesterday - "1Password says it began investigating the breach on November 19th after detecting indications that an employee's GitHub account had been compromised."  And once again, monitor, monitor, monitor, monitor.  None of these things would get known unless there was something watching.  So that has got to be the byword of, you know, from 2020 on, is you have to have things watching what's going on.
+
+Anyway, they said:  "The attacker used the account to access private source code repositories and inject malicious code into backend services that downloaded customer account records.  [Gulp].  The stolen data includes customer names and email addresses; account and user IDs; account creation and last sign-in timestamps [so how fresh, you know, how much used these are];  public cryptographic keys [okay, not the private ones, but public ones]; Secure Remote Password (SRP) protocol parameters; invitation, provisioning, and account recovery tokens [that doesn't sound good]; other internal account metadata."
+
+BleepingComputer says:  "The attacker also stole internal company source code and accessed its continuous integration and continuous delivery (CI/CD) environment, potentially exposing internal infrastructure credentials. 
+
+"Among the stolen customer data were tokens embedded in links that 1Password emailed to users to accept account provisioning invitations or recover their accounts.  However" - I mean, this sounds really bad.  "However, 1Password says these tokens cannot be used on their own to access customer accounts" - you know, painting a bright picture as much as possible - "as completing the invitation or recovery process requires either single sign-on authentication or a six-digit verification code, which is what was sent to the user's registered email address.  The company says only a small number of users were affected and have been individually notified."  That's good.
+
+"As a precaution against brute-force attacks, 1Password has [apparently now] strengthened these verification codes, which were six digits, to 10 alphanumeric characters."  That's good.  Better late than never.  "The company says it has now disabled the compromised GitHub account, revoked the stolen token, restored clean versions of the affected services [oh, yes], and rotated or revoked potentially exposed infrastructure credentials."  That's the step that LastPass apparently didn't fully complete last time.  Anyway, so we'll hope that was done exhaustively.  Even those credentials you don't think were compromised, please, all of them.
+
+"1Password has also hired independent cybersecurity experts to validate its remediation efforts and says it has found" - hopefully these are people who learned from the LastPass incident - "and says it has found no internal evidence of customer account takeovers.  The company is not requiring customers to change their account passwords or Secret Keys, but warns them to watch for unexpected invitations, account recovery requests, and other potential phishing attempts."  Yes.
+
+"While customer vaults were not compromised in the attack, the stolen data is valuable to threat actors as it provides" - this is Lawrence now talking, or Bleeping.  I don't know if this was Lawrence's article - "provides a list of known 1Password users who could be targeted in phishing campaigns.  Threat actors could send emails [because they've got that now] impersonating 1Password, using the breach as a lure to trick customers into disclosing their account passwords, Secret Keys, or recovery verification codes."  And again, this is the problem.  This is why the ClickFix attacks are so successful that they succeed more than all other forms of attack combined.  It's because users do not know how any of this works.  So users just follow the instructions that they are given, unfortunately, in some cases, when they're malicious.
+
+Finally:  "Customers should be particularly wary of emails claiming they need to secure their accounts in response to the breach, reset their passwords, or verify their account information.  Rather than clicking on links in these emails, customers should access their accounts directly through the 1Password website or app and never share their passwords, Secret Keys, or verification codes with anyone." 
+
+Okay.  So while this is certainly not good news for 1Password or their users, the breach does not appear to pose any immediate threat.  Again, as I said though, this was also pretty much exactly what everyone was told after the LastPass breach.  You know, we got the "everything's fine, no important user data was compromised, move along, nothing to see here."  And it wasn't until later that the much less obvious consequences of the breach became all too apparent.  So this is, if nothing else, something to watch.
+
+But frankly, under the "fool me once" guideline, I would be changing everything there that I could get my hands on.  Despite 1Password telling its users not to rotate their authentication information, that's the first thing I would do.  Right now.  But do it carefully, right, at 1Password's website.  And do it not because you're told through any channel, but because you have decided to do so yourself.  It's not possible to actually change your vault's secret encryption key.  But if you were really wanting to be safe, 1Password users are able to create as many vaults as they like.
+
+So you could create a new vault.  You could then move everything from your existing default vault into the new one, but also remember the archive stuff, and then switch that one so that it is your default, and delete the old one.  When a new vault is created, it's created under a brand new secret key.  To me, that seems like a better response than oh, don't worry, nothing bad was stolen.  But it's up to you.  I'm not a 1Password user.  I did a little bit of poking around to see, like, if somebody really was concerned, what they should do.  And maybe changing your password is enough.  If the design is strong, then the vault's secret key is strongly encrypted from your authentication information, and I know that 1Password uses something like 650,000 PBKDF iterations.
+
+So, I mean, that's good.  So I don't mean to overcaution or alarm any 1Password users.  But again, it's never good news when your password vault maintainer says whoops, you know, malicious code was running on our servers.  But don't worry.  Okay.  So anyone who's really concerned should pursue steps, I would say, to rekey their vault.  And that is something that can be done.  Maybe changing your password is a good thing.  Again, if the design is strong, they're right, you don't need to really do anything.  And maybe you're asking for more trouble than it's worth.  But anyway, everybody now is alerted to that.  And again we saw what happened with LastPass.
+
+It's currently in vogue to name new vulnerabilities or their exploits "something2Shell" or "something2Root."  Of course we had Log4j at the beginning of a year and a half ago, almost two years ago.  But anyway, today we have "NFS2ROOT," which is a critical vulnerability in the Linux kernel, old vulnerability, 12 years old, been there since 2014, so where NFS, the Network File System which is used by Linux is exposed to the, well, publicly exposed or externally exposed, I mean, it could also be an internal breach, some action needs to be taken.
+
+So I'm a little puzzled by what feels like the slow pace to fix something which seems very important to me, but I suppose the Linux Kernel people have had their hands full, especially recently with the advent of all this AI vulnerability discovery.  The bug was first discovered back in mid-August, and it was reported to the NFSD maintainers by Jeremy Jean of ANSSI, France's cybersecurity agency, who also sent them a fix.  So it's like, in mid-August, here's a problem.  It seems bad.  Here's the fix for it.
+
+So a month goes by, and in mid-September the NFSD maintainer applies the fix which is then merged into the mainline kernel on the 14th of September.  Now, interestingly, a week later, independently, the OpenSec guys independently discovered the same bug.  But by then, from then, at that point nearly two months pass - now, so this is two independent discoveries.  It's been fixed.  But two months pass before it moves into the stable kernel release, where it becomes widely available for the first time.  Now, as I said, that seems a little lackadaisical, but I suppose that cadence, which doesn't seem rushed, probably in retrospect is actually prudent, and it would tend to prevent some even more horrible mistakes from being made if you were in too much of a hurry.  And yes, Microsoft, we're looking at you.
+
+So here's the story.  A Linux system is vulnerable if the NFS server, you know, the service nfsd, the daemon, is running with either NFSv4.1 or 4.2 enabled, which is its default, and - and here's the critical, easily fixed or mitigated issue, if TCP port 2049 is reachable, well, from the Internet, if you're worried about external public attack, or Intranet, if you think that somebody inside might be getting up to no good.  Machines that are not serving NFS are obviously not running the vulnerable code.  There's no access to it.  OpenSec says that kernel hardening does not remove the overflow.  So it's a buffer overflow.  Everybody kept the exploit private, and as of November 25th, no vendor or agency has reported active exploitation.  So this is the way we would like these things to happen.
+
+However, you need to update Linux.  Hopefully, no one running a Linux machine just sticks the entire machine out on the Internet.  You know, like just hooks the Internet to that interface.  The idea of doing that these days just makes me shudder.  You know, there have been lots of experiments done where a Windows machine is just connected directly to the Internet.  And I think it melts in about 30 seconds at this point.  I mean, it just can't survive that direct assault.  So hopefully it would only be systems that need to publicly expose their NFS servers that are in any danger until and unless they have been patched.
+
+Again, but don't put the whole machine there.  The danger, however, is now very real since the news of this is out.  And so just to be clear, successful exploitation allows remote threat actors with no privileges, that is, just anybody anonymously, to send packets to port 2049 without any user interaction and remotely take over a Linux server.
+
+So anyone running a Linux machine that has not been updated in the past three weeks, which is when this first publicly went to the main branch, and which exposes port 2049, really does need to take action immediately.  There's no question that bad guys have been and will be scanning for anything that answers on that port and seeing whether it can be exploited as soon as they reverse engineer the attack.
+
+Everyone will recall the rather amazing day a little over two years ago in September of 2024 when that faulty CrowdStrike update brought 8.5 million Windows PCs, largely enterprise machines because they had to be running CrowdStrike's endpoint security product, to their knees.  They fell into a perpetual boot, crash, and reboot loop.  And it was quite an event at the time.
+
+The culprit was a mistake that CrowdStrike made in their endpoint security product, and it was devastating because, at the time, the only way available to obtain the sort of protection that an endpoint security product needed was for it to run down alongside Windows in the kernel, with a kernel driver, which is root privileges and allows it to, and many different companies' products did, directly hook and modify Windows kernel mode code because they had to in order to intercept bad things before they could get to Windows.  All of CrowdStrike's competitors were doing it.  So everybody had to, to remain competitive.  And Defender was also doing it from Microsoft.  So there was this whole issue of, you know, how is it fair that Defender has access that we don't?  So Microsoft said, okay, fine, you can do it, too.  Unfortunately, it was having this effect of dramatically reducing Windows' stability.
+
+And up until that time Microsoft had historically only sort of made half-hearted gestures to provide vendors with safe means through an official API that would provide some of these features, but not nearly comprehensive.
+
+So here we are.  A little more than two years downstream.  It took all of those two years, but it is finally beginning to change.  Eight vendors of this sort of cybersecurity product are preparing to release updated products that will, wonderfully,  rely far less on Windows kernel drivers and kernel hooking gymnastics in order to get the job done.  Their updated AV engines and EDRs will transition to Microsoft's new Windows Endpoint Security Platform, as Microsoft calls it, which offers an assortment now of user-mode APIs that provide the required security hooks which will offer the same data they had been previously only available down in the kernel to allow these things to give the same quality of protection without needing to destabilize Windows.  You know, Microsoft just dragged their feet and created an industry that was doing this the way they had to.
+
+So these APIs will retrieve data on behalf of their clients about the Windows filesystem, processes, and the registry, and the Windows Object Manager.  All of that collectively will empower the security systems to analyze the data that they get back, and preemptively block malicious activity if any is detected.  So this becomes far more safe now to do because it's able to take place in userland where, yes, the program may crash, the endpoint security program might crash.  If this were two years ago, CrowdStrike's EDR solution might crash.  But that would no longer be able to bring down the entire system.
+
+So, and Leo, I'm sure you remember when, as we moved from Windows 3.1 to 95 and 98, when we first switched into the NT mode, the idea that a program crashing didn't crash Windows, it was like, wow, really?  That's wonderful.  Because it used to be that, you know, when a program went down, it just - the whole system went.  And so you were rebooting Windows from scratch.    But those days are far behind us.  The EDR solutions brought us back to that.  And now Microsoft is saying, okay, we're going to give you what you need.  So, you know, years ago we talked about how Microsoft would be actively working with the future users of this new API to assure that it really would provide what they needed.
+
+And that is actually what happened.  The major cybersecurity companies were directly involved, and have been through the past two years, in designing this API.  So that's why they're happy with it, and that's why they're willing to use it.  And said, like, yes, we got what we needed, thank you.  So updated security products are set to go live starting at the end of the year.  And throughout the, well, first quarter and first half of next year, 2027, Bitdefender and Sophos have said that they will be releasing their updated products this month because here we are in December.  So by the end of the year.  Six other companies have updates planned for next year.  CrowdStrike and Microsoft's own new Defender, Defender itself will be using these APIs.  They're set for the first quarter of next year.  SentinelOne, Trellix, and TrendAI have just said somewhere in the first half of 2027.
+
+So this is a major and welcome step forward for the stability of Windows, and for the first time ever, it also places Defender on a level playing field with the other serious EDR players in a documented and, like, official and formal posture relative to Windows.  So it's great.
+
+LEO:  I wonder if they were reluctant to do that before because they just didn't want to compete with, you know, other companies.  So Defender was kind of a weak solution.
+
+STEVE:  My guess is that, well, it's never been a profit center; right?
+
+LEO:  Right.  There's no incentive.
+
+STEVE:  Yeah.  And I think they just sort of hooked it in because they owned Windows.  They, Microsoft, owned Windows.  And it's like, well, we need to put a hook here.  We need to put a hook there.  We need to put a hook everywhere.  And so, but they knew how to do it safely.  
+
+LEO:  Right.
+
+STEVE:  So Defender wasn't causing problems.  The other guys said, well, we want to offer this Defender-esque solution as, like, Enterprise and Cloud and all, you know, way like super more than just Defender.  But the only way to do that is to get down with a kernel driver...
+
+LEO:  Ring 0, baby, yup.
+
+STEVE:  And you certainly couldn't run two of these at once because they would just - they would fight with each other and hook each other's hooks, and it would have been a disaster.
+
+LEO:  Yeah, yeah, yeah.
+
+STEVE:  What's really interesting to me, Leo, is what we're going to see - once upon a time it would have been Mark Russinovich who, with Sysinternals, would have jumped on this API and given us some cool utilities.
+
+LEO:  Yeah.  Yeah.
+
+STEVE:  I don't know who will do that now.  Maybe me and Claude.  So we'll see.
+
+LEO:  You've got to wonder, I mean, this is one of the things I tell, I think every company should do is provide API access to their systems so that you can write tools to use it.  Or an MCP server or something.  But this is great, yeah.  Yeah.
+
+STEVE:  You know what's also great?
+
+LEO:  I do.
+
+STEVE:  You know from my tone.
+
+LEO:  Cup of coffee for you, and a commercial for me.  Welcome.  Steve?
+
+STEVE:  So a listener of ours, Kok-Hoon Teo, said:  "Hi, Steve.  My name is Kok-Hoon, a long-time listener and an owner of SpinRite.  Thanks for the work you do."  He said:  "A couple of weeks ago, I came across a blog post about 'the port that does not exist' via one of my regular RSS feeds.  The subject of the blog post was intriguing.  A little googling revealed that the idea was not new as there was prior research done some years ago. 
+
+"It did not take long to create a simple Python script to test out the connectivity to port 0 (had to run it on Linux)."  He said:  "I was surprised that I could establish a connection to a couple of random Linux hosting sites which I found via Google.  So the occurrence of network exposure via port 0 is indeed still observable in this day and age. 
+
+"I am wondering if your Shields Up! probe does anything special for port 0 as I noticed the" - and then he gives a URL to a reference to the port 0 page where I document port 0.  Says:  "The page does point out that packets can indeed be sent over the wire to this port.  It would be great if it could already be used to test port 0 connectivity since, by definition, no such tool should exist. 
+
+"In any case, I thought this might be an interesting security topic to be covered in one of the upcoming SN episodes.  Cheers and have a good day.  Kok-Hoon."
+
+So we've touched - well, we haven't touched on these issues in the podcast for probably - what do you think, Leo? - 15 years or more?  Back in the early days of the podcast we spent a lot of time exploring the bit-level details surrounding everything about how the Internet operates.  And, sure enough, "port 0" was definitely a thing that we talked about. 
+
+The official RFCs, the specs for the Internet Protocol underlying all this, they all state that there are 65535 available ports, numbered 1 through 65535.  But in port-oriented IP packets, that is, packets that contain ports like UDP and TCP, the port number is a 16-bit field.  Right?  So it doesn't have 65535 possible values, it has 65536 because at the binary bits level, there are 16 bits.  And if all 16 bits are 0, then that would represent port 0.  Meaning that on the wire you can have a port 0, even though the spec says 1 through 65535.  So there's a source of some confusion; right?  The official RFC specifications for the protocols, they all state that valid port numbers are 1 through 65535.
+
+So what happens if someone sends out a UDP or TCP packet where all 16 of that packet's port numbering bits are zero?  Does something explode somewhere?  Do we enter the much dreaded singularity?  Unh-unh.  No.  Nothing exceptional happens at all.  The packet heads toward its destination at the IP address that the packet also carries, and once it reaches its destination the receiving system decides what to do with it.  And that's really where its fate is decided. 
+
+Interestingly, the reason for port 0 being left out of the official port numbering mix is that the programming interface used by the early UNIX applications was called SOCKETS, and the Sockets API reserved zeroes for ports and IPs as a special sort of wildcard.  So it's not about the protocol on the wire, that is, that's live on the Internet.  It's about, from the programmer's view of talking to the Internet, what does the API support?  An IP address of 0 was taken to mean I'll accept traffic on any IP that arrives at my interface.  And a client application that bound itself to a socket on port 0, what that actually was taken to mean by Unix was "I'll let the operating system's IP stack select any available and appropriate port on my behalf."
+
+So the IANA  the Internet Assigned Numbers Authority  which was and still thankfully is the central standards body for keeping everyone in agreement, it designated port 0 as "reserved" for both UDP and TCP packets, which was taken to mean you should not use this. 
+
+But as we've seen, and as our listener noted, the packets themselves, down at the 16-bit port level numbering, they're perfectly capable of using port 0.  And as a consequence of all that, when I wrote ShieldsUP! more than, get this, 109 million uses ago now, I included port 0 because it was possible and because it seemed like a good thing to poke at.  There was a time when consumer routers that were trying to be "stealthful," which is actually a term that GRC and ShieldsUP! first used and popularized back in the day, stealth wasn't a thing until I started talking about it with ShieldsUP!, routers would still respond to incoming packets.  It was sort of an exception which they missed because technically a packet could carry a zero.  So anyway, a cool question and a little bit of history of port 0.
+
+John Lawson said:  "Hi, Steve and Leo.  Longtime, though often delayed, listener here.  Thank you both for the consistently sharp analysis week after week, especially your ongoing coverage of how probabilistic AI tools are reshaping cybersecurity."
+
+He said:  "In Episode 1097," so back a ways, "you both critiqued the federal rebrand from 'Artificial Intelligence' to 'Super Intelligence' based on President Trump's off-the-cuff UN speech remark about 'artificial' sounding 'fake,' noting that computer science reserves 'superintelligence' for autonomous machines surpassing human intellect." 
+
+He wrote:  "Because that episode was recorded a week before Executive Order 14434 was signed, the formal policy rationale didn't make it into the discussion."  He said:  "Section 1 of Executive Order 14434 is not about avoiding the word 'artificial.'  It is explicitly about human cognitive augmentation.  It states that modern systems have moved beyond 1950s-era narrow imitation and now 'amplify human ingenuity and unlock new forms of creativity,' while keeping the legal definition tied to existing statute."  And he cites 15 U.S.C. 9401(3).
+
+And he finishes, writing:  "While the semantic overlap with ASI is a fair technical critique, that stated intent - positioning AI as a force-multiplying tool that elevates human capability rather than replacing it - mirrors the exact philosophy you both champion on the show."
+
+So, okay.  I appreciate John's tutelage about the contents of the executive order, which I was unaware of.  However, my annoyance in this regard with President Trump in this regard surrounds his propensity for renaming things for no apparent reason other than to attempt to leave his mark on history, which is what I think this is.  You know, his proposed renaming of the U.S. Department of Defense, returning it to its much earlier name The Department of War  again, for no apparent reason other than because he wishes to.  But that wish has been estimated by the Congressional Budget Office to cost taxpayers around $125 million.  And as a taxpayer myself, I find that expenditure unwarranted.
+
+LEO:  It's kind of like naming Lake Ontario Lake America.  You can write an executive order.  It doesn't mean it makes any sense at all.
+
+STEVE:  So we have the longstanding Gulf of Mexico now being renamed the Gulf of America, Lake Ontario becoming Lake America, the Kennedy Center's name being prefixed with "The Donald J. Trump," and even the UN Peace Institute is now the "Donald J. Trump Institute of Peace."
+
+LEO:  Oh, please.
+
+STEVE:  So we've got a collection of Army bases being renamed.  Palm Beach International Airport is now the Donald J. Trump International Airport, and of course we have Trump Accounts and TrumpRx.com.  So my point here...
+
+LEO:  Don't forget Trump Coin.
+
+STEVE:  Oh, that's good, yes.
+
+LEO:  What a great investment that was.
+
+STEVE:  This suggests to me a pattern of capricious renaming...
+
+LEO:  Oh, really.
+
+STEVE:  ...of well-established things for no purpose other than because, as the head of our Executive branch of government, he can.  So any executive order that may attempt to enshrine and justify such renaming to me strikes as little more than reverse-engineering a reason after the fact.  We saw what this administration actually thinks about the term "Artificial Intelligence" a couple of weeks ago when amid the FAA ground stop, a reporter asked DHS Secretary Markwayne Mullin whether this might have been caused by Artificial Intelligence?  Fair question.  The reporter was immediately scolded and told that "We refer to it as 'superintelligence' around here."  In other words, as regards intelligence, there's no subtle discrimination going on between the meanings of "artificial" versus "super."  For this administration, "artificial" bad, "super" good. 
+
+And as we know, just from my own standpoint, thanks to a bizarre set of coincidences, I was given the opportunity to demonstrate my ability to solve problems and write code to a guy named Les Earnst, who was the head of Stanford University's Artificial Intelligence Laboratory back in 1972 while I was still a junior in high school, which resulted in my spending two glorious years under the employ of SAIL, as it was called then and is now.  So "Artificial Intelligence" is what we have always called this branch of computer science, and no executive order signed by a capricious and transient executive is going to change that.
+
+John, our listener, thank you, is absolutely correct in his observation that Leo and I were critical of this attempted federal rebrand.  And as I said a few weeks ago, I'm willing to own that, you know, well, to own the fact that on some issues, and here's another one, I can be a cranky old crank.  And also, get off my lawn.
+
+LEO:  Well, and I will be the first to admit artificial intelligence is a terrible name.  It was a marketing term created by another CSAIL alum, John McCarthy, in 1956, to sell the idea that you could make machines somehow be intelligent.  So I agree, it's not a great term.  But superintelligence is just worse.  It's not better.  It's worse.
+
+STEVE:  Yeah, it is worse.  And my point is artificial has been...
+
+LEO:  He changed the wrong word.
+
+STEVE:  It's been established.  I mean...
+
+LEO:  It's artificial.
+
+STEVE:  That's what we call it.
+
+LEO:  Yeah.  I think a real estate developer's natural tendency towards hucksterism is coming out here.  And I think he wants AI to be superintelligence.  A, it's not.  It's not actually intelligence.  I think if I were going to argue about either of the two words, it wouldn't be artificial.  It would be intelligence.  But okay, fine.  And it's really, what's really sad is seeing all the craven bootlickers in his administration who now insist on calling it superintelligence, even though none of them have any clue what they're talking about.
+
+STEVE:  Well, that's, yeah, what it is.
+
+LEO:  Hey, when you were at Stanford, at SAIL, did you know a guy named Douglas Hofstadter, by any chance?  He was there, I don't know - he was there in the '70s, so it might have been after.
+
+STEVE:  That's when I was there, 1971, '72.
+
+LEO:  He wrote a book that I'm trying to reread, I read it when it came out in 1979, called "Goedel, Escher, Bach."  You know that book, yeah.
+
+STEVE:  Know it well.
+
+LEO:  And the reason I'm trying to reread it is because it's really about - the notion of it is how we with our brains take inanimate matter, atoms, and turn them into something that has consciousness.  What is the process that moves inanimate matter into consciousness?  And it's a fascinating question.  And of course there's no great answer.  But it's certainly timely.
+
+STEVE:  It's interesting, too, to read a book written back then.
+
+LEO:  Yeah.  And he talks about AI in it, incidentally.  But AI in 1979 was very different, of course.  So I'm, yeah, I mean, it's very interesting.  And it is.  It's a fundamental question.  Where does consciousness spring from?
+
+STEVE:  We're probably going to find out.
+
+LEO:  We may.
+
+STEVE:  Yeah.
+
+LEO:  We may, yeah.
+
+STEVE:  So Rob Mitchell, another listener, he says:  "Along with ChatGPT, I was looking at recently disclosed browser vulnerabilities and, with my LLM, came to this realization (as posted on X)."  He said:  "Today an LLM opened my eyes to a limitation of isolating IoT devices on guest networks, VLANs, or other segmented networks.  A compromised/malicious IoT device could exploit a vulnerability in the router itself, thus defeating the isolation."
+
+So he says:  "Maybe the old multiple router solution is in fact safer than a single router for segmenting traffic."  He says:  "Just a thought I'd never considered before, as I harken back to the days of the three dumb routers solution."  And then he signs off:  "Thanks.  Rob." 
+
+So I think he makes a very good point.  For those who maybe have only been listening more recently, this was an idea that I proposed a long time ago, where if you consider that a NAT router functioned sort of like a one-way valve, where traffic could go out, but unsolicited traffic that was not part of the conversation that had been initiated by traffic going out could not come back in.  It made a natural firewall.  And so my thought was create a Y structure where router A is the one that's connected to the Internet.  And then behind router A are routers B and C, which are both connected to router A.
+
+And then those routers B and C have two separate networks.  One is your inner sanctum, super trusted, like PCs are on it, and you need them to be safe.  And the other network are things you don't trust, like your refrigerator and your dishwasher and your IoT devices.  And the idea being that because routers function as one-way valves, any traffic going out of the IoT router could see the other router, but it could not get in because that router would block any incoming traffic.
+
+So anyway, that was sort of a cool idea.  It captured a lot of people's imagination at the time.  So Rob makes a very good point here; right?  Because now what we have is one router that offers us to create guest networks and isolate them from each other.
+
+But if we depend upon the security of that one device whose job it is to create and isolate a potentially hostile network from others, on a single router, then a failure of that one router's security could lead to much wider network exposure.  So this is interesting.  And his remembering my original proposal to use "three dumb routers"  meaning NAT routers  acting as individual one-way valves is interesting.  But one more take on this is that to me it suggests an improvement that could be made over that original design.
+
+For maximum security you would not want homogeneity, you would want heterogeneity.  You would want three dumb routers of differing makes, models, and manufacture so that they would be much less likely to all succumb to the same exploit.  If all three were identical, and if malware were to somehow arrange to infest your isolated IoT network segment router, and it were then able to go upstream to compromise the security of the router servicing it, then it would more likely to then be able to similarly go back down the other leg and compromise the security of the router servicing your hopefully much more secure network. 
+
+So anyway, we all know how much "complexity" is the enemy of security.  What you would ideally want would be the absolute dumbest of dumb routers available.  Like just have it able to do nothing except be a NAT.  Put that one on the branch that feeds your IoT devices to minimize the likelihood that there would be any fancy features in that router that they might be able to compromise.  So I think an interesting, thought-provoking post.  So thank you, Rob.
+
+This is going to take a bit, this next one.  So let's take a break here, Leo.  And then we're going to look at Steve Kessler's question about what responsibility he wonders Cloudflare should have for the traffic that it allows to transit its network.
+
+LEO:  All right.  I'm still trying to figure out what port 0 is.  So, okay, but I'll try to catch up here.  Good.  All right, Steve.
+
+STEVE:  So Steve Kessler says:  "Hi, Steve.  I'm writing to you today because I consider you to be a mentor and somewhat of a friend, even in a parasocial way."
+
+LEO:  Yeah.
+
+STEVE:  Which happens over 20 years of putting up with me.
+
+LEO:  Yeah, absolutely.
+
+STEVE:  "I sincerely value your opinion on things.  In this week's episode you were sharing about Quad9 and what Cloudflare says about DNS and Internet content regulation.  In general, I agree with the argument that Cloudflare was making.  I think it's reasonable to say that you are sympathetic to the argument, as well. 
+
+"Where I struggle is knowing that Cloudflare provides protection" - which is the word he used - "to websites engaged in activities far more serious than copyright violations.  Earlier this year the Anti Defamation League reported on Cloudflare's DNS and CDN services for a gore forum called WatchPeopleDie."  Gulp.  He says:  "Cloudflare's own 'Cloudflare's abuse policies and approach' blog discusses why they provide services like CDN and DNS to any organization, 'Even if we fundamentally disagree with the content.'" 
+
+So he says, or he asks:  "I would just like to hear where you align on the fundamentals of the open web versus spreading of hate speed.  I am honestly not sure where I align, and that does not sit well with me.  I should add that I am associated with multiple paying customers of Cloudflare.  I am also currently participating in a leadership program with the ADL (the Anti Defamation League).  Congratulations on what you are doing with UEFI SpinRite.  All the best, Steve."
+
+So I clicked on the link Steve provided, which was a link at the ADL.org website, and I'm left with a heavy sigh.  We know that what Cloudflare is intending to do is to be an entirely neutral conduit.  It wants to be viewed as a collection of routers, switches and firewalls  as Internet infrastructure  which is agnostic to the content it carries. 
+
+When Steve characterized Cloudflare as "providing protection to websites engaged in activities far more serious than copyright violations," my initial reaction was to want to push back on that, since "protection" seemed too strong.  But having read the ADL's position, as I'm sure Steve had, Cloudflare's "protection" is meant in the sense that part of the services Cloudflare provides to all of its infrastructure users is protection from many forms of both bandwidth and content attacks.  So it's not that Cloudflare is offering these horrific, antisocial, and hate speech websites any extra or enhanced protection, it's just that this is what Cloudflare's infrastructure does for all those who use it. 
+
+As much as I abhor what such websites say, publish, and may incite, I think this has to come down to the often very difficult consequences of supporting the fundamental right of everyone to have an equal voice and an equal right to speak.  It means needing to tolerate horribly offensive things we may see others write or hear others say.  If a court finds the content to be in violation of the law, such as the publication of child sexual abuse material, then its publisher will be compelled by law to take it down.  So the law already makes exceptions to the principle of absolute freedom of speech. 
+
+As I said earlier last week when discussing Quad9's departure from France and Belgium's pending DNS order, attacking the Internet's content delivery network at large, everyone's, and those are routers and switches and pipes and so forth, you know, that's akin to shooting the messenger.  Cloudflare's role in doing more than just offering DNS by also carrying content is more in degree, but not different in kind.  It's infrastructure.  It's neutral.  And I think it has to be.
+
+So I believe that we need to rely upon a hopefully informed judiciary doing the right thing and pursuing the source of these messages rather than their carrier.  You know, carriers are a dime a dozen.  Cloudflare's refusal to be the carrier would simply move the offensive content elsewhere.  Cloudflare is big, so they make a big and easily located target.  But that doesn't make them the proper target.  I mean, so I appreciate Steve's question, and his own stated uncertainty, even while participating in a leadership program with the Anti-Defamation League.  None of these questions have easy answers.  And I think you pretty much align, Leo, with the idea that, you know, Cloudflare's neutral, and needs to be.
+
+LEO:  Yeah.  We don't ask the phone company...
+
+STEVE:  Right, to listen in.
+
+LEO:  ...to listen in on your phone calls and then decide whether that's a legal phone call or not.  They're a carrier.
+
+STEVE:  Right.
+
+LEO:  And I think that's what we want Cloudflare to be treated as.  And this is the same issue with Quad9, which is, yeah, it's a shortcut for the courts to say, well, we've got to cut them off at the carrier.  But really they need to go after the sites.
+
+STEVE:  Right.  And the point was made that the majority of, last week, the majority of the pirate sites who are pirating content for Europe are in Europe.
+
+LEO:  Right.
+
+STEVE:  Meaning they're not out of reach of Europe's legal system.
+
+LEO:  It's, I mean, it's a thorny problem.  The Internet is a global communication system, so no single country can really control it.  And so I understand why they want to go to Cloudflare.  But Cloudflare, as you said, they just use somebody else.  It's not - it's just a carrier.  So I don't - really, this is the challenge with free speech, I guess, is that it's not free speech unless you defend the right of somebody who's saying something...
+
+STEVE:  That you abhor to say it.
+
+LEO:  You abhor.  That was a horrible site, I agree.
+
+STEVE:  Yeah.
+
+LEO:  It was a challenge.  I think the problem is there's a real tendency among authoritarians to say, well, we're just going to stop it.  We're going to ban it.  And that's just not how we do it here.
+
+STEVE:  Well, right.  And they can in their countries, but we're talking about democracies when we're talking about, you know, Europe and the U.S.  So...
+
+LEO:  Take the site down.
+
+STEVE:  So I think Cloudflare's doing the right thing.  And yes, going after - somewhere there's a server, somewhere there's, you know...
+
+LEO:  There's a company serving it.
+
+STEVE:  ...a cause, a source of this.  And that's the proper target.
+
+LEO:  Yeah.
+
+STEVE:  Thomas Burns says:  "Hey, Steve.  Inspired by your podcast, I transitioned from a software sales career into cybersecurity and solutions architecture.  It's been an amazing career so far.  Thanks for the inspiration."  Well, cool. 
+
+He said:  "Before my sales career I was a C/C++ developer, so when Claude Code came out last year, I began experimenting with AI-Assisted development.  Based upon your excellent coverage of the topic, I chose to explore how to mitigate software supply chain attacks." 
+
+He said:  "In November" - meaning a few weeks ago - "I released my first open-source project to mitigate these threats.  It's called ssc-guardian (for software supply chain guardian).  You can find it here."  And he gives the link, and it's in the show notes, thomascburns.github.io/ssc-guardian.  He said:  "Today it only works for Python.  I plan to expand it to Javascript, Brew, and Rust in the near future.  I would be grateful if you could mention it in Security Now! so I can get some broad feedback on the design and implementation."  And then he provided a bunch of links, blog pointing announcing the availability of it and his repo and a micro site.  So those are all there in the show notes.  
+
+I went over to Thomas's blog on LinkedIn, and I was very impressed.  He would have been, in my opinion, completely wasted in software sales, so I'm delighted to hear that he thinks this podcast helped to rescue him from that fate because this is a better one.  The blog post he referenced, which is here in the show notes, is about his Software Supply Chain Guardian; and it's, I think, worth a look for anyone who might be interested in Python and where he goes from there.  But also back in June, he posted under the headline "Twenty Critical Bugs and an Empty Token Bucket:  Optimizing Code Audits with Next-Generation Frontier Models."  And it is very cool.  I would commend anyone read it who might be looking for strategies for managing expensive AI agents because he's looked at, as he said, optimizing code audits and has a bunch of interesting ideas.  So anyway, happy to give you a tip of the hat, Thomas.  Nice work.
+
+Ian writes:  "Hi, Steve.  In SN-1060 and 1096, you had discussed California's DROP.  I just wanted to provide feedback as you had stated in SN-1060" - the first time we talked about it, and he's quoting me - "it initially felt counterintuitive to provide such a wealth of personal information to ensure that data is no longer tracked."  And Ian says:  "I had the same concern, until I reviewed the documentation that DROP provides to the data brokers to access and process DROP requests," which is very cool because it's not something I had thought to do.  And he provides a link in the show notes.
+
+He said:  "First, nobody with the State of California can see the data you enter into DROP" - that's very cool - "because it is immediately encrypted and hashed using SHA256 and encoding the hash using standard Base64.  But it gets better," he writes.  "The data brokers must first standardize and hash their data the same way, and then use the hashes to match their data with the downloaded DROP lists they access.  The brokers must then delete any data that matches, and all associated data and inferences, as well as notifying any third-party providers they use to do the same.  So the brokers do not get any new data you provide, and can only 'see' what they already have."  Which, super clever.
+
+He says:  "Also good news, with the passage of AB 883, data brokers will be required to process deletion requests within 30 days instead of 45 days effective January 1st, 2027.  Anyway," he says, "I was hoping you could share this information to encourage more listeners to take advantage of DROP who may have been on the fence about it due to concerns about providing even more data to the brokers." 
+
+And he says:  "Finally, on a side note and unrelated, are you aware of California SB" - I guess he's been hanging out in California's legislature - "California SB 122?  Effective 1/1/2027, software downloads will require the collection of sales tax, just in case you had not integrated that into your purchase workflow.  Cheers, Ian."
+
+So Ian, thank you.  The idea of matching various bits of information using hashes is certainly interesting.  It has the advantage which we all understand, those who've been hanging out at this podcast for long, of preventing anyone who does not already have a piece of information from obtaining it.  The liability is that, being a hash, the comparison will be extremely brittle where the tiniest change in the data being hashed on either side will result in entirely different hashed results.  There's no "soft matching" available here.
+
+Also, we can hope that California provides a per hash or maybe per session salt or per user, per customer, who knows.  But some salt which both sides must use to rule out any pre-computation of these hashes.  But all that said, for things like phone number, social security numbers, street address numbers, and hopefully a person's carefully and legally spelled name, presumably first made all caps or all lowercase or uppercase, whatever, and Ian did say there was some requirement for them being aligned first, then this matching approach by hash could be very effective. 
+
+So I join Ian in reminding everyone of and recommending the use of this very valuable service for California residents.  We've talked about it several times.  Hopefully, this sort of comprehensive privacy enforcement will be adopted by many other jurisdictions beyond California.  It's at privacy.ca.gov.  And that will take you directly to the DROP page, where DROP is the acronym for Delete Request and Opt-out Platform.  So thank you, Ian.
+
+I decided to let our listener, Robert Coleman, put a topic on the table that's quite relevant for this podcast.  And this was Sunday, I think.  So this was what we knew then.  He said:  "Hi, Steve.  In this morning's British edition of The Guardian, the headline article is" - and it shows a snippet, I put a page capture in the show notes:  "AI labs sitting on 'bombshell' revelations that could cause global chaos, experts warn."
+
+LEO:  I was suckered by this, too.
+
+STEVE:  And then it says in the little subhead, it says:  "Exclusive:  AI may have cracked decades-old maths problems that underpin encryption at banks and government agencies."  
+
+And then Rob's note continues, saying:  "The operative word" - this is our listener Robert saying:  "The operative word is probably 'may,' but the article goes on to cite some experts who reference the fact that AI has recently solved some longstanding mathematical problems that human mathematicians were unable to solve until now.  The implication is that, in addition to being able to see solutions for such problems that human mathematicians could not see, AI may also have found flaws in cryptography that up until now humans have been blind to.  I'd be very interested to hear your take on this.  Kind regards, Rob Coleman."
+
+Okay.  So writing this on Sunday, I said:  "There's been quite a bit of understandable buzz about this because it would be huge.  When those using classic RSA-style or Elliptic Curve crypto began adding post-quantum-safe crypto to their communications protocols, we always imagined, as did they, that what was being protected against would be some sudden breakthrough in quantum computing.  And we've had a great deal of fun through the years at the expense of the quantum effort.  Seeing those whom we might call, dare I say 'quantum mechanics' celebrating the prime factorization of the six-bit number 35, and apparently even then maybe cheating to do so, that's not given us much practical grounds for actual concern that classic crypto was in danger from quantum computers.  So little did we expect that it might be breakthroughs in the longstanding back-of-the-lab development of artificial intelligence that might unseat the almighty prime factorization problem." 
+
+Okay.  Now, as I'm writing this, I wrote:  "At this point I need to interrupt myself to share something that just occurred."  This was on Sunday, two days ago.  I forgot to note before switching to Robert's note, Ian's second point reminder about the forthcoming change in California taxation for downloadable software and online SaaS-style services because remember that Ian wrote on a side note, and unrelated, "Are you aware," you know, basically, that "starting first of January, in a month, software is going to be taxable."  So he's right.  I haven't yet integrated that into GRC's product sales workflow.  But because my wonderful office manager Sue is always on the ball, she had told me about this many months ago.  And while fully intending to get around to it, and understanding that it now absolutely needed to get done, it promptly exited my mental space until I saw Ian's reminder two days ago. 
+
+So I need to explain that my world has been turned totally upside down by my growing facility with coding with Claude.  So two days ago, as I was writing this, I wrote:  "Thirty minutes ago I created a new Claude Code project, while I was assembling the podcast, and asked Claude to write a statically linkable 'C' module," meaning Claude wants to write in C, and that's fine because it can link to my MASM ecommerce system with no trouble.  So write a statically linkable C module which would, when provided with a purchaser's billing address information by GRC's current MASM-written ecommerce system, perform all the work of contacting the State of California's online tax rate retrieval system, parse its JSON replies, deal with any exceptions or other requirements that might occur, and return to NetEngine's call the prevailing tax rate for someone purchasing software from that location. 
+
+Knowing by now what happens when I give Claude an idea for a project, I wasn't surprised when it took off at a tear and now, as I'm writing this, has already produced a complete communication and parsing library, it's about 14K, which I will link into GRC's existing NetEngine for obtaining the tax information that will be needed, as Ian reminds us, starting at the first of the year.
+
+Okay.  So why am I telling everybody this?  Working with Claude on this little side project that was prompted by Ian's reminder, while I was doing that, okay, I was interrupted by a pop-up on my phone while Claude was busy wrapping up the creation of GRC's new tax-determination module.  Apparently Claude's kissing cousin, Duet, had been quietly watching me work and reading the show notes which I author in Google Docs, as I have mentioned.  So a notice pops up on my phone which is docked there at my desk so I can see it.  It said, and I kid you not, it said:  "Your November 25 AI News issue has the factoring specifics your half-written reply to Robert Coleman could use."
+
+LEO:  Wait a minute.  Oh, wait.  Oh, my god.  It was reading what you were writing and noticed in your email this question.  Is that what you're saying?
+
+STEVE:  Noticed in my email.  I subscribe to a newsletter which actually is an extremely good newsletter.
+
+LEO:  And you, by the way, we should say, must have given Duet permission to read all those things.  I mean, it doesn't just...
+
+STEVE:  Yes.
+
+LEO:  Yes.
+
+STEVE:  Yes.  Yeah.
+
+LEO:  Duet is an agentic version of Claude that's fairly new, yeah.
+
+STEVE:  Yes.  And actually quite good.  So I had previously told - I subscribe to a number of newsletters, you know, security newsletters, and now some AI newsletters.  This one, AI News, is published by a site called Latent Space.  And it is a fantastic daily summary of everything that's going on.
+
+LEO:  So you've already asked Duet, hey, keep an eye on Latent Space for me, read it.
+
+STEVE:  Actually, I don't think so specifically.
+
+LEO:  Oh.  You just said "Read my mail."
+
+STEVE:  It has access to my Google Mail because that's always been my throwaway account.  And so I said just, you know, go look at that.
+
+LEO:  And it was watching you write and said, hey, I noticed in this newsletter something you could use.
+
+STEVE:  Yes.  And so it says your November 25th AI News issue has the factoring specifics your half-written reply - because I stopped writing to Robert in order to switch over and have Claude go create a tax query module.
+
+LEO:  That's incredibly useful, and I can see how it would terrify people also.  It's like, this is...
+
+STEVE:  And so I said:  "Boy, have we entered a new world."
+
+LEO:  Yes.
+
+STEVE:  And so in the show I said:  "While getting to know Duet, I gave it access to my Gmail account and Google Drive.  It's been reading my Gmail and, clearly, these show notes, even while I'm working on them.  So I looked at the daily newsletter that Duet referred me to, and Duet's summary was actually better than the newsletter's more detailed,  you know, down 'in the weeds' tweet.  So Duet, following from that, it said, Duet said to me, "It says an agent harness running unannounced Gemini 4 models quietly posted papers claiming an NFS-class factoring bound that beats a 1992 record, deterministic sub-exponential factoring, and faster small-characteristic discrete log.
+
+"The same issue carries an analysis arguing RSA and ECC are unaffected, plus a polynomial-time factoring rumor attributed to Scott Aaronson that it flags as unverified.  It's all claims relayed from X posts, so nothing there is confirmed yet."  That's the AI that proactively noticed I was writing about something that it had remembered it had seen in an AI newsletter that it had read that came into my Gmail a few days before because that was on the 25th, and this occurred on, what, the 29th.  Wow.  So, yeah.  It is, for somebody who needs to get work done, this is life-changing technology.
+
+I'm still working out how this all fits together in my life.  But as I noted last week, it is an accelerant that I fully intend to be leveraging with the result being much more software coming out of me per unit time. 
+
+LEO:  Good.  Yay.
+
+STEVE:  That our listeners and customers have been asking for.  But back to the question of an AI-driven breakthrough.  Everyone is quoting the same one guy - and this was a few days ago - a guy named Scott Aaronson, who is definitely somebody.  
+
+We learn from his Wikipedia page that his full name is Scott Joel Aaronson (born May 21st, '81), an American theoretical computer scientist and Schlumberger Centennial Chair of Computer Science now at the University of Texas at Austin.  His primary areas of research are computational complexity theory and quantum computing. 
+
+Scott earned his bachelor's in computer science in 2000 from Cornell.  He actually began applying as a sophomore in high school through some high school where he was and got early admittance.  His Ph.D. from UC Berkeley in 2004, conducted postdoctoral studies at the Institute for Advanced Study and the University of Waterloo, finally taking a faculty position at MIT in 2007.  And then in the summer of 2016 he moved from MIT to the University of Texas at Austin where he's Centennial Professor with a chair, and he's the founding director of Austin's new Quantum Information Center.  So this guy knows something about quantum computing and a lot about crypto.
+
+Last Friday, Scott's personal blog had some fun with the frenzy that's been whipped up - and we'll see what Marcus Hutchins has to say about this a little bit later.  But Scott had some fun with the frenzy that's been whipped up by what amounts to rumors.  But there may be more behind this than nothing.  Scott's a mathematician who is actually able to understand what the heck AI has recently been achieving with the resolution of longstanding mind-boggling problems in math. 
+
+In the dialogue that Scoot recounts, he has a caller calling who says:  "It's about RSA.  Are the AI labs sitting on a break, or aren't they?"  To which Scott replies:  "Look, I have specific information that the labs will soon release a major breakthrough in theoretical cryptanalysis - which breakthrough, however, will not lead to imminent danger for any currently deployed cryptosystems.  I wish I could tell you more about that, but I can't on the record.  And then, separately from that, I've heard endless rumors and speculations about what else the labs might have, including breaks that would cause imminent danger if they were real.
+
+"And I'm forced to take such rumors seriously, given how many previous rumors about mathematical breakthroughs at the labs have turned out to be correct, and given also that, just on priors, it would be astonishingly good luck if all our current crypto protocols managed to survive the onslaught of the newly superhuman AI mathematicians without a scratch.  But I don't have any specific, actionable information there.  See, I'm trying to be both truthful with you and responsible, which is hard because..."
+
+And his interviewer then forcefully interjects:  "So you're telling me that the proof of VP = VPN doesn't break cryptography?"  To which Scott replies:  "Oh, god.  A VPN is a Virtual Private Network.  VNP, by contrast, is Valiant's algebraic version of NP, and it was spectacularly proved earlier this week to not equal VP, which is Valiant's algebraic version of P.  So this is a step toward proving P ? NP, which would ironically open up the first-ever possibility of proving modern cryptography secure."
+
+Anyway, it goes on like that until the interviewer interrupts Scott again, saying:  "I'm sorry to cut you off, Dr. Aaronson, but this is getting way too complicated.  Let me rephrase my question as, which cryptocurrencies should people buy now, and which ones should they dump?"  At which point Scott hangs up the phone. 
+
+So our takeaway from this should be that there is apparently - and this was on Sunday - something big brewing in the Frontier labs, and Scott may, he says, and I believe him, actually have some specific knowledge of what.  And actually he was one of 21 cryptographers to obtain that.  We'll get to that in a minute.  But all indications are that the fundamental underpinnings today, or like two days ago, RSA and ECC both remain safe for now. 
+
+And of course with the velocity at which everything is happening these days, now as I'm writing the show notes it's Monday afternoon.  And since I wrote that last evening, we have a much clearer idea for what's going on.  And it's inside Anthropic, not inside Google.  Although Good had some other stuff.  So while that Google news that Duet noted for me was true, the big news is today's podcast topic, which we will be getting to shortly. 
+
+Andre Couture wrote:  "Hi, Steve.  I wanted to send a quick note of thanks after listening to Security Now! Episode 1106, recorded November 24, 2026, which was your 'Reverse Engineer Anything' segment.  And specifically what you did with Claude on your own 65" Sony Bravia really resonated with me."  He said:  "You mentioned putting the TV into developer mode, connecting over Wi-Fi via ADB with no cables, and having Claude sort through it  about 25 unnecessary things, including spyware, classified into tiers of what to remove, discuss, or keep (you kept AirPlay).  It was good to hear your own experience went smoothly, with none of the AI safety-check refusals or account bans you mentioned other people running into, including someone's OpenAI account getting banned doing something similar on a Samsung TV."
+
+He said:  "That segment is what prompted me to check my own TV, a Hisense running Amazon's Fire TV Edition software.  With Claude's help, I put it into developer mode and turned on ADB debugging over Wi-Fi, same as you, no cables, no rooting.  Claude then listed every installed app and system package.  The good news first:  no hidden or malicious third-party spyware.  Everything installed was ordinary - streaming apps like Netflix and Disney+, a couple of Canadian broadcasters, a VPN app, Kodi, a sideloading utility, and a network speed-test app."
+
+He said:  "What I did find, built into the TV's own system software, were several first-party Amazon tracking components:  an Automatic Content Recognition service that watches whatever's on screen, including from devices plugged into the TV rather than just Amazon's own apps, plus an advertising-ID service, the service behind the sponsored content on the home screen, and a few telemetry/usage-metrics services.  Ad personalization was already opted out in settings, but Automatic Content Recognition itself was still active regardless. 
+
+"With Claude's help, I disabled the ACR [Automatic Content Recognition] component directly  reversible, no rooting needed.  Like you, my own work with Claude went smoothly, no pushback at all.  Thanks again for the nudge.  I wouldn't have thought to look otherwise.  Best, Andre Couture."
+
+So Andre's experience was echoed by, as I mentioned at the top of the show, a bunch of our other listeners who are having a ball, and I wanted to chime in with the results from my work since the last podcast with two screen shots from my own television.  At the bottom of page 14 is what the screen looked like when it was unboxed.  And I left it alone and was just using a Roku until the Roku began serving ads whenever I hit pause, which was my impetus for fixing this.
+
+So this first screenshot, that's the stock Sony Bravia 65" TV which Lorrie and I purchased from Best Buy.  It advertises that it's Google TV.  And as you can see, for some reason it's showing that original screen, showing me something from something called "Tubi" Sidelined 3:  End Game, Trilogy Finale, Romance Drama, Free but with ads.  You know, and that nonsense appears to be one of six major themes on the screen that will be rotating through a carousel.  For some reason, Google Gemini with its four-pointed star is up in the top menu along with Home, Live, Apps, and Sony. Then something has selected "Top picks for you," or in this case for me, apparently believing that I want to watch live the SC/UCLA game or "Gunsmoke."  Okay.  I mean, it's just so bad.
+
+And then there's the "Your apps," none of which I loaded, and I've never used this television before.  So I have no idea what Freeplay might be, but I have a feeling it's probably not friction free.  Then there's also, there's this other layer further back, behind all of this, out of focus and murky.  So is that important?  Who knows?  The default screen is a study in how to cram as much upsell and advertising into a single rectangle as possible.
+
+LEO:  It's pretty bad.
+
+STEVE:  It's all noxious and obnoxious, and I really do feel sorry for the typical consumer who has become the product of their own purchase.  Then we have what that same piece of Sony screen hardware now displays.
+
+LEO:  Ahhh.
+
+STEVE:  Yes.  Yes.  It is a blood pressure-lowering, beautiful,  nothing on it that I don't want.  Just the apps.  After having it for a while, I decided I'd like to have a 14-day rain forecast because I use an app called Foreca.
+
+LEO:  Yes.  It's a very good app.  I like it.
+
+STEVE:  Which is a very good app.  I like it a lot.  And it's got me used to being able to see that.  And so I asked Claude to give me a strip of that along the bottom.  Then because I realized I could have anything I want, I decided I didn't want to have to squint to read the percentage chances of rain.  So then I said, "Could I have a little bar graph to the left so that it just shows that for me?"  And I won't even get into the screensaver system that I have.  I have just, I mean, again, I just wanted to say, if you have a TV based on Google TV, as most of our listeners probably do because so many of them are, you can have that.
+
+Also, one thing I failed to note is that you do NOT even need a paid Claude account, an Anthropic account.  That SpinRite contributor who I mentioned, millQ, who shocked me the morning of Thursday the 5th, November 5th, less than four weeks ago, by emailing that he had SpinRite running on his pure UEFI PC, has never paid for Claude.  He did this without a paid account.  He's just been using their free account.  And given how quickly and easily my Claude did this work, this Smart TV customization work for me, I am 100% confident that anyone and everyone could have this work performed for them under Anthropic's free plan.  So think about it because, boy, it is life-changing to actually own the TV that you purchased, rather than just be borrowing it and have the TV's manufacturer and Google infesting it with their own crap that you just have to tolerate.
+
+And Leo, we're at an hour and 41.  Let's take a break, and then I'm going to continue with a bit more feedback before we get into our main topic.
+
+LEO:  Yeah, Mikah loved your piece.  He's going to do something on it on Hands-on AI.
+
+STEVE:  Good.
+
+LEO:  But he asked me, he said, now, does this violate terms of service?  Are we in trouble if we tell people to do this?
+
+STEVE:  No.
+
+LEO:  I said just tell them to read the terms of service before they do it.  It really depends.
+
+STEVE:  And actually you can ask Claude to read it and to simplify it for you.  Claude did for me.
+
+LEO:  That's true.
+
+STEVE:  And he said we are not violating any licenses by doing this.
+
+LEO:  That's actually good because Claude is very cautious about that kind of thing.  It's always telling me I can't do stuff.
+
+STEVE:  Yeah.
+
+LEO:  So if it tells, you're good.  There's a pretty good - it's accurate.  It's not...
+
+STEVE:  Well, and in fact when I began this work on SpinRite for UEFI - by the way, we're up to 107 systems that are working perfectly on it.
+
+LEO:  Wow, nice.
+
+STEVE:  And I'm just about to switch the user interface.  Here's an interesting example of - that you'll I'm sure relate to, Leo.  We've been - I created a Windows app to make it easy for users who already had SpinRite booting on BIOS to install the directory tree and apps that we would need for booting over UEFI.  And so there were just two buttons.  It was, you know, create a diagnostic install or create a production install.  Over time, as the project became more involved, the buttons kept multiplying, until we had a grid.  And Claude was completely happy to keep adding buttons.  You know, I mean, and every one had a purpose.  There was a reason for it.  Because we've gotten very involved in helping users not to hurt themselves if Secure Boot is on and if BitLocker is on.
+
+So we're able to pause BitLocker.  We're now able to have it produce a password-protected PDF of their master unlock key, which it will record onto the boot media, protected under their password, so that if the worst happened, although it doesn't because we've also paused it, and blah blah blah.  Anyway, the point is this thing got so many features in order to help people.  And Claude would have kept that going that way.  But I realized, wait a minute, we need to turn this into a wizard.
+
+LEO:  Ahhh.
+
+STEVE:  So that the user - because there are so many different paths...
+
+LEO:  Yes, good idea.
+
+STEVE:  ...based on the current status of their system.
+
+LEO:  Right.
+
+STEVE:  What it is, you know, are they going to boot it on this machine?  If not, then there's all this stuff we don't have to worry about.  You know, is Secure Boot on or not?  Is BitLocker on or not?  So now - anyway, so now we've been going in that direction.  But anyway, my point is that...
+
+LEO:  This is, by the way, why humans need to be in the loop, because...
+
+STEVE:  That's my point.
+
+LEO:  Yeah.
+
+STEVE:  That's it exactly, is that you still need to guide this amazing turbocharged code-generator to generate the code that makes sense.
+
+LEO:  Right.
+
+STEVE:  Because it can do it, but it can do anything.  And also it sort of explains why it kept escaping from sandboxes.  I get that now, having worked with it on the coding side, because, I mean, it just runs ahead and, like, does things.
+
+LEO:  Sure, yeah, whatever you want.
+
+STEVE:  It's like, who?  What?  Wait!
+
+LEO:  I'm amazed at how proactive Duet was, though.  I have not experienced that.  That's...
+
+STEVE:  Isn't that wonderful?
+
+LEO:  That's impressive, yeah.  Wow.
+
+STEVE:  "Your partially written reply."
+
+LEO:  Yikes.  Wow.  All right.  Let's break?  Yes?
+
+STEVE:  Yup.  Yup.
+
+LEO:  I had a feeling.  We'll continue in just a bit with Security Now!.  More tales from the front, if you will.
+
+STEVE:  So one more piece of feedback on this topic I wanted to share because it's a perfect example of the "unbricking" application of AI-assisted reverse engineering of consumer devices.  A listener of ours, Andreas Goeb, said, "Hi, Steve.  I just wanted to say thank you for the last SN episode.  You just restored my home automation that my heat pump manufacturer broke a while ago."  He said:  "I'll give you a short version in case you'd like to share it on the podcast, and a longer one because I found it technically fascinating, and I think you might get a kick out of it as well."  And actually I think our listeners will appreciate both.
+
+So the short version is, he wrote:  "Last week, I accidentally broke part of my energy management home automation.  I had not logged on to my heat pump customer portal."  And for those who don't know, a heat pump is like an HVAC.  It's different technology than an air conditioner, but it's more efficient than an old-style heater.  So it just, you know, it's his home's heating and cooling system.  "I had not logged onto my heat pump customer portal for a while, just to find that an update for its control software was available.  Although my heat pump is not exposed to the Internet, I chose to apply the update."  So he was just updating from the manufacturer's website the latest firmware for his heat pump.
+
+"I chose to apply the update.  After logging into Home Assistant the next time, I was greeted with a warning that all write access to my heat pump had been disabled because the firmware version had a known bug, which would cause the whole device to lock up and reboot when any value was changed via the network interface."  He said:  "They only offered the latest version for download, so I could not just go back to the previous version, and was basically screwed. 
+
+"Yesterday, in Episode #1106, I heard you mention that AI agents might be the solution for people to fix abandoned firmware, and that was my trigger to fire up Claude, give it a link to the GitHub repository for the heat pump integration" - that is, the home automation's heat pump integration - "and to the exact pull request that brought in the write-protection workaround (because it mentioned the error condition), and the (buggy) binary firmware package I downloaded from the vendor and asked it to search for the root cause of the issue and suggest a fix.  Basically he's having it fix the manufacturer's buggy firmware for him."
+
+He said:  "It extracted the package, disassembled the ARM binary, found a deadlock between two threads" - in other words, understood what it disassembled - "found a deadlock between threads, and then built a patched firmware image.  It even told me how to install it.  Now I can change settings again, with no lock-ups or reboots, and it just works."
+
+LEO:  Wow.  That's really great.
+
+STEVE:  Unbelievable.  So as I said, Andreas was considerate enough to provide two versions of his adventure.  It gets a bit down in the weeds, but I want to share it with everyone because it'll help you get a bit more feeling for just how stunningly powerful this technology has become.  So for his deep dive, Andreas wrote:  "I did not know what format the firmware was delivered as.  Claude just figured it out:  a gzip wrapped around two layers of tar.  Inside is the main program: a 6.8MB 32-bit ARM Linux binary.  Claude just used tools that it found on my machine, 'objdump' and Python scripts it wrote itself, for literal-pool cross-references, call graphs, and vtables recovered from the RTTI.  No IDA, no Ghidra. 
+
+"The bug it discovered is a classic cross-thread deadlock:  The network thread holds a mutex on its client list while it handles a write.  It hands the change to the control thread's event loop and waits for the result in a 'pthread_cond_wait' with no timeout.  The control thread stores the value.  Only if the value actually changed" - which is why this bug occurs, when you change something.  "It then flags all network clients with 'parameters changed,' which needs the same mutex.  Both threads wait forever, the watchdog misses its heartbeat, and the controller reboots." 
+
+He says:  "Oh, and during that, Claude reverse-engineered the complete TCP-based binary protocol, so at this point it was able to directly talk to the heat pump.  To test its hypothesis, Claude suggested to write a value that does not change the actual value (just write back a value that was already there), because that would not trigger the path that leads to the deadlock.  So it asked me to do just that.  I gave it the IP of my real device, it read a value, wrote it back, and watched its response.  It came back after three milliseconds, with no reboot, which confirmed the hypothesis. 
+
+"The fix turns that notification call into a no-op: one 'bl' becomes 'mov r0, r0,' which of course will do nothing.  So he shows - so a '9a 67 00 eb' is patched into a '00 00 a0 e1.'  That little binary patch," he says, "which felt just like the micropatches the 0patch guys provide for Windows, which you have mentioned on the podcast many times.  The only side effect is that network clients no longer get the 'parameter changed' flag.  Of course, Claude checked the repo for my integration and found that this flag is not read in my setup anyway, so the patch would be completely safe for me. 
+
+"Next, it checked the update package for any signatures or validity checks."  Meaning would patching the binary create a problem.  The image turned out to have no signature.  The updater only checks the files name, the original file name stored in the gzip header, and an MD5 file in the archive.  So the agent wrote a script that patches the four bytes in place, updates the MD5 hash, and recompresses with the original gzip header. 
+
+"I put the resulting file onto a USB stick, stuck that into my heat pump, confirmed the update dialog, and the patched firmware was applied and booted.  Then I removed the read-only guard in Home Assistant and can now continue to use a device that I own without having to wait months for the vendor to provide a fix.  And that all took two prompts and me carrying a USB thumb drive into the basement an hour or two later.  Amazing.  Cheers, Andreas."  And he said:  "PS:  In case you wonder what automation that was:  When the sun is shining and my photovoltaic system produces electric energy, and my battery storage is already fully charged, I raise the target temperature of my hot water tank to store the additional energy from the sun in the form of heat."  So anyway, really, really super cool.
+
+LEO:  This guy's obviously a little bit of a hacker.  But that's...
+
+STEVE:  He's a hacker, but this is what this tool can do in the hands of somebody who is willing to go.  And again, I cannot, I mean, I didn't know anything about, and I didn't want to take any time to learn, how to fix my TV.
+
+LEO:  No.
+
+STEVE:  So I said to Claude, can I fix my TV?  And Claude said, okay, here's how we find out.  Go down and go to here and turn on debug mode.  Then read to me the IP address and port number of the ADB port that the television's user interface says.  I did that, Claude immediately connected, rummaged through, gave me a summary, told me what I had, told me what I could - I mean, it is an astonishing experience.  If our listeners do nothing else, you don't need a paid account.  Have this experience of using Anthropic's Claude free.  Let it get access to your TV, and stand back.  It is an intoxicating experience.
+
+LEO:  I would also say look at Google's Neon, which...
+
+STEVE:  Everyone is talking about Neon.
+
+LEO:  Yeah, Neon is maybe even better than Claude.  But Neon's also really - it's my sysadmin now.  It does all my sysadmin stuff.  And it sets up everything.  I just got a new APC backup.  And I said, let's organize the power - because I have three of them.  Let's organize what goes to where.  And it proposed a whole system for, you know, I mean, it under - what's really cool is these models understand the nitty-gritty details of whether it's your heat pump or your TV or your power.  You know, I've given it access to my network through the Ubiquiti UDM.  So it can see everything.  And it, you know, I got - Russell came and put a network interface card into one of my APCs.  I have no idea how to configure it.  I told Neon, "Hey, I have a network card in there.  Can you set it up?"  It set it all up.  It's amazing.  It said, "You want to leave the alarm on?"  I said, "Yeah, we'd better because I keep forgetting the..."
+
+STEVE:  And my experience while I was writing the show notes on Sunday, when I realized that I'd forgotten Sue's warning about upcoming tax package.  I created a new project.  I said, "Claude, California is enacting sales tax on downloads on January 1st."
+
+LEO:  Which is already knew, by the way, yeah.
+
+STEVE:  Yes.
+
+LEO:  I'm sure.
+
+STEVE:  And I told it what its mission was.  I explained it.  That's all I did was tell it what I needed.  It went out, it found the API documentation.
+
+LEO:  Yeah.
+
+STEVE:  Sucked that down, learned how to talk to California's tax system, and did the rest.  I mean, it's - I can understand if there were young programmers who used to love doing that, or do love doing that, feeling - what was that famous - it was the original dunsel.  That was the term.  It was - I think it was the creation of M5, Daystrom's M5, with Kirk and Spock and Scotty.  He referred to him as Captain Dunsel.  And it was a term that they all knew, meaning a part that was no longer necessary and had outlived its value because this thing was just going to run the Enterprise without a Captain and do a better job. 
+
+LEO:  I don't need it.  I meant to send you a link to this.  You probably already saw it.  Father Robert recommended it last week on Intelligent Machines.  Bruce Schneier's really good talk at Def Con this year, which we missed, I'm sorry to say, about...
+
+STEVE:  I didn't even know he was there.  I would have loved to shake his hand.
+
+LEO:  He does this every year.  And it's really something to see.  But in this case I think you will get a lot out of it.  But what he does talk about is hacking.  His definition of hacking is, you know, modifying any system to get it to produce a result that the system didn't originally intend.  And he said it's not just code.  He says the tax code is hackable.  That's what loopholes are is hacks on the tax code.  And he points out this is something AI is very good at.  And as a result, you're going to see AI applied, not just in hacking computer systems, but hacking all kinds of systems.  You've just described a few.
+
+And doing it at speed and doing it, you know, because humans, even a sociopath, he says, has some residual desire not to go to jail or not to lose their reputation.  So there are some norms that constrain humans no matter what.  He said these norms do not constrain AIs.  So AIs have no trouble hacking the tax code.  That's not a problem.  And it's just a wonderful 45-minute talk, highly recommended.  Bruce is, of course, as you know, really fantastic.
+
+STEVE:  Yeah.
+
+LEO:  But he kind of nailed the threat that AI poses, not just to computer systems, but to our governance, to every system we've developed because all systems have loopholes.  All systems are hackable.  And the AIs happen to be really good at it and have no constraints, no scruples.  They don't.
+
+STEVE:  No.
+
+LEO:  They're just solving the problem.
+
+STEVE:  They are ethically neutral, morally neutral.  Exactly, they're just solving the problem.  
+
+LEO:  Just solving the problem.  And they're very good at it.
+
+STEVE:  Okay.  We're ready to tackle the question of whether AI cracked quantum crypto.  I think we have one last break.
+
+LEO:  We do.
+
+STEVE:  So let's do that.
+
+LEO:  And I shall do it now.
+
+STEVE:  Then we will proceed uninterrupted from then.
+
+LEO:  Yes.  And on with the show, Steve.
+
+STEVE:  Okay.  So for the past week, a growing quantity and quality of rumors have been circulating to suggest that AI might have cracked some important aspects of Crypto.  At 12:40 p.m. Eastern on Sunday, none other than Elon Musk replied to a posting on X noting the rumors that one of the frontier AI labs had broken 2048-bit RSA.  His seven-word reply was "I've heard this from several people."  And of course that worked for those prone to sensationalism to further get them frothy.
+
+LEO:  Yes.  Like frothified me.
+
+STEVE:  Yeah.  So naturally, Elon failed to name a lab, a source, or any evidence, and at the time no company had publicly confirmed anything.  The original post came from a technology developer by the name of Franz Bruckhoff, who had posted a similar rumor several days before, on Thursday the 26th.  And of course I hardly need to tell any of our listeners what a crack in contemporary 2048-bit RSA would mean for the world's security.  It would be devastating.  But even more significantly, from an academic perspective, it would suggest a failure in the most clever cryptographic trapdoor function  the prime factorization challenge  that the world has ever known.  I mean, this was just - it was a genius idea back then, and it has withstood the tests of time amazingly well.  
+
+So today we know that something did happen, and we'll be talking about exactly what in a minute.  But there are some important lessons to be learned from the way this rolled out.  Anthropic felt that they needed to privately pre-disclose what they had discovered to a select group of officials.  So 15 days ago, on November 16th, Anthropic shared their discovery with something known as CIRG - I'll explain in a minute - "and the U.S. government.  CIRG abbreviates 'Cryptography Incident Review Group,' a group recently formed to manage the consequences of just such an event.  The existence of the group was announced on Sunday in a brief posting on X by an Anthropic engineer named Steve Weis, who only said, unfortunately cryptically, that a statement would be forthcoming.  This naturally served to further incite wild speculation because Anthropic had said something, but not what."
+
+In all such circumstances, the best course of action is inaction.  Just ignore the rumors.  Marcus Hutchins weighed in, an old friend of ours we've referred to many times on the podcast, with some harsh words for the Frontier Labs folks.  Marcus wrote:  "I think because these Frontier Lab employees are not cybersecurity professionals, they are genuinely clueless as to how much harm they are causing with these ominous vague posts about serious cybersecurity issues.  People are getting paged in the middle of the night.  Workgroups are being spun up.  Resources are being re-allocated, all because a bunch of idiots" - and he didn't say 'idiots,' but I can't say what he said - "at AI labs keep deciding to vague-post their way into causing a mass-panic over nothing.  What they're doing is basically the cybersecurity equivalent of calling in bomb threats."
+
+So I of course agree with the point Marcus was making.  The Frontier AI guys, I think they may have become a bit intoxicated by the continuing run of astonishing breakthroughs their technologies are enabling.  In this instance, the security of the world's cryptography is not something to be taken lightly.  So the fact that they know that they have not actually badly broken anyone's cryptography doesn't change the fact that we don't know what may have been broken.  And the result is panic.  So, you know, they're being glib, but they also know it's not the end of the world.  But they're not telling us that it's not.
+
+So at the same time, just as with the recent PHP2Shell disaster, which was a true disaster, it was necessary for Anthropic, and I understand this, to responsibly pre-disclose their findings as they did 15 days ago.  And as with the PHP2Shell pre-disclosure, the news leaked.  Some news leaked.  Some one or more individuals in the U.S. government, or among that hastily assembled, brand new Cryptography Incident Review Group consisting of 21 notable cryptographers, among whom Scott Aaronson is one, were unable to keep, to completely keep this thing a secret.  The consequence of that was that a little tantalizing bit of news of a forthcoming AI-enabled "breakthrough" in cryptography leaked, and the world went a little bit crazy. 
+
+I'm glad that I was late assembling today's show notes so that this could become our title topic.  If the notes had gone out before Monday afternoon, when Anthropic finally released their four papers, everyone would have seen me saying. "Well, we don't know what might have happened.  But I certainly hope prime factorization has not somehow fallen because that would be bad."  The good news is, the miracle of prime factorization as a one-way trapdoor function for public key cryptography remains as strong as ever, elliptic curve crypto remains untouched, and what did happen is that some aspects of the fancy newfangled quantum crypto which the industry has designed in case quantum computers are someday able to factor large prime products, well, may in some instances, if it turns out, may not in some instances be quite as strong as we had hoped.  That's what actually happened.
+
+But let's dig into the details here.  So yesterday afternoon, this CIRG group, which is located, for anyone who's interested, at cirg.org, posted the headline "Initial Assessment of Anthropic's Findings on Lattice Cryptography." 
+
+They wrote:  "On November 16th, Anthropic shared with several of us, 21 and some members in the government, a collection of mathematical results about lattice cryptography, a leading category of 'post-quantum' cryptography (PQC)" - meaning we're creating it in case quantum computers can break classic cryptography  "the term for cryptosystems meant to be secure against attacks by future quantum computers.  We welcome cryptographic research of this kind by frontier AI labs, with responsible disclosure of the results. 
+
+"Anthropic's findings relate to two flavors of lattices: the structured ones and the unstructured ones.  A family of structured lattices called module lattices form the basis of several NIST PQC standards.  Unstructured lattices are the foundation for other cryptosystems that are less efficient, but which may offer fewer avenues for attack."  Okay.  So that's interesting.  Unstructured, less efficient, but maybe stronger.  But that's not what we're talking about.
+
+They said:  "Anthropic's most prominent claim is a quantum, quasi-polynomial-time algorithm for attacking certain module-lattice problems" - meaning the structured kinds - "including some versions of Ring- and Module-LWE.  By contrast, Anthropic said it found no improvement in classical (non-quantum) attacks on any mainstream lattice cryptosystems of either flavor, or in quantum attacks on the unstructured ones.  Moreover, other findings in its report strengthen the theoretical foundation for cryptography based on unstructured lattices.  We view this as meaningful evidence in support of the post-quantum security of mainstream unstructured-lattice systems. 
+
+"At present, when applied to NIST's structured-lattice standards (currently ML-KEM and ML-DSA), Anthropic's attack algorithm requires" - here it is.  "Anthropic's attack algorithm requires  vastly more computation than the best previously known attacks."  In other words, doesn't help at all.  So just to be clear, what that just said was that Anthropic's newly discovered attack algorithm requires vastly more computation than the best previously known attacks against the NIST standardized cryptography algorithms.  So Anthropic is in the game of, like, trying to break crypto, but they're not doing so well at the moment.
+
+CIRG's post goes on to say:  "Those earlier attacks are already far beyond practical reach, and the scale of Anthropic's new attack is galactic."  Their choice of the term "galactic" - I thought, what? - is meant to convey a sense of size, though it seems an odd choice to me.  Following that word is a reference to a footnote where they explain the term "galactic" by writing:  "We used AI models to help optimize the current attack and estimate its cost."  Meaning this new Anthropic idea.  "To give a sense of scale, even (say) 2^1000 quantum operations would be far below its cost for the smallest parameter sets, even under assumptions favorable to the attacker."  Okay.  Well, 2^1000, okay, that's beyond galactic, meaning you just can't ever do this.
+
+So they continue, saying:  "Moreover, the attack requires large-scale quantum computation, which is far more costly to carry out than the classical computation of comparable scale.  The significance of the new attack" - and here's the other finding - "is asymptotic.  It says that if these standards were scaled up in a certain way, their quantum security would increase much more slowly than was previously believed."  So that's a significant finding.  "This asymptotic improvement comes from exploiting the kind of algebraic structure used in these standards.  It is reasonable to expect that the attack will be improved in the near future.  A key question is whether such improvements will actually reduce the cost of breaking the NIST standards or other practical structured-lattice systems." 
+
+Okay.  So that's pretty clear.  It means that Anthropic did actually contribute meaningfully to the current understanding of these relatively new and believed-to-be-secure quantum crypto algorithms.  And it's also then clear why this has had the effect of strengthening the belief in their strength because they survived this.  It turns out that their current design we now know may not scale upward in strength at the rate that was assumed and hoped it would, but the strength demonstrated by the current algorithms is far more than sufficient to withstand attacks by theoretical future quantum computers that don't yet even exist.
+
+CIRG's initial assessment then closed by offering some recommendations.  They said:  "We recommend continuing the transition to post-quantum cryptography.  At present, the reported attack falls far short of compromising the current NIST standards, and delaying the transition would prolong reliance on existing systems that can be broken with far fewer quantum resources than this new attack requires.  Researchers should continue to assess whether these or other techniques could threaten the standards' intended security."  Meaning keep at this.  This is good.  This is what we want. 
+
+"We recommend that those adopting the current NIST standards choose the highest security level each application can support."  Meaning get the best.  Why not?  "We also encourage hybrids that combine schemes based on different mathematical foundations, and we recommend designing agile systems so that individual schemes can be replaced quickly if the need arises.  To provide a wider choice of alternatives, we strongly recommend that NIST and other bodies prioritize standardizing additional public-key cryptosystems based on diverse designs, even at some cost in efficiency. 
+
+"Further, we urge frontier AI labs to work with the cryptographic community to assess the systems we rely on today and those we may rely on tomorrow, and to share their findings  including what they tried, which systems resisted attack, and how much effort they devoted to each.  This collaboration should be part of a broader investment in cryptanalysis and in the design of more resilient cryptographic systems."
+
+Okay.  So we're all still here today.  The world didn't end.  And after the most Frontieriest unreleased AI gave today's quantum cryptography standards a thorough going over, they all withstood that challenge and appear to be every bit as strong as it has hoped that they would be. 
+
+The academic cryptography community did learn that the strength of the current designs do have an unexpected upper limit on their strength.  Thus the asymptote.  But what this means mostly is that today's AI (or at least tomorrow's once it's been released from the frontier) has now become a first-class participating assistant and a contributor certainly to the design of whatever crypto comes next.  AI is now a partner.
+
+However, not every Frontier Lab, as I mentioned at the top of the show, is taking this hands-on approach.  Unfortunately, OpenAI appears to be going hands-off.  They have reportedly instructed their researchers to stay away from attempts to poke holes in today's cryptosystems.  In reporting with the headline "OpenAI Walls Off Cryptography Research as Breakthroughs Near," The Information reported that OpenAI's chief research officer warned their researchers that such a breakthrough could wreck the Internet.  Well, he's not wrong.  But it's also not clear that burying one's head in the sand would be better.
+
+Eventually, the bad guys are going to get their hands on AI that's every bit as powerful as any other, and you know they would love nothing better than to crack the cryptography that we all depend upon to secure our communications, our electronic signatures, our authentication, and everything else that it secures.  So while having our AI help us to discover that we've made a horrible mistake would indeed rock the foundations of, well, pretty much everything.  If it's going to happen anyway, I'd sure rather have it be the good guys who discover it first than the bad guys. 
+
+So what we know from the four cryptography research papers Anthropic released yesterday, on Monday, is that the field of cryptography, like so many other fields of endeavor, has been advanced and will be forever changed by the use of artificial intelligence systems.
+
+LEO:  This is really what we were talking about last week when we were talking P = NP, is the thing that protects us with RSA-2048 is this notion that it's easy to create a very, very large number.  It's easy to go in that direction.  Very, very hard to go from the very large number to its factors; right?  That's the whole premise of all of this.  And if the number is 2048 bits, I'm pretty sure that's really, really, really hard.  Right?
+
+STEVE:  Yes.  Two primes that are each nearly 1024 bits, then multiplied, gives you that product which is twice as long.
+
+LEO:  Right.  But if AI proves that P does equal NP, that's a first step in - it gives us then the impetus to continue to look at ways to break RSA-2048.  So I guess the point I'm making is it may well be that they have made progress and are wisely keeping it to themselves.  They've got to tell somebody so we can move off RSA-2048; right?
+
+STEVE:  Well, I love, when you look in retrospect, for example, at what Signal did, when they said, okay, we're adding post-quantum crypto, but we're keeping pre-quantum crypto.
+
+LEO:  Right.  Right.
+
+STEVE:  We're using both because if post-quantum turns out to have an oops, then we'll still have pre-.
+
+LEO:  That's a good idea.
+
+STEVE:  And if pre- gets broken, we'll already be using post-.
+
+LEO:  Yeah.  And modern systems are fast enough to do that, to do both.
+
+STEVE:  Yeah.  And in fact the latest TLS 1.3, I remember when were covering its features, one of the things they deliberately added was that agility.  It is now possible to rapidly re-provision the underlying cryptographic protocols that TLS uses.
+
+LEO:  Good.
+
+STEVE:  And that would be, you know, what might happen if [crosstalk].
+
+LEO:  That's the most important thing.  The most, the biggest takeaway is, okay, maybe it didn't happen, maybe it did and they know it, but probably it didn't happen, but this is just a wakeup call that we should probably have these escape hatches in case it does.  But what's your best guess?  I don't know if RSA-2048 is crackable.  I don't think P = NP.
+
+STEVE:  Given how much effort - now, okay.  Now, I have to say, given how much effort has been put in.  On the other hand, look at all the other math problems which received more effort than prime factorization, which have just fallen to AI proofs.  So, I mean, again, we can't influence the outcome.  We're interested spectators and have fun looking at what's going on on this podcast.
+
+LEO:  Yeah.  Yeah.  That's really - we were watching the parade go by, and there are some very big balloons.  Let's just hope they don't hit us on the way down.  Yeah, it's fascinating.  I mean, it really is fascinating.  I think a lot about this whole doom notion.  And by the way, that is the kind of thing that would be disastrous, if RSA-2048 were easily cracked.  The banking system relies on it.  So many hardware systems rely on it.  They cannot probably be fixed in any quick period of time.  It could cause financial crisis or even collapse.  So it's a pretty serious potential.  That's to me the P doom, the level of the P doom.  Not, you know, that the AIs were going to suddenly become aware and kill us all.
+
+STEVE:  Earlier I phrased it in four words, Leo.
+
+LEO:  What's that?
+
+STEVE:  That would be bad.
+
+LEO:  That would be bad.  Yeah.  And but I do think it's important to remember that there's a lot of magical thinking going on, especially inside these companies, where they really - they've read a lot of sci-fi, Steve.  And they really believe that they are creating a god intelligence.  And I don't, you know, I wouldn't be at all surprised if, as these AIs get bigger, they get more neurotic, they collapse in on themselves, they don't - we may be at the peak.
+
+STEVE:  I had a revelation a couple days ago, and I shared it when I was out walking with my lovely bride.  And I've mentioned it on this podcast several times.  In all of my GRC time, where we got up to 23 people, and I had a tech support department, and an R&D department writing code, blah blah blah.  There was one person, his name was Steve Rank, who was my second hire.  He had done some work for me when he was in high school with the light pen on the Apple II.  And so I thought of him and hired him out of Caltech.
+
+And he is the only person whose code I ever used.  He didn't participate in SpinRite, but he built a whole bunch of infrastructure for our organization.  And years later I was still using his database that he had written in FoxPro.  And what I realized is that I could say to him, Steve - I mean, he was so good that I was willing to tolerate our first-name collision, which otherwise, you know, did not have anybody else.  No one can work for me named Steve.
+
+LEO:  You've got to change your name, buddy.
+
+STEVE:  But he was worth it.  I said, "Steve, I need such and such and such."  He would go away.  He would see that there were things I hadn't anticipated and make the right decisions, and maybe come back and ask me a question or two.  But basically I would get something that was done.  And I remember just being stunned by it.  It's like, oh, my god.  Okay.
+
+LEO:  He's good.
+
+STEVE:  The reason I'm thinking of him is that I have that again.
+
+LEO:  Yeah.
+
+STEVE:  That is what I have.
+
+LEO:  You never thought a non-human entity could do that.
+
+STEVE:  No.  I have it.  And it's amazing.
+
+LEO:  Yeah.  I would not be unhappy if we stopped here.
+
+STEVE:  I don't need more.  
+
+LEO:  Yeah.
+
+STEVE:  I do not need more.
+
+LEO:  I don't either.  In fact, I'm scared of more.  I think this is good.  It's very useful.  And I know nobody's going to slow down.  But I just - I question this.
+
+STEVE:  I guess I'm so possessive of it that I would like it to be local.  I mean, I'm using...
+
+LEO:  That's exactly right.  
+
+STEVE:  Yes.  I want to own this.
+
+LEO:  That's what you want, yeah.
+
+STEVE:  I want to own this so that...
+
+LEO:  Well, and I would say right now the AIs I'm running locally are at least as good as the AIs of one year ago.  Probably as good as the AIs of six months ago.  They're very good at coding.  I can trust the code.  It's reliable.  They occasionally will do dumb little mistakes.  And then I'll say, well, you didn't - what, did you alphabetize that?  What did you do?  And then they, oh, yeah, yeah, and they fix it.  They're really close.  I think, you know, I mean, look, what Neon is doing, what Fable 5.2 is doing, Opus 5.5 - and 5.6, by the way, is out there.  It's imminent.  They're definitely ahead because they seem to intuit stuff.  They seem to get it better.  You don't have to explain as much.  In fact, more often than not, you don't want to explain.  You just say this is what I need.  Do it.  And they come up with a good solution.
+
+And that's a little different with local.  Local's not far behind.  And I think within a year you'll be able to run what you've got today at home.  You might have to buy a few more Sparks.  Or whatever the successor is.
+
+STEVE:  Yeah.  When we were trying to solve this problem of allowing a user to, like, when I learned that there was an API in Windows that allowed a logged-in user to acquire the 48-digit recovery code for BitLocker, I said, okay, we can get that.  So let's help the user acquire that.
+
+LEO:  Save it, yeah.
+
+STEVE:  And so, but because it's a secret, I said, but let's create a password-protected zip because, you know, zips can have a password.
+
+LEO:  Right.
+
+STEVE:  And so immediately it spotted the fact that some version of Windows could not handle password-protected zips, but 7z and WinZip, you know, like all of the third-party tools could.  And I said, eh, I don't want to require something that requires a third-party tool.  And without my, like, suggesting it, Claude says, well, I can password-protect a PDF.  And it's like, oh, that's better because it would have had to have a text file inside it...
+
+LEO:  Exactly.
+
+STEVE:  ...that then got password protected.
+
+LEO:  Right.
+
+STEVE:  But a PDF is natively password-protectable.
+
+LEO:  That's why you don't - it is more and more the case you don't give them parameters.  You just say this is what we need to do.  I think you can figure it out.  It did.  It figured out a good solution.  Yeah.  Yeah.  We live in interesting times.  That is for sure.  And so there's two mottos here:  "That would be bad," "What could possibly go wrong?" and "We live in interesting times."  Three.  That's three.  Three mottos.  I can count.
+
+Copyright (c) 2026 by Steve Gibson and Leo Laporte.  SOME RIGHTS RESERVED.  This work is licensed for the good of the Internet Community under the Creative Commons License v2.5.  See the following Web page for details:  https://creativecommons.org/licenses/by-nc-sa/2.5/.
+
+
+
+
