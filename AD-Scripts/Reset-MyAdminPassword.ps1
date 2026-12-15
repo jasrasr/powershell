@@ -1,5 +1,5 @@
 # Filename: Reset-MyAdminPassword.ps1
-# Revision : 1.3.0
+# Revision : 1.4.0
 # Description : Lets a user change the password on their own admin.* account using a real password-change operation, or verify the current password by leaving the new password blank
 # Author : Jason Lamb (with help from Claude Code CLI)
 # Created Date : 2026-08-12
@@ -9,20 +9,64 @@
 # 1.1.0 network reachability check now probes a server list first
 # 1.2.0 added verify-only mode: leaving the new password blank now checks the current password (ValidateCredentials) and changes nothing, instead of cancelling
 # 1.3.0 removed hard-coded domain name and probe IPs (public repo); now prompts for domain and server/IP, or accepts -Domain and -ProbeAddress
+# 1.4.0 optional switches: -User (alias -SamAccountName), -Domain, and -Server (alias -ServerName, -ServerIP, -ProbeAddress; takes a name or IP, one or several); added help examples; any switch left off is prompted for
 
 <#
+.SYNOPSIS
+Changes the password on your own admin.* account, or verifies the current password.
+
+.DESCRIPTION
 Lets a user change the password on their own admin.* account. Uses a real
 password-change operation (requires the current password) so AD clears the
 "must change password at next logon" flag correctly -- same effect as
 changing it via an interactive logon, without needing RDP/console access.
 Does not require the ActiveDirectory PowerShell module or any elevated rights.
+Leave the new password blank to only verify the current password (nothing is changed).
+Any switch not supplied is prompted for. No domain, server, or IP is stored in this script.
+
+.PARAMETER User
+The admin account name to use. Alias: SamAccountName. Prompted for if omitted.
+
+.PARAMETER Domain
+The domain name that holds the account. Prompted for if omitted.
+
+.PARAMETER Server
+A server name or IP used for the network reachability check. Accepts one or
+several (comma-separated). Aliases: ServerName, ServerIP, ProbeAddress.
+Prompted for if omitted.
+
+.EXAMPLE
+.\Reset-MyAdminPassword.ps1
+Prompts for the user, domain, and server/IP, then the current and new passwords.
+
+.EXAMPLE
+.\Reset-MyAdminPassword.ps1 -User admin.jdoe -Domain corp.example.com -Server dc01.corp.example.com
+Runs with the user, domain, and server supplied; only the passwords are prompted for.
+
+.EXAMPLE
+.\Reset-MyAdminPassword.ps1 -User admin.jdoe -Domain corp.example.com -ServerIP 192.0.2.10
+Same as above, using an IP address for the reachability check (-ServerName and -ServerIP are aliases of -Server).
+
+.EXAMPLE
+.\Reset-MyAdminPassword.ps1 -Server dc01.corp.example.com,dc02.corp.example.com
+Checks several servers; the check passes if any one answers.
+
+.EXAMPLE
+.\Reset-MyAdminPassword.ps1 -User admin.jdoe -Domain corp.example.com -Server dc01.corp.example.com
+At the "New password" prompt press Enter with nothing typed to only verify the current password.
 #>
 [CmdletBinding()]
 param(
-    [string]$SamAccountName,
+    [Alias('SamAccountName')]
+    [string]$User,
+
     [string]$Domain,
-    [string[]]$ProbeAddress
+
+    [Alias('ServerName', 'ServerIP', 'ProbeAddress')]
+    [string[]]$Server
 )
+
+$SamAccountName = $User
 
 Add-Type -AssemblyName System.DirectoryServices.AccountManagement
 
@@ -109,16 +153,16 @@ if (-not $Domain) {
     }
 }
 
-if (-not $ProbeAddress) {
+if (-not $Server) {
     $probeInput = Read-Host -Prompt 'Server name or IP to test network reachability (separate several with commas, blank to cancel)'
-    $ProbeAddress = @($probeInput -split '[,;\s]+' | Where-Object { $_ })
-    if (-not $ProbeAddress) {
+    $Server = @($probeInput -split '[,;\s]+' | Where-Object { $_ })
+    if (-not $Server) {
         Write-Host 'Cancelled. Password was not changed.' -ForegroundColor Red
         return
     }
 }
 
-if (-not (Test-DomainNetworkReachable -ProbeAddresses $ProbeAddress)) {
+if (-not (Test-DomainNetworkReachable -ProbeAddresses $Server)) {
     Write-Host 'Cannot reach the corporate network. Connect to VPN (or a Cooper network connection) and try again.' -ForegroundColor Red
     return
 }
