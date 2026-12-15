@@ -74,7 +74,7 @@ Get-Help git-update-all -Full
 Get-Help git-update-all -Online     # opens this folder on GitHub
 ```
 
-The repository allowlist is the `$repositoryNames` list in `Public\git-update-all.ps1`. For each missing repository, answer `y` or `yes` to clone it from `github.com/jasrasr` into `-ParentPath`. Press Enter to skip it. Successful clones are updated in the same run. If a prompt is unavailable or a clone fails, the command skips that repository and continues.
+The repository allowlist is the `$repositoryNames` list in `Public\git-update-all.ps1`. For each missing repository, answer `y` or `yes` to clone it into `-ParentPath`. The default host is `github.com/jasrasr`. The `$cloneUrlOverrides` map points `JL-WP-Today-in-History` to `git.jasr.cloud`. Press Enter to skip a repository. Successful clones are updated in the same run. If a prompt is unavailable or a clone fails, the command skips that repository and continues.
 
 ## WordPress release command
 
