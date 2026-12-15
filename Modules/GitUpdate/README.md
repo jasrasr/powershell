@@ -5,7 +5,7 @@ PowerShell module for keeping Git repositories in sync with one command.
 | Command | What it does |
 |---|---|
 | [`git-update`](Public/git-update.ps1) | In the current repo: pull (rebase + autostash), stage all, commit, push to `origin/main`. Writes the commit message with OpenAI from the staged diff, or uses a timestamped message with `-Quick`. |
-| [`git-update-all`](Public/git-update-all.ps1) | Runs `git-update` in every repository on an allowlist under `$githubpath`. Prints a total of the AI model and tokens used at the end. |
+| [`git-update-all`](Public/git-update-all.ps1) | Prompts to clone missing allowlisted repositories under `$githubpath` and runs `git-update` in the available repositories. Prints a total of the AI model and tokens used at the end. |
 | `Get-GitUpdateVersion` | Shows the module version and each function's revision. `-ReleaseNotes` shows the release history. |
 
 Works in Windows PowerShell 5.1 and PowerShell 7.
@@ -25,7 +25,7 @@ Modules\GitUpdate\
 
 Source files: [`Public/git-update.ps1`](Public/git-update.ps1) and [`Public/git-update-all.ps1`](Public/git-update-all.ps1). Each of them has a comment at the top that links back to this README.
 
-`git-update-all` depends on `git-update`: it runs no git commands and makes no OpenAI calls itself. If `git-update` is missing, `git-update-all` fails for every repository.
+`git-update-all` runs `git clone` after confirmation and delegates pulls, commits, pushes, and commit messages to `git-update`.
 
 ## Requirements
 
@@ -74,7 +74,7 @@ Get-Help git-update-all -Full
 Get-Help git-update-all -Online     # opens this folder on GitHub
 ```
 
-The repository allowlist is the `$repositoryNames` list in `Public\git-update-all.ps1`. Repositories not found under `-ParentPath` are skipped with a message.
+The repository allowlist is the `$repositoryNames` list in `Public\git-update-all.ps1`. For each missing repository, answer `y` or `yes` to clone it from `github.com/jasrasr` into `-ParentPath`. Press Enter to skip it. Successful clones are updated in the same run. If a prompt is unavailable or a clone fails, the command skips that repository and continues.
 
 ## WordPress release command
 
