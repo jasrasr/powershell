@@ -1,12 +1,13 @@
 # Filename: Reset-MyAdminPassword.ps1
-# Revision : 1.1.0
-# Description : Lets a user change the password on their own admin.* account using a real password-change operation
+# Revision : 1.2.0
+# Description : Lets a user change the password on their own admin.* account using a real password-change operation, or verify the current password by leaving the new password blank
 # Author : Jason Lamb (with help from Claude Code CLI)
 # Created Date : 2026-08-12
-# Modified Date : 2026-12-03
+# Modified Date : 2026-12-15
 # Changelog :
 # 1.0.0 initial release
 # 1.1.0 network reachability check now probes 10.7.10.30 first
+# 1.2.0 added verify-only mode: leaving the new password blank now checks the current password (ValidateCredentials) and changes nothing, instead of cancelling
 
 <#
 Lets a user change the password on their own admin.* account. Uses a real
@@ -72,9 +73,10 @@ function Read-NewPassword {
     param([int]$MaxAttempts = 5)
 
     for ($attempt = 1; $attempt -le $MaxAttempts; $attempt++) {
-        $newPassword = Read-Host -Prompt 'New password (blank to cancel)' -AsSecureString
+        $newPassword = Read-Host -Prompt 'New password (blank to only verify the current password)' -AsSecureString
         $newPlain = ConvertFrom-SecureStringPlain $newPassword
-        if ([string]::IsNullOrEmpty($newPlain)) { return $null }
+        # Empty string = verify-only mode; $null is reserved for "gave up / too many attempts"
+        if ([string]::IsNullOrEmpty($newPlain)) { return '' }
 
         $confirmPassword = Read-Host -Prompt 'Confirm new password' -AsSecureString
         $confirmPlain = ConvertFrom-SecureStringPlain $confirmPassword
@@ -128,6 +130,7 @@ try {
     $maxCurrentAttempts = 5
     $changed = $false
     $cancelled = $false
+    $verified = $false
 
     :currentLoop for ($currentAttempt = 1; $currentAttempt -le $maxCurrentAttempts; $currentAttempt++) {
         $currentPassword = Read-Host -Prompt 'Current password' -AsSecureString
@@ -135,10 +138,21 @@ try {
 
         while ($true) {
             $newPlain = Read-NewPassword
-            if (-not $newPlain) {
+            if ($null -eq $newPlain) {
                 Write-Host 'Cancelled. Password was not changed.' -ForegroundColor Red
                 $cancelled = $true
                 break currentLoop
+            }
+
+            if ($newPlain -eq '') {
+                # No new password entered: just verify the current password, change nothing
+                if ($context.ValidateCredentials($SamAccountName, $currentPlain)) {
+                    Write-Host "Current password is correct for $SamAccountName. Password was not changed." -ForegroundColor Green
+                    $verified = $true
+                    break currentLoop
+                }
+                Write-Host "Current password is incorrect for $SamAccountName (or the account is locked, disabled, or flagged to change password at next logon). ($currentAttempt/$maxCurrentAttempts)" -ForegroundColor Red
+                break
             }
 
             try {
@@ -162,7 +176,7 @@ try {
         }
     }
 
-    if (-not $changed -and -not $cancelled) {
+    if (-not $changed -and -not $cancelled -and -not $verified) {
         Write-Host "Too many incorrect current-password attempts ($maxCurrentAttempts). Exiting without changing the password." -ForegroundColor Red
     }
 } catch {
