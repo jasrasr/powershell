@@ -1,13 +1,14 @@
 # Filename: Reset-MyAdminPassword.ps1
-# Revision : 1.2.0
+# Revision : 1.3.0
 # Description : Lets a user change the password on their own admin.* account using a real password-change operation, or verify the current password by leaving the new password blank
 # Author : Jason Lamb (with help from Claude Code CLI)
 # Created Date : 2026-08-12
 # Modified Date : 2026-12-15
 # Changelog :
 # 1.0.0 initial release
-# 1.1.0 network reachability check now probes 10.7.10.30 first
+# 1.1.0 network reachability check now probes a server list first
 # 1.2.0 added verify-only mode: leaving the new password blank now checks the current password (ValidateCredentials) and changes nothing, instead of cancelling
+# 1.3.0 removed hard-coded domain name and probe IPs (public repo); now prompts for domain and server/IP, or accepts -Domain and -ProbeAddress
 
 <#
 Lets a user change the password on their own admin.* account. Uses a real
@@ -19,7 +20,8 @@ Does not require the ActiveDirectory PowerShell module or any elevated rights.
 [CmdletBinding()]
 param(
     [string]$SamAccountName,
-    [string]$Domain = 'cooperservices.com'
+    [string]$Domain,
+    [string[]]$ProbeAddress
 )
 
 Add-Type -AssemblyName System.DirectoryServices.AccountManagement
@@ -50,7 +52,7 @@ function ConvertFrom-SecureStringPlain {
 }
 
 function Test-DomainNetworkReachable {
-    param([string[]]$ProbeAddresses = @('10.7.10.30', '10.1.0.7', '10.1.0.8'))
+    param([Parameter(Mandatory)][string[]]$ProbeAddresses)
     foreach ($addr in $ProbeAddresses) {
         if (Test-Connection -ComputerName $addr -Count 1 -Quiet -ErrorAction SilentlyContinue) {
             Write-Host "Network check passed (reached $addr)." -ForegroundColor Green
@@ -98,7 +100,25 @@ function Read-NewPassword {
     return $null
 }
 
-if (-not (Test-DomainNetworkReachable)) {
+# Server/IP and domain are intentionally not stored in this script (public repo) -- supply by parameter or prompt
+if (-not $Domain) {
+    $Domain = Read-Host -Prompt 'Domain name, e.g. corp.example.com (blank to cancel)'
+    if (-not $Domain) {
+        Write-Host 'Cancelled. Password was not changed.' -ForegroundColor Red
+        return
+    }
+}
+
+if (-not $ProbeAddress) {
+    $probeInput = Read-Host -Prompt 'Server name or IP to test network reachability (separate several with commas, blank to cancel)'
+    $ProbeAddress = @($probeInput -split '[,;\s]+' | Where-Object { $_ })
+    if (-not $ProbeAddress) {
+        Write-Host 'Cancelled. Password was not changed.' -ForegroundColor Red
+        return
+    }
+}
+
+if (-not (Test-DomainNetworkReachable -ProbeAddresses $ProbeAddress)) {
     Write-Host 'Cannot reach the corporate network. Connect to VPN (or a Cooper network connection) and try again.' -ForegroundColor Red
     return
 }
