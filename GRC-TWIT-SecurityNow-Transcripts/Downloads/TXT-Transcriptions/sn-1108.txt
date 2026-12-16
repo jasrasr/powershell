@@ -1,0 +1,1116 @@
+GIBSON RESEARCH CORPORATION		https://www.GRC.com/
+
+SERIES:		Security Now!
+EPISODE:	#1108
+DATE:		December 8, 2026
+TITLE:		P-256:  An Obituary
+HOSTS:	Steve Gibson & Leo Laporte
+SOURCE:	https://media.grc.com/sn/sn-1108.mp3
+ARCHIVE:	https://www.grc.com/securitynow.htm
+
+DESCRIPTION:  The world has been rocked by maneuverings, loose lips, egos, U.S. government agencies, and the general mishandling of a secret that was too important to keep and also too important to reveal.  The result has been a godawful mess that appears to have finally settled and passed.  This week we will fully analyze and immortalize exactly what transpired.  We have a few interesting pieces of listener feedback to share, after which we share a brilliantly written obituary to recognize the passing of a beloved workhorse cryptographic algorithm that gave us 29 years of faithful service.
+
+SHOW TEASE:  It's time for Security Now!.  Steve Gibson is here, and this is the episode I've been waiting for.  Steve's going to devote the entire episode to what's going on with crypto.  Has AI cracked it?  What does it mean to break crypto?  It doesn't mean what you think it does.  And should we be worried, and what can we do, we cover in detail.  This is going to be the best discussion you've heard yet on what's really happening with cryptography.  Steve Gibson and Security Now!, next.
+
+LEO LAPORTE:  This is Security Now! with Steve Gibson, Episode 1108, recorded Tuesday, December 8th, 2026:  "P-256:  An Obituary."
+
+It's time for Security Now!.  Yes, the show we look forward to all week long.  It's Tuesday, and time to say hello to Steve Gibson, our man of the hour. 
+
+STEVE GIBSON:  Hello!
+
+LEO:  Who just popped into his chair like Punchinello.  Hello, Steve.  Good to see you.
+
+STEVE:  Great to be with you.  This is Patch Tuesday.
+
+LEO:  Oh.
+
+STEVE:  And Microsoft broke another record.
+
+LEO:  Oh, man.
+
+STEVE:  Well, you know, counts vary depending upon who you ask.  But BleepingComputer's count is over 1,500, which... 
+
+LEO:  Whoa.
+
+STEVE:  I mean, think about how, like, inured we have become to insane rates of patches.  1,400...
+
+LEO:  But that's 50% more than last month, which was already more than they had done in the entire year 2025.
+
+STEVE:  Yeah.  Yeah.  So...
+
+LEO:  Oh, my goodness.
+
+STEVE:  Windows and Microsoft software in general is a deep well of patching flaws.
+
+LEO:  Holy cow.
+
+STEVE:  Which will serve to keep them - you know?  So I'm sure eventually we're going to be going down on the downslope.  You know, last week, or last month's was sort of a fakeout.  And as I said, one month does not a pattern make.
+
+LEO:  Yeah.
+
+STEVE:  So the fact that it was down from the previous month, well, that was, you know, a lot of vacation time maybe [crosstalk] what it was.
+
+LEO:  It wasn't maybe [crosstalk].  I mean, yeah.
+
+STEVE:  Well, it was from 1,400 down to about a thousand.  So that was like the month twice before.  Now we're up to 1,500.  So it's, you know, it's...
+
+LEO:  Well, and the reason Steve's paying attention to this is the theory is at some point it will start going down, like they'll have fixed all the problems.
+
+STEVE:  Has to.  Has to.  I mean, how many can there possibly be?  Well, that's a new question that we've never asked before.  But really the fact that they were constantly fixing things suggested that there was plenty to fix.
+
+LEO:  Yeah.
+
+STEVE:  Now they're finding things that are way more obscure.  But I think we had four zero-days in this batch.
+
+LEO:  Oh, my gosh.
+
+STEVE:  And a hundred and some-odd critical fixes.  So it's like, you know, my theory is Windows 10 is where you want to be because they're leaving it alone now.  They're not screwing it up anymore the way they are 11 still.
+
+LEO:  Do you think they're adding new bugs as they go?
+
+STEVE:  Clearly.  But probably not now.  I mean, hopefully anything they're doing now with 11, they're also vetting through the same patching work, you know, system in order to, what was it, MDASH, which they no longer make everyone say "Codename MDASH."
+
+LEO:  It's just MDASH, yeah.
+
+STEVE:  It's just MDASH, yeah.  I mean, I'm impressed with what they're doing.  I love what they're doing.  I'm happy I'm on 10 because they're fixing it still because so much of the world is still on 10.  They wish it weren't the case.  But, you know.  But they also made the decision to have a whole lot of hardware that runs Windows 11 just fine, refuse to want to run Windows 11.  So, okay, Microsoft.  It's on you.  You're going to fix 10.  And I think I'm going to stay there for the rest.  So we'll see.
+
+LEO:  Whew.
+
+STEVE:  Anyway, last week's podcast asked the question, and answered, had we broken quantum crypto?  Was there a problem with it?  And we came down correctly, saying, nope, doesn't look like it.  Well, that was last week.  Today's title is "P-256:  An Obituary" because a lot that was beginning to emerge last Tuesday but has fully matured since has happened since then.  And we're living through probably a once-in-a-lifetime experience with just how the industry deals with something.  And think about it, Leo.  What is more important than our ability to encrypt data and trust digital signatures which are certificates and thus prevent spoofing and identify theft?  I mean, it's literally the most important thing there is in the world.
+
+And I was talking to Lorrie's son yesterday, no, I guess it was maybe Lorrie, who I said, "So we invented cryptography and the ability to secure secrets.  And then we've just used the crap out of it."  I mean, we use it for everything because we have it.  But now it looks like we've found a problem.  And now the whole world is like, oh, my god.  Well, only because we've allowed ourselves to become so dependent upon it.  If we never had invented cryptography, we would have solved all the same problems in some other fashion; right?  I mean, I don't know how.  But, you know, because we had it, we use it everywhere.
+
+LEO:  Right.
+
+STEVE:  I mean, you know, our dishwashers have cryptography in them.  I mean, everything has it.  So now it's like, whoops, we've actually found - what I'm going to do in the next hour and a half or so, maybe two, maybe a little more, is we're going to walk through this entire event.  What is it?  What is it that happened?  All the maneuverings, the loose lips, the egos, the U.S. government agencies, the general mishandling of a secret, which was too important to keep, but also too important to reveal.  And, you know, the result is just this godawful mess which we've slogged ourselves through, which blessedly is finally beginning, I think has settled, and I don't know if it's quite past.  The thing that I have been thinking about since I finished the show notes and mailed them out yesterday is we still don't know.  I mean, it's not like we have full information, even today, all because it's just too important.
+
+And that's really an interesting thing to think about is, I mean, it's more important than anything because, if encryption was actually undone, and it hasn't been, but if it were to be, chaos would just reign.  I mean, it would just be unbelievable.  So anyway, I think this is going to be - I wanted to, like, fully plant the flag and immortalize the last two weeks.  So we're going to do that.  Then I've got some interesting listener feedback to share.  And then, Leo, thanks to our friend of the podcast Simon Zerafa, he sent me a link to the most brilliantly written obit...
+
+LEO:  Aww.
+
+STEVE:  ...for P-256.  It is just so - immediately changed the title of the podcast.  I rearranged everything, and we're going to have a bit of fun at the end.  So I think, you know, a good podcast for everybody, and a great Picture of the Week that we've captioned...
+
+LEO:  I have a ton of questions for you about all of this.
+
+STEVE:  Right.
+
+LEO:  And part of the reason this is difficult is that they - it's all "allegedly."  It's all inferred.
+
+STEVE:  Yes.
+
+LEO:  Nobody's shown us.
+
+STEVE:  Nobody's on the record.  No one can go.  And that's part of the story is that it's a secret too important to keep, but too important to reveal because...
+
+LEO:  That's a troubling one; isn't it.
+
+STEVE:  It's really interesting when you think about it.  And then just all the people - Elon just keeps - and then even Matthew Prince has, like, he had to delete a post from X because he went too far.  I mean...
+
+LEO:  That's funny because I quoted him on TWiT, and the consensus was, well, if Matthew Prince, the CEO of Cloudflare, thinks this is serious, it must be serious.
+
+STEVE:  Yeah, well...
+
+LEO:  But then he retracted it.  Oh, wow.  I can't - I've been waiting all day.  I cannot wait to talk to you about this.  Because you're one of the few people I know who really understands the subject deeply.
+
+STEVE:  Well, if you go, interestingly enough, you go to Google.com and examine the certificate chain, it's all P-256.
+
+LEO:  Yeah.  Google's announced that they are going to update Chrome, but not till March.
+
+STEVE:  Well, and interestingly, the root is P-384.
+
+LEO:  Stronger.
+
+STEVE:  Otherwise, they would have to be, yes, more conservative and stronger. 
+
+LEO:  Okay.
+
+STEVE:  And as far as we know, not a problem.  But anyway, if that weren't done, if their root was signed with 256, everyone's computer everywhere that ever wanted to touch any Google property would have to have its root certificates updated.
+
+LEO:  Yikes.
+
+STEVE:  Fortunately, that hasn't happened.  So anyway, just so much cool stuff, and a great Picture of the Week.
+
+LEO:  That's all coming up next.  The Picture of the Week will be our very next item.  I am going to get ready for our Picture of the Week here.
+
+STEVE:  So the caption I gave this one wrote itself.
+
+LEO:  Okay.
+
+STEVE:  This one came so easily.  Sometimes I struggle to come up with something clever.  Not this time.  "The lights are on, but no one is home."
+
+LEO:  Wow.  Whoa.  Holy cow.  You know, I think some of my gear might look like that.  I don't want to look, though.  Wow.  Describe this for us.
+
+STEVE:  Look at the lights.
+
+LEO:  They're blinking.
+
+STEVE:  Yeah.  So this has got to be a picture from somebody's attic.  It's got to be, like, an attic.
+
+LEO:  Yeah, right, right.
+
+STEVE:  So this is like a poor, forgotten, but still seeing use and service, D-Link router, looks like it's maybe a 10-100.  I can't quite see what the labels are.  But it is, I mean, it is covered with, I don't even, like, cobwebs and spiders and dust and gunk, the cables.  But what's cool is that you can see that the lights are on.  There are...
+
+LEO:  It's working.
+
+STEVE:  ...four, five, six, there are seven active Ethernet connections to this thing.  Although there are more than that many plugged in.
+
+LEO:  Looks like it's a 16-port router, I think.
+
+STEVE:  Yeah, yeah.  Looks like most of them are there.  Anyway, just a wonderful picture sent by one of our listeners.
+
+LEO:  This is, by the way, what my cable box out front of the house looks like exactly.  I will send you a picture.  You won't believe it.  But it works.
+
+STEVE:  And this is one of those just leave it alone.
+
+LEO:  Yeah, yeah, exactly.
+
+STEVE:  And probably if it were to power down and be powered back up, something would explode inside.  You know, a capacitor would blow, and it'd be like, oh, we should have never turned it off.
+
+LEO:  I have to tell you, Butch Henderson in our Club is saying something that's probably true.  He says it's nice of them to wipe off the front for the picture.  They probably had to; right?  I'm sure it would be just as dusty.
+
+STEVE:  That is a very good point.  I just took for granted the fact that it was not the same.
+
+LEO:  Isn't that hysterical.
+
+STEVE:  I mean, like over on the right it looks like kind of a cobweb coming down off the side.
+
+LEO:  Oh, my god, look at this.
+
+STEVE:  I mean, you'd think - wow.  It's something.
+
+LEO:  Spiders love the warmth.
+
+STEVE:  Fun picture.  Okay.  So I need to apologize right upfront for this week's intensive focus on gossip.  Though gossip may be all we have.
+
+LEO:  Yeah, don't - it's all we know.
+
+STEVE:  Yes.  Even such gossip is useful and instructive because, as I said, we are all, right now this very moment, living through what is fortunately so far a unique and I think but also an important lesson about the policies and management of a crucially important technology.  And it's maybe even more fraught because, you know, in addition to it being quite important, very few people actually understand - and this is one of the problems.  Very few people actually understand anything about this, the operation, the detailed operation of this technology, even though it directly impacts their lives and their livelihood, the lives of everyone in every technologically advanced country.
+
+So through a strange set of circumstances, one of the most important technologies in the world, and I don't think I'm overstating it, I mean, we are so dependent on this, you know, the secure encryption of digital data and the integrity of digital signatures may be teetering on the brink of collapse.  Or it might not be.  The fact that most of the - really.
+
+LEO:  Or maybe not.  
+
+STEVE:  Or maybe not.
+
+LEO:  We don't know.
+
+STEVE:  We don't.  And, you know, we don't know even after having scoured every available source of knowing.
+
+LEO:  I'll be honest, it would be easier if these companies hadn't been crying wolf for so long; right?
+
+STEVE:  Yes.  And, right, there's been a multi-month ramp-up.  We've had the attacks on Hugging Face and, you know, and, I mean, the whole world is just, is like wound up so that, like, what?  What next?
+
+LEO:  Right.
+
+STEVE:  And I think I mentioned a couple weeks ago that Lorrie and I went out to dinner with a single friend of ours, who was, like, getting ready to buy toilet paper because, like, I don't know, this seems bad.  I'm just really anxious about everything.  And I, you know...
+
+LEO:  What is it about toilet paper that people - I don't understand.
+
+STEVE:  Ladies do not want to be without toilet paper, Leo.
+
+LEO:  Okay.  I understand.  But do you think if we lost crypto that toilet paper will be the first casualty?
+
+STEVE:  I think there was a run on it at the beginning of COVID.
+
+LEO:  There was.
+
+STEVE:  And so that's like...
+
+LEO:  There was.  That's right.  There was.  So now ever after.
+
+STEVE:  Yeah.
+
+LEO:  Wow.
+
+STEVE:  Better than leaves, I'll tell you.  So anyway, as I said, maybe or maybe not.  And the fact that most of the world is not sure either way, even now, you know, that's also a crucial part of today's story and podcast.  Of course now this was before I renamed it, after encountering that amazing obit.  I originally titled today's podcast "The Crypto Panic Drama" because that's what we're living through right now.
+
+Okay.  So part of the overall message that I want everyone to keep in mind as we move through these recent events that we're going to look at, is that the strange set of circumstances I refer to means that we're likely doing the best we can.  That is, I'm actually not being that critical of any individual entity.  It's easy for outsiders to criticize the insiders.  And everyone wants to be on the inside to know exactly what's going on.  But if something is actually going on, it would be above everyone's pay grade.  Everyone's.  Because, you know, that's the corner that we may have painted ourselves into with the reliance upon something that maybe we should not have relied upon, and the pervasiveness of that reliance.
+
+I mean, everything depends upon the integrity of crypto, which, you know, is part of the reason that, like, everything is also, like, kind of jammed up about it.  And all of that early work on post-quantum cryptography, which as I noted last week we all along, Leo, you and I've been having some fun, poking fun at it, due to the present lack of anything approaching a useful quantum computer.  I mean, they're excited when they can divide 35 into five and seven.  And they're like, we factored 35.  But the number you have to factor to actually bother anything, any of our current crypto, is huge.  You know, 35, what, six bits?  And we're talking 1024, and, you know, anyway.  So, you know, maybe a quantum computer will someday exist.
+
+But that isn't what caused the trouble here; right?  It wasn't quantum computing.  It's the rise of AI and its growing strength, which may be revealing - this is what I think we're going to see - may be revealing that the faith we had placed in the strength of one form of pre-quantum crypto, elliptic curve cryptography, may be been misplaced.  Anyway, so we're going to capture this once-in-a-lifetime event by seeing what's been going on.  And as I mentioned, you know, last week's podcast carried the title "Did AI Crack Quantum Crypto?"  And I believe we landed exactly on the mark with that one.  And that's also caused some of the confusion because there were two different things happening at once, apparently.
+
+You know, Anthropic's AI pounded on some of the NIST standardized, lattice-based, post-quantum crypto algorithms and showed that while the future strength of what we have now likely does not scale to increased strength as quickly as the theoreticians hoped and believed.  The strength of we have now was further proven, so we've got more confidence in what we have.  And what we have is plenty strong for the foreseeable future.  So all of the controversy surrounding that, those four papers that Anthropic published, you know, I guess you would call it maybe post-quantum entanglement, if you enjoy wordplay.
+
+So but what we've moved into since then remains annoyingly murky.  It's rumor-driven and important.  So because this really is the security story of the day, if not potentially the century, and since it neither started nor finished last week, I invested some additional time pulling together a more comprehensive timeline to look at who said what, and when, to whom.  So we're going to back up a bit to understand how this has all played out so far, and bring us current.  And you know, this is a great point to take a break, and then we're going to plow into that.
+
+LEO:  All right.  Well, we'll continue in just a moment with your timeline of what happened as best we can figure it out.  You know, I saw a lot of people say after the quantum computing, you know, the crystal lattice revelations, oh, oh, oh.  They didn't understand it, that it was good news.
+
+STEVE:  Yes.  And that's one of the problems is that, unfortunately, the details matter.  Almost nobody knows what it, like, has any idea.
+
+LEO:  What does it mean?
+
+STEVE:  And the other thing that we're going to see that I think is so crucial, and I haven't seen anybody else talk about this - actually Bruce Schneier did.  When a cryptographer says that something is broken, they mean something entirely different than it sounds like.
+
+LEO:  Right.  Right.
+
+STEVE:  They mean it doesn't deliver the strength we thought it does.  But when a lay person hears that crypto is broken, then argh, you know.
+
+LEO:  They can read all my messages.  They can read all my messages.
+
+STEVE:  Like it doesn't work at all.
+
+LEO:  Right.
+
+STEVE:  That's not what it means when a cryptographer says it.  So it's also just like an unfortunate coincidence of terminology between people who are on the inside of the crypto tech and those who aren't.  So, I mean, it's just - it's been a perfect storm.
+
+LEO:  This is such a sophisticated technology that we, unfortunately, we deal with every single day.  Every single person who uses computers is relying on strong cryptography.  But it is poorly understood by, not only by the general public, but by computer scientists.  You really need a cryptographer.  That's why you've always said don't trust any crypto algorithm that hasn't been reviewed by actual cryptographers.  This is a highly specialized, highly mathematical subject that even many computer scientists are very poor at.  So I'm glad we have you, I guess is what I'm saying, Steve.  We'll get to the timeline in just a moment.  
+
+All right.  Back to Steve and the amazing crypto story.  Everybody's become very aware of crypto now; right?  It's really interesting.
+
+STEVE:  Yeah.  And it's unfortunate that crypto currency shares the same...
+
+LEO:  Yes, I agree.
+
+STEVE:  ...prefix because I want to say crypto and have it be very clear that I mean cryptography.
+
+LEO:  Right.
+
+STEVE:  Not money.  
+
+LEO:  Right.
+
+STEVE:  So, but it's a shorthand that everyone uses.  Okay.  So for several months the frontier labs - this is back in time - had been nibbling around the edges of public key crypto.  Back in September, Anthropic's Steve Weis used Claude to help factor the RSA-896 challenge number.  That took about 10 days on 2048 GPUs; and as everyone was quick to note, RSA-896 is not RSA-2048 that is actually in use today.  GRC's certificates are RSA-2048 signed.  So to give everyone a better sense for just how much RSA-896, which was factored by Anthropic's Steve Weis - so RSA-896 is not like RSA-2048.  The estimate is that factoring RSA-2048, the one we're actually using today, would be on the order of roughly 35 billion times more difficult than 896.  But here's another of the many examples we'll be seeing where those pesky little details matter.
+
+Steve Weis, what he did was use Claude Code to help him port an old-school prime factoring approach which is known as CADO-NFS over to GPUs where it ran the job using available idle capacity.  Of course, people worried about AI and cryptography read this to suggest that that new, some new spooky "AI-ness" was involved in some sort of crypto breakthrough, but all Claude Code did was help him implement old news on new GPUs.  So again, that's one of these things that, like, sort of amped-up the concern about what was going on here.  So a month later, as we covered on this podcast at the time, in mid-October, a group of Anthropic researchers won Filippo Valsorda's bounty for finally figuring out, reverse engineering where the seeds for the NIST elliptic curves originally came from.  And we noted at the time that it was just astonishing.  That was a true use of AI, and it was impressive.
+
+So again, there's AI, and it's like involving itself with cryptography, clearly.  Then on Friday, November 6th, Google's DeepMind announced that its AI agents had found two weaknesses in the now mostly deprecated for quite a while 1024-bit RSA.  DeepMind's Pushmeet Kohli was careful to say that:  "In practice, these results only affect obsolete 1024-bit RSA systems," but he added an afterthought that sort of set the tone for the escalating crypto-tensions that followed.  He added:  "We cannot treat cryptographic hardness as a fixed assumption."  So it's like, uh, but we want to.  And he says, but no.  Can't.
+
+Okay.  So then we later learned that the following Thursday, November 12th, OpenAI's chief research officer - and remember we sort of talked around this last week, and I was disappointed with this - Mark Chen sent a message to his staff telling them to "tread carefully," was the exact quote, warning that an encryption breakthrough could "melt the Internet," his exact phrase.  And everyone agrees with that.  At that point, in response to this, OpenAI had basically quietly walled off its cryptography work.  But we didn't know about that.  No one knew about that until The Information reported it on November 30th. As I noted last week, having the good guys deliberately burying their heads in the sand, to me that's nuts.  And we're going to see that the NSA unfortunately doesn't seem to be doing the right thing.  But we'll get there.
+
+So if there's some problem with the cryptography that everything depends upon, and I mean Everything with a capital E, I mean everything depends upon it, that's going to be an utter disaster no matter what.  I mean, you just can't get around that.  But if the Internet is destined to melt down one way or another, we still need the good guys to have some time to make sure at least that their fire extinguishers are recharged and ready.  So let us not have the bad guys find it first.  This idea of like, oh, you know, we're not going to go make sure crypto is secure.  What?
+
+Well, anyway, then the next Monday and Tuesday, after that Thursday when Mark Chen told his people to back away from crypto, which makes it November 16th and 17th, some of the world's top lattice cryptographers quietly gathered at MIT's Stata Center for what turned out to be an invitation-only workshop which was titled "Lattice Frontier."  Anthropic, we now know, had shared a 283-page draft paper with several of these guys, and the second day's program of this workshop included a panel titled "Understanding the Anthropic Results."  Because 283 pages of dead stuff is going to take some work.  Interestingly, either no one from Anthropic had been invited to this workshop that was going to be discussing what they had come up with, or they chose not to attend.  For whatever reason, no one from Anthropic was there.
+
+Peter Schwabe, one of the designers of the CRYSTALS algorithms that became ML-KEM and ML-DSA, he'd received Anthropic's paper through the academic grapevine.  And he later described the mood during this workshop as, he said:  "It was a little bit of a 'brace for impact' kind of thing."  So the people who needed to know, knew something.  And as we've seen so many times, when a few people know something, everyone else is forced to start guessing.  And that's what a lot of this has been.
+
+So eight days after that, the day before Thanksgiving, which brings us to Wednesday, November 25th, two things happened.  First, Google's "Cogentic" Gemini-based research system - they call it Cogentic - posted a batch of AI-produced math papers to their GitHub, including one with the alarming-sounding title "Unconditional Integer Factorization in Time L_N[1/3, O(1)]," which sets boundaries.  So what this paper did was place an upper bound on the time required to perform factorization.  Which is to say, it won't take longer than this to get the answer.  And so initially people were upset by this.  But when you understand the details again, it turns out that it's not a  new low upper bound.  It's in the same class as the upper bound on the number-field sieve that we've been using for decades and which remains still the fastest known method of factoring.
+
+So as the publication R&D World summed it up perfectly, because they understood this, they said:  "The paper does not break modern encryption."  Unfortunately, it was necessary for them to say that.  What the paper did serve to do was to further, unfortunately, ramp up tensions and worries that AI was sticking its stochastic nose into cryptography, and actually producing new results and occasional breakthroughs.  And these were not some obscure math proofs that no one could understand and which were of only theoretical interest to a handful of math geniuses.  No, this was AI mucking around in the crypto that the entire world depends upon. 
+
+On that same Wednesday, because I said two things happened, the second thing, same Wednesday before Thanksgiving, much more consequentially, Scott Aaronson, whose prestigious biography I summarized briefly last week and introduced us to, posted to his blog under the unfortunately inflammatory headline "HOLY SHIT HOLY SHIT HOLY SHIT HOLY SHIT HOLY SHIT."  In all caps.  And I apologize for reproducing that on this podcast because I know young people listen, but in this case my recital is not gratuitous because, when someone of Scott's caliber says that, it gets attention.  People want to know what's got this authentic math genius so upset?
+
+Now, most of Scott's post was about another of those AI math results that had nothing whatsoever to do with cryptography.  You know, he's been reacting to the fact that AI has been producing all these math breakthroughs because he knows what they are.  But he also added, unfortunately, he said in that posting with the whole you know what four times repeated in caps, he said:  "Because people have been hounding me about it, I'm virtually certain, from multiple reliable sources, that the AI labs are now sitting on one or more bombshells in the area.  And yes, some of those algorithms will break currently deployed cryptosystems."  First of all, his headline screams "Fire!" in a crowded theater.  And then, with that elaboration, he lights the match.  So he's saying, yes, some of those algorithms will break currently deployed crypto systems.
+
+Now, to his credit, he immediately hedged, saying that, until he saw details, he said:  "I feel much, much less confident about the specific nature of those bombshells."  Although he used the word "bombshell."  He said:  "I do not wish to be responsible for spreading unverified rumors."  But he just did.  So "Some of those algorithms will break currently deployed cryptosystems?"  What is that?  But he's not telling us what, which, or who, or when, or how bad it is.  But it's a bombshell.  But I don't want to spread rumors. 
+
+LEO:  Well, and I don't think he'd seen anything.  It was more like "I've heard."  You know?
+
+STEVE:  Yes.  Well, he said...
+
+LEO:  This is the problem with all this stuff.
+
+STEVE:  Yes.  From multiple reliable sources.  So this is somebody with some stature and understanding, an expert in the field, says people that he believes are reliable are telling him that something has happened that will break - and there's that word.  When a cryptographer says it, it doesn't mean the same as when, you know, the glass hits the ground on concrete.  It's entirely different.
+
+So over the long Thanksgiving weekend which followed, the rumor mill went wild, as mathematician Nalini Joshi later put it, "exponentially wild."  On Saturday the 28th a developer named Franz Bruckhoff posted to X:  "Just came off a call.  There are still rumors that one of the frontier AI labs cracked 2048-bit RSA."
+
+LEO:  By the way, that's important.  Put a pin in that 2048-bit RSA.
+
+STEVE:  Yes.  So this is, you know, Franz Bruckhoff posting on X, just came off a call.  There are still rumors that one of the frontier labs cracked 2048-bit RSA.  An anonymous rumor relayed by someone who heard it on a call.  And the next day, on Sunday the 29th, none other than Elon Musk replies to Franz's posting, saying:  "I've heard this from a few people."  So now we've for the world's richest man vouching for a rumor that RSA-2048 had fallen.  Cracked.
+
+Meanwhile, Anthropic wasn't helping.  A bit later that same Sunday, at about 12:29, Anthropic's Steve Weis again posted nothing more than the phrase, which again, like, with no explanation, "Cryptography Incident Review Group."  What?  Cryptography incident.  What incident?  Review group.  And then he gave a link to their new website, cirg.org, which at the time showed only a placeholder saying that a statement was forthcoming.  And you can imagine why people are dumping their cryptocurrencies.  Having seen everything so far, it's like, oh my god, you know, sell before it crashes.  So in the current climate that was a dumb thing to have done.  So a few hours later Steve tried to tamp down the explosion of concern which his Sunday morning post of, you know, just announcing the Cryptography Incident Review Group.  Well, we never had that before.  Why do we have that now?
+
+So he wrote:  "To be clear, this is an independent review group for cryptography work, not an Anthropic group" - well, that doesn't help much - adding that his post "should not be taken as any sort of announcement or intentionally vague post."  Well, but it is vague.  And it was intentional.  I mean, the post was.  So we have a newly created Cryptography Incident Review Group announcement with no details.  What are we supposed to make of that? 
+
+Seven hours later, at 7:33 in the morning that same Sunday, someone quietly renamed the MIT workshop, which was originally named "Understanding the Anthropic Results," remember, that we talked about before.  Now it's just been renamed to "Discussion."  Okay.  So, what, just like we don't want to be associated with Anthropic or more concern?  Who knows?
+
+By Monday morning, the next day, November 30th, people were posting cryptographic hash commitments of what they claimed to know.  Okay, now, we've talked about cryptographic hash commitments before, but not for quite a while.  The idea is that you take some phrase that in the future you want to receive credit for having known in the past, so you hash that phrase now and only publish its hash.  Then, eventually, when you're able to disclose the secret which you've been keeping, you share the phrase whose hash matches the hash you revealed in the past, thus proving that you had that phrase back then, although you were deliberately keeping it secret.  So again, more like oh, my god, what do these people know that they're being all coy about?  And, oh, here's the hash of what they know so that they can, like, stake their claim on it.
+
+So Charles Hoskinson posted an SHA-256 hash with the comment:  "Just got a briefing on what everyone is terrified about.  It's resolvable, but frustrating."  Okay.  And what he posts is that  hash of the news.  But he won't tell anybody.  But he is going to take credit for having known it.  Thanks very much.  Resolvable but frustrating.  Okay.  Cryptographer Nadim Kobeissi, and we've spoken of him in the past, he posted an SHA3 hash and wrote:  "I've seen the entire result, and know it's real."  But Nadim also added, importantly, that it "does not concern RSA."  And he also said, "I do not believe that this result affects major cryptocurrencies like Bitcoin or Ethereum as they are deployed today."  Then, believe it or not, Internet sleuths managed to match both hashes to a paper's title about quantum algorithms for module lattices.  So, okay.
+
+The Guardian, then citing unnamed sources, reported that the result "affects the ML-KEM standard of encryption and therefore requires a quantum computer to execute."  In other words, this is all apparently about what we already know.  But because these guys are not telling us that, everyone is believing that it's like a lot worse, mostly because it really would be if it was.  But apparently it isn't.  But again, who knows?  So Reuters had three anonymous sources saying an Anthropic post-quantum announcement was coming.  But again, no one is talking about that at this point.  And Germany's BSI told Reuters:  "The cryptography experts at the BSI are reviewing the matter intensively."  So that again suggests that there's something that needs reviewing.  But we're not being told what.
+
+So finally, Monday morning, Scott Aaronson again posting under the headline "Now It Can Be Told," okay, instead of OH SHIT OH SHIT OH SHIT and so forth, he says that RingLWE and ModuleLWE, which are these core cryptos, "can no longer be considered quantumly hard in an asymptotic sense," but that "this is a major development in cryptanalysis, but not an imminent danger to current encryption."  And again, lay people who aren't up on post-quantum tech and lattice theory aren't going to know what to make of that.
+
+And then this newly formed CIRG finally publishes its statement that its website has just been having everyone wait for, they said that "the reported attack falls far short of compromising the current NIST standards," and this is where "the scale of the new attack is galactic."  Recall that last week I wondered about that odd choice of words.  It turns out that it came from the paper's title.  So the CIRG wasn't taking poetic license, they were restating right from the paper's commentary.  And the footnote said that even 2^1000 quantum operations would be far below the cost to actually effect this post-quantum result for the smallest parameter sets.  So it's just, as we said, and this is where we came down last week, that was all a big nothing burger.  Except to take note that AI is now involved with crypto, and it's finding things.
+
+So unfortunately, even the CIRG wrote a line that would end up being taken out of context.  They wrote:  "It is reasonable to expect that the attack will be improved in the near future."  Well, we talk about that kind of thing all the time.
+
+LEO:  Of course.
+
+STEVE:  But in this context with everybody on edge, and with their finger on the sell-my-bitcoin trigger, you know, oh, what does that mean?  The near future?  How near?  Tomorrow?  So it's odd that this was seen as useful to take out of context.  Why, you know, why even bother repeating it?  But, you know, we've seen what an "improved attack" looks like before.  You know, like 2^1000 is improved by making it 4.3 billion times faster.  I chose that number because that's 32 bits.  So that subtracts 32 from the 1000, which leaves 2^968.  Yes, technically, we just improved the attack.  But it's still quite sufficiently "galactic" in size such that the universe will have ended long before a single attack could have been completed.  Still, again, lay people see, oh, my god, 4.3 billion times faster.  Well, that must have already happened.  No.
+
+Okay.  So I do need to stop and take special note of something Scott Aaronson's quote reminded me of, and that is Bruce Schneier's own blog posting about this current event.  This is what he pointed out that I've been referring to.  I take it for granted, but Bruce reminds us, and I know that our listeners understand this because we've been dealing with crypto and what the word "break" means.  But Bruce wrote:  "This implies a break" - oh, he was responding to the NSA's news release, which we'll be getting to in a second.  And so Bruce said:  "This implies a break to elliptic curve systems.  Almost certainly not a break that exposes operational systems, but one that significantly weakens the current parameters."
+
+And then Bruce wrote in parens:  "(Remember that cryptographers have very different definitions of 'broken' than regular people do.  We think an algorithm is broken is if it weaker than expected, not if it can expose operational systems.)"  So again, that is an utterly crucial distinction for any such discussion.  And I suspect, as I noted, that it's a large factor that lies at the heart of much of the current misunderstanding.  So a "break" in elliptic curve cryptography will almost never mean that its cryptosystem is now useless.  It would mean only that it no longer provides the guarantees that cryptographers previously believed it did.  And it could be, like, half as strong.  Or a third as strong.  Or one-hundredth as strong.  So that it, like, it's an academic definition, not functional.  You know, not real-world implications.
+
+So finally, as we know because it happened at 3:01 p.m. the Monday before last week's podcast, Anthropic posted four papers with their Lean 4 formal proofs to GitHub, the lead one titled "Galactic quasi-polynomial quantum algorithms for integral and module lattices."  Anthropic's own framing of this was:  "The results do not have practical, real-world consequences for today's security systems," followed by, they wrote:  "These results do, however, lower our long-term confidence in structured lattices."  And that evening Cloudflare's research team blogged:  "This research is purely theoretical, and does not impact the security of deployed cryptosystems."  And remember that, I mean, we don't have any quantum computers to be post of yet.  This is - it's going to turn out, though, to be a good thing that we were worried about quantum computers because it turns out what we actually have to be worried about is AI.
+
+So, and remember what Cloudflare said there.  This is purely theoretical and does not impact the security of deployed cryptosystem because Cloudflare's CEO Matthew Prince does not remain silent for long.  Okay.  So this carries us through everything up to last week's podcast.  And if everything had just quieted down at that point we could have left it alone as a lesson in how not to roll out a disclosure.  But of course nothing got left alone.
+
+As of Tuesday of last week, as I noted at the end of last week's podcast, Anthropic's AI did truly and meaningfully contribute to our understanding of post-quantum encryption.  But that wasn't the end of anything.  On that Tuesday, December 1st, while we were reporting what had happened up to that point, the backlash began.  Cryptographer Martin Albrecht told Fast Company:  "This is very surprising to everybody who works in the field.  We did not expect this."  UC Berkeley's Ben Recht wrote that:  "Anthropic ran a scare campaign around four useless crypto theory papers."
+
+And David Sacks posted:  "The regulatory capture could not be more obvious."  The UK's NCSC calmly stated that this "does not represent a threat to the standardized and deployed lattice-based post-quantum cryptography algorithms ML-KEM and ML-DSA," and the quote:  "Our advice to organizations remains unchanged."  Which is to say don't do anything.  Just ignore this.
+
+And that's where Cloudflare's Matthew Prince engages for the first of four times.  That Tuesday, a week ago, when we were doing last week's podcast, Matthew told The Guardian:  "The key message is post-quantum strategies are still safe."  Okay.  Good.  But we knew that.  However, in a Fortune Magazine interview the same day, he said something that turned out to be prophetic.  He said:  "My hunch is that this isn't over."  And: "I think the history books might actually record that what we were really preparing for was post-AI cryptography." 
+
+In other words, not post-quantum crypto, post-AI.  Whereas post-quantum is the term we use to refer to cryptosystems that are secure after meaningful quantum computing happens, post-AI would infer a cryptosystem that's secure in the presence of artificial intelligence systems.  And that would be a new thing.  And that looks like what's happening.  Because Matthew was right, we believe.  The day after last week's podcast, Wednesday, December 2nd, the other shoe dropped, and it had nothing to do with lattices.  The NSA weighed in - and this is what Bruce had referred to in his blog - weighed in with an advisory titled "NSA Advises Immediate Transition to Post-Quantum Cryptography to Protect National Security Systems."
+
+And it said:  "Frontier SI" - right, because, I mean, it's the government - "Frontier SI companies have engaged with the U.S. government to responsibly disclose recent discoveries that impact the security of some cryptographic systems currently in use."  The NSA added:  "Adversaries are already collecting encrypted information to decrypt once the capabilities become available."  The accompanying seven-page advisory was titled "Immediate Actions to Push Toward Post-Quantum."  And those seven pages never suggest what was found.  No mention of it.  But it enumerates algorithms that are NOT approved, including "DSA; elliptic curves other than P-384 or P-521 for Elliptic Curve Diffie-Helman, you know, ECDH, or Elliptic Curve Digital Signature algorithm ECDSA; EdDSA, deprecated Diffie-Hellman groups and pairing-based cryptography."
+
+Well, now, this raised eyebrows, and it launched another wave of speculation across the industry because only two, not the usual three curves, were present.  The three that are always taken as a set, they always appear together, are P-256, P-384, and P-521.  But P-256 did not appear, and people believed it had been dropped from the approved list.  So, oh, and the other thing.  There's no mention anywhere of RSA being approved.  And it's not on the dropped list.  So that's sort of in limbo.
+
+So I'll note, however, that that missing P-256, it feels like the way we've been moving toward stronger encryption over time.  You know, like we don't use RSA-1024.  We've already moved to 2048, twice the key length.  So I doubt there's any real meaning behind the NSA dropping P-256 even though online posters were loudly pointing to its absence from the NSA's recently stated safe crypto lineup.  It wasn't there.  So that thought led me to wondering whether the NSA previously, before last week, was approving of the strength of P-256, which is to say did they just drop it?  So I did some checking.  Turns out, no, the NSA had dropped an assortment of algorithms more than 11 years ago, way back on August 19th of 2015.
+
+But then for Elliptic Curve Diffie-Helman and Elliptic Curve DSA, up to the classification of SECRET level, the NSA had stopped allowing curve P-256 use; and P-384 remained covering everything up to TOP SECRET.  So again, sort of a - again, the Internet spun itself up on a mistaken belief that the NSA had just taken it away, when in fact it was 11 years ago, back in 2015, that it had been removed.  So that same day, a joint statement from the White House's Office of the National Cyber Director - and joint; right?
+
+So National Cyber Director NSA and CISA, they tried to keep everyone calm by saying "Recent SI advances," meaning AI, "do not present an immediate and widespread threat to that cryptography," while also saying "It is incumbent upon industry and government to work together to expeditiously upgrade our digital infrastructure."  So don't panic, but hurry.  And again, no details.  We're just told, like, quickly move to post-quantum, but everything's fine.  Nine companies - Amazon, Anthropic, Apple, Cloudflare, Google, Meta, Microsoft, OpenAI and Oracle - issued their own joint statement, saying:  "We strongly support the guidance issued by the U.S. government."  In other words, what they said.  But we're not telling you what or why or anything else. 
+
+Filippo Valsorda read the advisory's tea leaves that afternoon, and he concluded that "256-bit elliptic curves (P-256 and Curve25519/X25519/Ed25519) are likely broken" - again, that word - "or significantly weaker than we thought."  And again we need to remember what "broken" means.  Filippo called it a "get off 256-bit elliptic curves advisory."  Though that's his own framing.  And he also noted:  "They are not calling out RSA."
+
+Scott Aaronson posted a short entry titled "Facts Only."  Wouldn't that be refreshing.  And Leo, let's take that as an opportunity for our third break, and then we're going to catch up with Scott's Facts Only posting.
+
+LEO:  Because so far this is all secondhand; right?
+
+STEVE:  Yes.
+
+LEO:  In a court of law, you wouldn't take any of this as testimony because it's not firsthand.  Nobody's seen it.  And it bugs me, especially since these companies are somewhat incented to overstate their capabilities, and have so in the past, I just, well, I'm looking forward to hearing Part 2 in just a moment.  We continue on.  This is why we were waiting for you, Steve, to really understand what's going on here.  I mean, I use elliptic curve for all my SSH keys.
+
+STEVE:  Everybody does.  SQRL is elliptic curve.
+
+LEO:  Yeah.  You told me [crosstalk] elliptic curve was good.
+
+STEVE:  Yeah.  And so is Passkeys, by the way.
+
+LEO:  Ah.  Passkeys is - oh.
+
+STEVE:  Yeah-huh.
+
+LEO:  Is it P-256?
+
+STEVE:  Uh-huh.
+
+LEO:  Uh-huh.  That would be a problem.
+
+STEVE:  It's everywhere.
+
+LEO:  Okay.  Okay.  But again...
+
+STEVE:  We don't know how big a problem.
+
+LEO:  We don't know because everybody who's telling us it's a problem hasn't seen it.
+
+STEVE:  And also we don't know because it's too important.  If it were in real trouble, it would, I mean, this is where we - this is the corner that we painted ourselves into.
+
+LEO:  Yeah.  I understand.  If they do have it, they can't tell anybody because, if it leaks out, it all collapses.  So they're doing what you would expect them to do.  If they found aliens, they wouldn't announced they'd found aliens.  They'd just say "Prepare for some surprising news."
+
+STEVE:  Yeah, get some toilet paper.  You're going to need it.
+
+LEO:  They wouldn't say because everything would collapse, it would burn down.  But at the same time they're causing some panic.  We live in really wild times.  We knew it would be like this.  And here's what I really fear.  This is just the beginning.  Like it's going to get crazier and crazier and crazier.  All right.  Well, we'll hear the rest of the story in just a moment, or as Paul Harvey used to say, "the rest of the story."  Ah.  Let's go on, Steve.  I'm dying to know what happens.
+
+STEVE:  Scott Aaronson posts a short entry titled "Facts Only," which said:  "I will not speculate about what exactly this means."  A day later he added that "the situation has now plainly spiraled to where it's far above my pay grade."  So what was happening was that those who were initially somewhat glib  when we recall Scott's "OH SHIT OH SHIT OH SHIT OH SHIT" posting, it was all caps  and feeling that they could weigh in about knowing something while not saying what, they were quickly discovering due to the feedback that they were getting that the entire issue had become far too tense and important for them to play fast and loose.  So people were saying, you know, like demanding to know what he knew.  So it's like, okay, this is over my pay grade.
+
+Then came Wednesday evening, when between about 7:25 and 10:52 p.m. Pacific, Cloudflare's Matthew Prince, who had apparently not been paying attention to the lessons that were rapidly being learned by others in the know, he posted a burst of messages to X.  Matthew's first note quoted the joint statement and said:  "Do not ignore this.  Do not underestimate it.  Yes, we were briefed on something.  Yes, it's a big deal.  No, we can't give you all the details yet.  But it is urgent to move encrypted systems to post-quantum (maybe more appropriately called post-AI) standards."  So, you know, again, the fire's not big enough, Matthew.  Let's throw some more wood on it.
+
+Then, when asked on X what was affected, Matthew replied:  "Assume anything that uses RSA [what?] or Elliptic Curve cryptography."  [What?]  So in other words, that's anything and everything that's not already using post-quantum crypto, which means most of the planet.  I mean, like, most everything.  We've looked at, like, Signal, that added a hybrid system that required you to break both pre- and post-quantum in order to compromise communications.  That's smart.  That's a hybrid solution.  Most things now aren't.  You know, TLS isn't.  Most encryption isn't.  Most signatures aren't. 
+
+So when asked whether RSA-2048 had been cracked, Matthew replied:  "There are things worse than that."  What?  And that's...
+
+LEO:  What?
+
+STEVE:  ...the post that he then later deleted from X.  When someone pointed out that this seemed to contradict CIRG's assessment of the lattice papers, he replied:  "Two completely separate things.  What we were briefed on today was siloed from what was announced yesterday."  And he says:  "I agree the timing is unfortunate."  When someone asked whether they should move to cash, he said:  "No.  I think traditional banks will be okay, and wouldn't advise buying gold bars because they're heavy and awkward."
+
+LEO:  Oh, lord.
+
+STEVE:  He said:  "But I don't hold any crypto currency currently."  Okay.  So finally, just before 11:00 p.m., after perhaps looking over the reactions of his followers whom he had just left terrified, he posted:  "The best advice right now is to follow the NSA guidelines and move to post-quantum cryptographic algorithms.  We're not doomed, the researchers have been responsible" - more so than anybody else - "and we have time before any potential techniques are released.  But this is no longer a drill."
+
+So over the span of 48 hours, Matthew's story went from "post-quantum strategies are still safe," to "assume anything that uses RSA or Elliptic Curve cryptography is toast" and it's unfortunate that "gold bars are so heavy," and then deleted the post "there are things worse than that," and "we're not doomed, but this is no longer a drill."  And to this I'll add that reading "the researchers have been responsible and we have time before any potential techniques are released."  None of that should fill anybody with confidence.  But what should they be filled with?  That's not clear, either.  So this suggests that the fate of the world is now dependent upon some sort of big secret being kept.  And we know how challenging it can be to keep big secrets.  Those secrets, you know, they don't want to be kept.  Unh-unh.  No, sir. 
+
+So Matthew's statement was about the lattice papers initially, his first statement, and the latter ones were about the NSA briefing, which he says were "siloed" from each other.  So, awkward and unfortunate timing, sure.  But the world heard it as one big worrisome confusion, something's broken, and the smart people are running around with their hair on fire, then suddenly changing their tune and saying not to worry, at least too much.  And gold is heavy.
+
+So not one to ever keep quiet, overnight, after Matthew's X posts, Elon weighed in again, this time replying to the NSA's statement:  "Very important to upgrade your cryptography.  Older protocols are no longer secure."  Well, that's just great, Elon.  Thank you.
+
+LEO:  And it's also a misstatement; isn't it?  No longer sure.
+
+STEVE:  It is a misstatement, absolutely a misstatement.  And, you know, no longer secure.  No.  Apparently Elon is not a cryptographer, or he just likes to post stuff.
+
+LEO:  Well, a lot of this is engagement farming.  I'm sorry, it seems like all of it's engagement farming.  Look what I know that you don't know.  Well...
+
+STEVE:  Yeah, I'm going to post a hash of what I know so that I can prove later that I was in the loop.  Yeah.  So last Thursday, the 3rd, is when all this hit the markets.  Bitcoin fell as much as 14%, from about $59,300 down to about $50,900, its lowest point since August of '24, and that wiped out something like $200 billion out of the crypto market.
+
+That morning, Cloudflare published "Project Quantum Leap" [okay, that's clever], moving its target for being fully post-quantum from 2029 up to 2027 - that's next year, a few weeks - saying that 'AI-accelerated research has given us a second reason, and a reason to move faster.'  Elon, apparently now in a reassuring mood, told Bitcoin holders:  "Ur btc is safe (for now)," followed by a laughing emoji.  Thanks a lot, Elon.
+
+LEO:  I'm in a hurry.  I'm a busy man.
+
+STEVE:  That's right.  Save two keystrokes there.  "Ur btc is safe (for now)."  Thank you.  Followed by a laughing emoji.  So what do you make of that?  I don't know. 
+
+Cameron Winklevoss, famously a holder of massive Bitcoin assets, pleaded for people to "stop with the hysteria."  Casa's Jameson Lopp told CoinDesk:  "The onus is on those making claims to substantiate the claims."
+
+LEO:  Yes.  Yes.
+
+STEVE:  "Not on everyone else to rebut vague rumors."  Coinbase's Brian Armstrong went the other way, writing:  "We're calling a Code Red to accelerate post-quantum protections."  Okay.  Code Red won't be reassuring to those holding their assets in crypto.  But then again, those assets have been pummeled recently.  And Michael Saylor, a prominent advocate of Bitcoin, called the whole thing "a very successful guerrilla marketing campaign for Anthropic and Cloudflare," adding, "There is no credible quantum computer, and there's no credible cryptographic threat, and no one's even alleged one."  On the other hand, no one imagines that Michael is on the inside.  So he just doesn't want there to be.
+
+LEO:  Right.
+
+STEVE:  Because he's all pro-Bitcoin.  But that's the whole problem here; right?
+
+LEO:  Yes.
+
+STEVE:  So much of today's world has been and is riding on the strength of cryptography which is currently in use that even a non-credible threat will shake everyone's confidence because what if?  What if?  When you stop to consider it, as I said, cryptography is something we have all come to rely upon to a truly astonishing degree.  I mean, we need it to be safe.  And this Michael Saylor, this pro-Bitcoin guy, you know, he's certainly correct about the non-threat from nonexistent quantum computers.  Which is what we've been talking about all along.  But he has no more idea about the threat from AI-driven cryptographic research than anybody else on the outside looking in.
+
+Thursday also brought in some grown-ups, or at least people trying to be.  Former NSA cybersecurity director Rob Joyce posted to LinkedIn.  He said:  "There is no break of RSA."  And of course my own reading of all this is that that's true.  But Rob also wrote:  "Elliptic curve crypt is still solid."  But then he follows that with:  "This is a strategic call to arms.  It is not a tactical emergency.  Heed the warning.  Get moving toward quantum resistance.  Don't cancel your evening or weekend plans."  Okay.  Chris Krebs said:  "I don't read today's NSA advisory as saying our encryption is broken."  Thank you, Chris.
+
+And again, remember the word "broken" means entirely different things to different people, depending upon their degree of cryptographic sophistication.  I believe that by the end of today's podcast everyone listening is likely to agree with my assessment, and I think it's yours, Leo, that, in fact, elliptic curve cryptography has been broken in the cryptographic sense by AI, which is to say that AI has clearly discovered a meaningful and previously unknown and unsuspected weakness or some form of attack on elliptic curve cryptography which has reduced its effective strength.  But notice not so much that P-84 seems to be worrying anybody.
+
+So depending upon the nature of the attack, cryptographic researchers may be worried that it could be further weakened, given more study.  Because there's also some let's not look anymore coming from the NSA.  We'll talk about that in a second.  So there's both something now which appears to have happened and new worry about what might be forthcoming because, with AI, you never know.  So that's the view that seems to fit all of the available facts.  If we look at everything that's happened that we know concretely, and admittedly, as I said at the top, I apologize for rumor, but that's all the world's been given and with some justification because the truth could be too bad.
+
+Columbia's Steve Bellovin wrote:  "My first takeaway is that some elliptic curves are no longer considered strong enough."  Yay Columbia.  Yay Steve.  Followed by:  "Somewhat more surprising:  RSA is still acceptable."  Well, that's not at all surprising to me.  There is, first of all, zero overlap between the trapdoor one-way functions used by RSA and ECC.  It appears that the original tried and true prime factorization problem remains every bit as intractable as it has ever been, even in the face of AI; but that our newer fancy shorter-key ECC may have had some previously unsuspected wrinkles revealed by AI.
+
+My point is that nothing is similar about those two technologies.  They are completely different.  Every certificate, as it happens, in GRC's TLS certificate chain is signed by 2048-bit RSA, right down to and including DigiCert's root.  It may not be safe if a large quantum computer is ever created that can actually factor a big number down to its primes, but everything indicates that it is untouched, remains untouched by today's AI. 
+
+NIST said it "remains confident in the security of our post-quantum cryptography standards."  Right.  But no one is saying otherwise now; right?  Post-quantum cryptography standards.  That was last week's news.  It's no wonder people are confused.  And "confused" means "worried" when the stakes are so high. 
+
+Germany's BSI said there was no immediate, large-scale threat; but its President Claudia Plattner added that, based on available information, a threat to current cryptographic methods in the foreseeable future "cannot be reliably ruled out."  Thank you, Claudia.  And the UK NCSC's CTO Ollie Whitehouse told reporters:  "There has been a discovery.  That discovery is new, and that discovery is valid."  He said that it's "not in the same ballpark" as Anthropic's lattice work, and that the public "should not worry about their bank account security."  Okay.  Again, would everyone just shut up?  There's been a discovery.  That discovery is new.  That discovery is valid.  But don't worry, your money is safe in the bank.  Okay.
+
+LEO:  And it's good that you make the distinction in breaking and weakening.
+
+STEVE:  It's crucial.
+
+LEO:  Because if it takes 100 trillion years to crack something, and it's been weakened to a trillion years...
+
+STEVE:  Right.
+
+LEO:  ...who cares?
+
+STEVE:  It's 100 times weaker, Leo, than it was.
+
+LEO:  Yes, yes.  But a trillion's still a trillion.  So but then we don't know.  Maybe it was weakened in one year, which wouldn't be good.
+
+STEVE:  That would not be good.
+
+LEO:  We just don't know.  All right.  Sorry.
+
+STEVE:  Bruce Schneier appended the following to his blog post about the NSA advisory.  He said:  "I just heard from a reliable source that ECC P-256 was broken."  Again, and this is why it's so important to remember this word.  The word is just - you couldn't choose a worse word.
+
+LEO:  Yeah.  Weakened would be - is the right word; right?
+
+STEVE:  Yes.  Again, Bruce is a cryptographer, so remember what he means when he uses the word "broken."  He continued, saying:  "I don't know the details (and they matter)" - you know, but he's going to talk anyway - "but other things are safe (for now)," meaning other things than ECC P-256.  So that's Bruce quoting what he called "a reliable source."  His opinion of his source matters, and Bruce is a far cry from Elon.  So, you know, I take what Bruce said seriously.  I just heard from a reliable source that ECC P-256 was broken.  But again, you know, broken, not useless.
+
+Also on Thursday, The New York Times reported, citing unnamed people familiar with the matter (gee, thanks), that in recent weeks the NSA had asked OpenAI and Anthropic to pause their cryptography research and keep any further work "tightly restricted to a small, dedicated team that closely coordinates with the spy agency."  As of Friday, neither the NSA nor either company had publicly addressed that report.  The White House said the administration officials had met with the AI labs and "reiterated the government's assessment" that the discoveries "do not present an immediate and widespread threat."
+
+House Homeland Security Chairman Andy Ogles has scheduled a hearing for this coming Thursday the 10th, in two days, titled "Not If, But When:  Frontier AI, Encryption Risks, and America's Readiness for a Major Incident."  Yeah, that'll calm everybody.  The hearing's announcement cited reporting that Anthropic "has discovered a way to break a leading form of post-quantum encryption."
+
+LEO:  What?
+
+STEVE:  What?
+
+LEO:  That's not what they found.
+
+STEVE:  No.  That's precisely what nobody who actually read Anthropic's four released papers concluded.  So thanks for nothing.
+
+LEO:  Who said this?
+
+STEVE:  This is the House Homeland Security chairman.
+
+LEO:  Oh, my god.  Oh, the ignorance.
+
+STEVE:  But from people who actually do understand what they're talking about and who actually are able to take concrete actions, you know, which they feel are necessary, last Thursday Google's Chrome team announced that  and here it comes:  "As of March 15th, it's a hundred days, 2027"  meaning that a little over 90 days from today  "Chrome intends to stop trusting Certification Authority (CA) keys using ECDSA" - which are what certificates are signed with - "P-256."  And the actual algorithm designation is secp256r1.  Google's post cites "increased urgency" for post-quantum and "emerging attacks," but never mentions AI, the NSA, or the labs.  But Google is pulling up stakes for ECDSA using the 256 curve.
+
+LEO:  Which is just prudent.  I mean, it's not a horrible - and by the way, it won't block those pages.  It'll just give you a popup saying this page is insecure.
+
+STEVE:  Yes.  You get a warning starting in mid-March.  So last Friday, on the 4th, Elon - woohoo - weighed in once again.  That's right.  We want to hear from him.
+
+LEO:  Oh, god.
+
+STEVE:  Posting:  "Regarding the increased cryptography security vulnerability due to AI/SI, there is no immediate risk to your bank account or cryptocurrency."  Bitcoin dropped below $50,000 anyway, to around $48,490, for the first time in two years.  And Microsoft followed Google, announcing that "By March 15, 2027, Edge will stop trusting any site certificate that chains to a CA with an ECDSA P-256 key."  And unlike Google, Microsoft explicitly cited "the U.S. National Security Agency's December 2nd advisory."  Even though, as we now know, the NSA had deprecated their use of P-256 elliptic curve crypto more than 11 years ago.  So now we have the two leading browsers putting P-256 certificate authorities on a 100-day clock while nobody has officially said that P-256 has any problem at all.  Nobody has said that.
+
+Which brings us to last Saturday, the 5th, when Anthropic and OpenAI finally took the unusual measure of speaking together to issue a joint statement.  And they wrote:  "In recent months, while testing unreleased models, researchers at Anthropic and OpenAI separately" - and this is really interesting and worrisome because, you know, lightning didn't just strike once.  "Anthropic and OpenAI separately found weaknesses in some of the cryptography that protects the Internet, like Google right now.  The weaknesses are in the underlying" - oh, and by the way, Cloudflare, because they use Google's P-256 cert.  "The weaknesses are in the underlying mathematics and have always existed."  Always existed.  "These findings do not affect NIST's post-quantum standards, and they aren't an immediate threat to the public." 
+
+So they said they "promptly reported these weaknesses to the U.S. government," and that "The government referred to these discoveries in its December 2nd announcement."  They confirmed what Matthew Prince had said, among the many things he said:  "These weaknesses are also unrelated to Anthropic's recent papers on lattice cryptography."  And, they said:  "We have restricted access to these findings, tightened security around our most capable models, and are not publishing our methods or exact discovery timelines."  But also, in what reads like a pointed reply to the reported NSA pause request, they cited Turing Award winner Shafi Goldwasser, saying that "slowing legitimate research will not prevent adversaries from making similar discoveries."
+
+And of course we know I feel exactly that way.  "They did not specify which algorithms are affected."  But you'd have to really not be paying attention at this point after Google and Microsoft both said "Guess what we're not going to support in a hundred days?"
+
+Okay.  So where does this leave us as of yesterday?  It leaves us, Leo, waiting for our final break.  And then we're going to pull this all together.
+
+LEO:  Yes, I'm really, I mean, we need at the end for you to explain what we should worry about and what we shouldn't worry about.  I don't think it's inappropriate or imprudent to move if you can easily move.
+
+STEVE:  What I would say is remember how incredibly conservative cryptography is.
+
+LEO:  Right, right.
+
+STEVE:  These guys are so conservative, they do want a guarantee that five universes will have expired.
+
+LEO:  Right.
+
+STEVE:  Before anyone cracks.
+
+LEO:  And they also, and it's...
+
+STEVE:  I'm not worried at all.
+
+LEO:  Yeah.  And also they would say, absent any reason not to, why not move to post-quantum crypto?
+
+STEVE:  Well, yes.  We now believe it is more secure than we believed before because AI, which is now a partner in cryptography broadly, there will never be AI or cryptography work done again that doesn't bring AI in and clearly use it a lot.
+
+LEO:  Unfortunately, no individual will be able to do this kind of work because both Anthropic and OpenAI said we are going to block that kind of activity.
+
+STEVE:  They have now added guardrails so that hobbyists cannot use their cloud models.  But as we know, China is not far behind us.
+
+LEO:  Right.  Yeah.  And in fact GLM 5.3 is an excellent tool for a lot of security work.  I don't know if it's good enough to crack crypto.  That's probably a pretty challenging thing.  And a lot of the math advances are coming from these unreleased models in these big frontier labs.
+
+STEVE:  And it is, you know, it is incredibly difficult to keep a secret.  So I think that there is some concern that if we found this, what happens?  What will we find if we look harder?
+
+LEO:  Right.
+
+STEVE:  We just don't know if it's like a sliding scale.  Is it like, whoops, this bit should have been cleared?  Well, now it is.  So now, you know, like there's nothing else.  We don't know if, like, if it's turned out to be that elliptic curves are kind of soft, and we thought they were firmer.
+
+LEO:  I moved to elliptic curve, well, partly because the key is shorter, so when I paste it into my own SSH authorized keys, it's just a line.
+
+STEVE:  Exactly.  It's way tiny.  That's why I used it for SQRL.
+
+LEO:  Yeah.  And we thought at the time that it was a very good algorithm and even more robust than RSA; right?
+
+STEVE:  I heard people saying of P-256, the reason it was chosen, we thought it would last forever.
+
+LEO:  Yeah.
+
+STEVE:  That was really the thought.  It was, you know, use more bits if you want to for some reason.
+
+LEO:  Because you don't need to.
+
+STEVE:  We thought that we would never need to worry about it.
+
+LEO:  Right.  I wish I understood the premise behind elliptic curve versus - I understand RSA.  That's pretty straightforward, I think.  But elliptic curve seems to be a little more complicated mathematically.  So I don't really understand what we did.
+
+STEVE:  You've got to use pictures to describe it, and so I've not attempted it on an audio podcast.
+
+LEO:  I'll ask my AI to draw me some pictures.  Meanwhile, it's time for a break, and you get something to drink while I talk.  Okay.  On with the amazing crypto saga.  What a story this has been.
+
+STEVE:  It's a once-in-a-lifetimer.
+
+LEO:  Well, I hope so anyway.
+
+STEVE:  Yes.  And it's not over yet.  So where does this leave us?  It's clear that two entirely different aspects of cryptography became entangled.  As I've noted, this is complicated stuff where the details really matter. 
+
+Anthropic's lattices result, which last week's podcast examined; and, as it turns out, we got that correct.  It's real, it's public, it's peer-reviewable mathematics, and which everyone who's qualified to judge such things agrees is "galactic" and poses no practical threat to the current ML-KEM or ML-DSA.  And everyone should be using that.  We learned that those post- quantum algorithms are and remain plenty strong for now, I mean, like and for the foreseeable future, given how conservative cryptographers are, but that their future strength, if we ever needed to increase it, tends to level off.  And that's a new result.  It's the first clear evidence that AI has, as I said, become an equal partner of cryptographers from now on out.  There will never not be AI involved in working out the future of crypto.
+
+The second and entirely separate event from that is whatever the unreleased frontier AI inside Anthropic and OpenAI separately discovered.  And it's a little - it gives me a little chill that they discovered this independently because it tells me that China can discover it once they catch up with whatever this is.  So, you know, lightning striking once, well, that could have just been the probability in the large language model happened to, you know, the dice fell in the right way.  But this happened twice, so from two different unrelated, separately trained AIs.  So that says there's something here to be discovered.  And when they did that, they privately disclosed that to the U.S. government.  So that's the thing the NSA, the White House, Cloudflare, and the UK's NCSC, Mozilla, and now the two labs all themselves say is real and which, nearly a week after the NSA's advisory, nobody will name.
+
+Still, like, just move.  Oh, but don't worry.  We're calling it Code Red.  But that's just because we ran out of other colors.  Just take it easy, but be in a hurry.  Right.  And given all that's riding on it, unfortunately this is understandable that we can't be told.  The good news is that it wasn't about 2048-bit RSA, which is today's predominant signature and public key encryption algorithm.  RSA, good old tried and true RSA is still with us, and nobody is suggesting that it's in trouble.  No indication that prime factorization has been touched. 
+
+But as for what remains unknown, it's now become an open secret; right?  The official stated position has not changed since last Wednesday:  "No immediate and widespread threat, but move to post-quantum now."  The labs added that the weaknesses "are in the underlying mathematics and have always existed."  And I believe what they're saying, and to me it makes sense.  The labs have been reported to be accelerating their own migration to post-quantum, which is to say quantum-safe algorithms, they are going to be accelerating their own use, pulling it into the first half of 2027.  So what that means in practice is abandoning RSA and ECC.  I would stay with a hybrid because you never know.  But maybe that's what they'll do.
+
+Over this past weekend, Axios, citing people once again it did not name, reported that Anthropic, OpenAI, and to a lesser extent Google, had privately told officials that they were making "way faster-than-expected progress on the complex math," and that they "plausibly COULD" break encryption given enough compute.  Now, again, "break."  What does that mean?  We don't know.  So it sounds like they're saying - again, we don't know who because Axios is citing people they don't name, but Axios is a respected journalism group, reported that Anthropic, OpenAI, and to a lesser extent Google had privately told officials they were making way faster than expected progress on the complex math, and that they plausibly could break encryption, given enough computer.
+
+I read that, you know, given where what they're already done, it sounds like they're saying we worry we could do more.  Meaning in this instance it does feel like they're saying they could break this.  But as Axios put it, and the capital letters are theirs, they said "NOT" in caps, where they said "They have NOT cracked encryption."  Well, thanks a lot.  For me, and for anyone who is trying to ferret out the grains of truth from the reporting, again, their use of words like "break" and "crack" are just infuriating.  No one who actually knows, certainly not those who are doing the reporting, has defined what these terms mean.
+
+But the inference, which is becoming increasingly strong and reliable, is that 256-bit elliptic curves have lost some of their security margin.  That's the term that the cryptographers use; right?  It's like, we've got enough margin, security margin, that we can use this confidently.  And the browsers have been very precise.  Chrome and Edge will refuse any certificate chain carrying any certificate chain carrying any P-256 ECC-signed certificate starting March 15th, and they're leaving RSA alone.  RSA still gets to be trusted at every key size, including 2048. 
+
+The narrowness of the browsers' reactions, I think, is the clearest clue we have.  Mozilla, which says it has not been told what was found...
+
+LEO:  Oh.
+
+STEVE:  Yeah, I know, sort of surprising.
+
+LEO:  Interesting.
+
+STEVE:  Yeah.  And, I mean, because even aside from Firefox, as we know, Mozilla is very active in all of these inner circles.
+
+LEO:  Well, yeah, and what about Safari, the most used browser on mobile?
+
+STEVE:  Apple has said nothing at any point.  They've been completely silent.  So Mozilla did say that they will start preferring the stronger P-384 curve "ahead of X25519 and P-256 where hybrid post-quantum is unavailable."  Now, remember from our many conversations through the years about the operation of SSL, and now TLS handshakes, that the server of a TLS connection during that initial handshake presents a sorted list of cipher suites it supports, in its preferred order, from which the client, in this case a web browser, can then select for use by the connection's authentication and encryption.  Remember, so the server says here are all the cipher suites that I have, that I know about, that I'm able to work with.  And then the browser selects from that list the one it wants.
+
+So this handshake protocol is what would allow Mozilla with their Firefox browser to "prefer" one family or bit-strength over another.  They're saying when P-256 and P-384 are both offered by a remote server, we're going to have Firefox start choosing 384, thank you very much.  So that's reasonable.  I imagine this will change once the news gets over to them, and they get brought in.  They have said that P-384 and RSA-4096 are "not believed to be at immediate risk from the latest advance," so they've been told something.  Or maybe just because nobody else has said anything about it, they're assuming that.
+
+Valsorda and Schneier's unnamed source say P-256 is weakened or broken, and as of this morning - so that was yesterday morning -  Bruce has not changed a word of his post.  Homeland Security advisor Rob Joyce says ECC is "still solid."  Although maybe he needs to catch up because, you know, that's not what a lot of the other entities are still saying to the public.  The UK says that the discovery is "new" and "valid."  And nearly everyone agrees that RSA is not the story at all, despite the weekend rumor that kicked this whole thing off.  You know, at one point, oh, RSA-2048 is broken.  No.  Not.  So the one notable hedge is Mozilla, which was I said lumps - Mozilla lumped 2048 in with P-256 and Curve25519, calling them "weaker."  Well, yeah.  They're weaker than stronger.  But apparently, except for P-256 and maybe Curve25519, which actually is the one that SQRL uses...
+
+LEO:  It's the one I use, too, yeah.  That's the EC-25519, yeah.
+
+STEVE:  Widely used, yeah.  Right.  So what's changed over the weekend is that the question has shifted from "What did they find?" to "Who gets to know?" and "Who's in charge here?"  What's happened is important and seems as wrong to me as the government labeling Anthropic a national security risk after, and apparently because, they refused to allow their AI to be used to control autonomous drones in warfare.  Remember that whole kerfuffle.
+
+LEO:  That was so last month.
+
+STEVE:  My goodness.
+
+LEO:  I'd completely forgotten about that.
+
+STEVE:  Yeah.  But again, they're, like, mucking around in private enterprise.  On the other hand, encryption is national security.
+
+LEO:  Right.
+
+STEVE:  So I get it; right?  Last Thursday's New York Times reported, citing unnamed people, that the NSA had asked OpenAI and Anthropic to pause their cryptography research.  That reporting has now been echoed by Reuters.  On Saturday, Reuters, citing two people familiar with the matter, you know, they'll only talk on the conditions of anonymity, reported that Google, OpenAI, and Anthropic had all paused this work at the NSA's request, Anthropic since October (apparently that's when they paused) and that the NSA is now weighing (get this) going much further (this is Reuters reporting) requiring U.S. government security clearances for AI industry staff doing this work, limiting what commercial AI users may do when probing algorithms for weaknesses.  And also they're requiring that they get a first look at any significant AI-driven code-breaking discovery.
+
+The NSA did not respond to Reuters, and Reuters could not say whether any of this would become a formal requirement or, if so, who would enforce it.  So this is all anonymously sourced.  However, it's now two major news organizations, plus Axios, with no denials.  No one is saying no, that's not what's happening.  What there can be no denying is that the integrity of encryption is truly a matter, as we've been saying, of national and global security.
+
+But remember that the AI companies' joint statement made the point of adding that "slowing legitimate research will not prevent adversaries from making similar discoveries."  They don't like the idea of anyone putting the brakes on, and they recognize it doesn't help for us not to know.  They said:  "AI is advancing quickly, and American labs are not the only research labs."  So I've not seen anyone mention this explicitly, but you can imagine where the adversaries of the West have been burning through all of their tokens for the last few weeks, and will be doing so for the foreseeable future.  You know, us fat Westerners over here, well, we're all running around in a froth because an encryption that we're all using apparently has a problem.  Don't you imagine they just all pounced on it?
+
+LEO:  Yeah, but they're using it, too; right?  I mean, it's not like - this is a global, I mean, this is what everybody, every bank in every nation uses; right?
+
+STEVE:  Right.  But they would like to have it so they could attack here.
+
+LEO:  Yeah, if they could find - oh, yeah, good point.  You know what I would like?  If some really respected cryptographer, a Matthew Green or somebody, is invited in to Anthropic or OpenAI to see the work, to see the proof.  To my knowledge, that has not happened.  It's all hearsay; right?  Has anybody who really has a credential gone in and seen what they've done?  No.
+
+STEVE:  Anybody who has is only doing these ridiculous, you know, comments on the side.
+
+LEO:  I knew, but I couldn't tell you.
+
+STEVE:  Yeah.  I mean...
+
+LEO:  But I mean, it wouldn't be breaking any confidence for somebody like a Matthew Green or Scott Aaronson or somebody to go in, look at it, and come out saying, look, can't tell you what I saw.  But it's serious, and you should treat it seriously, and I do believe they have found something that weakens ECC.
+
+STEVE:  I think we have as much of that as we're going to get from Chrome backing away from P-256.
+
+LEO:  Yeah, but that's just prudent.  I mean, I would do it, too.  So let me ask you, what's the downside to doing that?  Is it computationally much more challenging to do these post-quantum crypto standards?  Because that would be one reason, especially on mobile, where you have limited compute.
+
+STEVE:  Yeah.  I would say moving to P-384 makes a lot more sense...
+
+LEO:  Right.
+
+STEVE:  ...than bringing in a whole new technology.
+
+LEO:  Okay.
+
+STEVE:  For one thing, our processors are better at dealing with our current pre-quantum than they are post.
+
+LEO:  Okay.  Okay.
+
+STEVE:  So, you know, we could use some acceleration there.  But I agree with you.  I guess the question is, it's clearly at this point on a need-to-know basis.  And nobody more needs to know.  What does anyone gain from having Matthew Green make a statement?
+
+LEO:  Well, some certainty that it's more than just "I hear."
+
+STEVE:  Oh, I think it's clearly that.
+
+LEO:  It's clearly more than that.  All right.
+
+STEVE:  But you're right, we don't, we don't have certainty.  But I think it's clearly that.  Anthropic and OpenAI both said they independently discovered...
+
+LEO:  Yeah, I don't trust them.  That's the problem.  I don't trust them.
+
+STEVE:  I can't imagine, okay, Google's entire certificate chain is P-256 except the root.
+
+LEO:  Right.
+
+STEVE:  They're abandoning it within a hundred days.  They wouldn't be doing that.
+
+LEO:  Okay.  That's a good data point.  And Estonia is doing that.  Cloudflare is doing that.
+
+STEVE:  Edge is doing that, yes.
+
+LEO:  Yeah.  So that's a data point.
+
+STEVE:  Yeah.
+
+LEO:  Although, again, if you thought it might be a problem, it would be prudent to do that, even if you hadn't seen proof that it was a problem.  Why not?
+
+STEVE:  And here's the other interesting thing, Leo.  P-256 is so widespread, it's in IoT devices.  It's in our refrigerators.
+
+LEO:  It's in hardware.
+
+STEVE:  It is.  Then I wonder...
+
+LEO:  It's in chip-and-PIN cards.
+
+STEVE:  ...are we ever going to find out?  I would like to know when will we be told.  We'll be, okay, we'll wait three months until the browsers aren't using it.  No.  It's everywhere.
+
+LEO:  No.  Could be years.
+
+STEVE:  I don't think it will ever come out.  I don't know how you...
+
+LEO:  I think it's in your credit cards.  Isn't it in chip-and-PIN?
+
+STEVE:  Yeah, yeah.
+
+LEO:  So that's a hard thing to change globally.  That's not like changing a browser.
+
+STEVE:  It's in people's dongles.  All of our...
+
+LEO:  It's in my dongle.
+
+STEVE:  Yes.
+
+LEO:  Exactly.  I mean, okay, so even like my YubiKey?  Is that what it's using?
+
+STEVE:  Yes, yes.  
+
+LEO:  Oh, see, this is problematic.
+
+STEVE:  It is.  And so maybe we'll be told, maybe they're afraid it could be further weakened, and so that's the concern.  Maybe once they can, like, determine there is a floor to this that nothing can go below, and it's still way out there, they will be...
+
+LEO:  That's hard to prove; right?  That's hard to prove.
+
+STEVE:  It is.  I mean, it's better just to say nothing.  But you can't keep a secret like this forever.
+
+LEO:  So this Swiss key that I use, this is what I use because I thought this would be better for everything.  I use it for logging into my machines, for SSH, for everything.  That's got ECC...
+
+STEVE:  P-256.
+
+LEO:  ...P-256 in it?
+
+STEVE:  Yeah.
+
+LEO:  So that's a problem.  Right?  There's millions, billions of these.
+
+STEVE:  Passkeys use it because passkeys have to store all these ridiculous keys.  SQRL didn't.  But that's what Passkeys do.  So of course they use Elliptic Curve because it conserves on storage space.
+
+LEO:  Right.  Of course.  Okay.  Do you want to take a little break?
+
+STEVE:  Now is our last break, and we are done with this.  We're now going to take a quick look at Chrome, some feedback, and then a wonderful, just it's such a good obit.
+
+LEO:  Okay.  And then at the end you're going to tell us what we should do.
+
+STEVE:  Can't do anything.  I'll tell you right now.
+
+LEO:  That's really important.
+
+STEVE:  Tell you right now.  Don't have to wait for it.
+
+LEO:  Yeah.  When your uncle comes to you and says, "Leo, Leo, I've heard all this about this crypto being broken, what should I do?  I'm using WhatsApp, or I'm using Signal, or I'm using Apple's Messages.  What should I do?"
+
+STEVE:  Well, now, WhatsApp and Signal, they both went to hybrid quite a while ago.
+
+LEO:  So they're good.  They're good.
+
+STEVE:  They're safe, yes.
+
+LEO:  But, yeah, okay.  So that's good.  That's an advice I can say, use Signal.
+
+STEVE:  Yeah.  And I do notice that all my iThings want to update.  So that's interesting.
+
+LEO:  Hmm.  Hmm.  All right.  We'll take a little time out and continue.  Steve Gibson doing his best not to scare us.  I might point out you're not - I'm not completely reassured.  I don't - it's just we don't know.  That's what's hard is we just don't know.  We'd be prudent to assume this is the case.  Like, it's been weakened, how badly we don't know.
+
+STEVE:  And we may never know.
+
+LEO:  We may never know.  I find that hard to believe.
+
+STEVE:  I do, too, because I don't think you can keep this forever.
+
+LEO:  You can't keep this a secret forever because Chinese models will work.
+
+STEVE:  And some, I mean, we know AI's going to get stronger.  There will be somebody who's got a bunch of agents running around loose with funny voices, a pair of Sparks...
+
+LEO:  I'm working on it right now, Steve.  No, I'm not.  Do not come to my house.
+
+STEVE:  It's going to be independently discovered.
+
+LEO:  It will be.  That's the problem.
+
+STEVE:  And then it will be known.
+
+LEO:  That's the problem.  I mean, there's the issue of how long can Anthropic or OpenAI keep it a secret.  But there's the larger issue of...
+
+STEVE:  It will be independently discovered because people are now going to be saying I want to be the one to independently discover this sucker, so I'm going to burn the midnight tokens.
+
+LEO:  Yup.  Okay.  This is a good time for you to all join Club TWiT.  This would be the last place you can come to get the actual information.  This is it, right here.  If you're not a member of the Club, please consider joining Club TWiT.  It supports us in what we do.  It's a way of voting.  If you ask me, it's a way of voting for the content that you love.  I know there's a lot of places that can use your money, and probably you can use it more than anybody.  So I don't, you know, expect you - if you can't afford it, I completely understand.  That's why we will always offer free content.  It's not a paywall.  But if you can, and you want to support this, and you think it's important, we'd sure like you to be in the Club:  TWiT.tv/clubtwit.
+
+Join the Club.  You get access to the Club TWiT Discord, which is full of very smart people, many of whom are probably actively trying to crack ECC-256 right now.  You'll also get special programming we don't do anywhere else, like our AI User Group.  Stacey's Book Club is coming up soon.  Lots of great stuff.  Ten bucks a month, TWiT.tv/clubtwit.  That's enough said.  Not going to belabor the point.
+
+STEVE:  I've said enough about Chrome.  We know that it's being pulled.
+
+LEO:  Yeah.
+
+STEVE:  But I did some research on where P-256 is in use.  It turns out that on the certificate side, it's unlikely to be a big problem.  Chrome's and Edge's and presumably Firefox, this will affect about 25% of all unexpired certificates whose browsers - that browsers currently trust.  Those certificates are signed by eight certificate authorities.  And then of course there are multiple intermediates signed by the roots, so that's 330 intermediates and three roots.
+
+LEO:  What do the roots use?
+
+STEVE:  Well, in Google's case it was 384.
+
+LEO:  Okay, good.
+
+STEVE:  So they're safe.  They were conservative.  So they don't need to update everybody's roots.  More than 99% of those certificates, however, will already be expiring before that deadline, the March 15th deadline.  So most of the web will organically roll off of those P-256 certificates just by having them renewed as 384.
+
+Three quarters of the current exposure to P-256 arises from just one intermediate certificate, interestingly.  It's Google Trust Services WE1, which happens to be the certificate that Cloudflare hands to most of its customers.  So it'll just start using a different certificate.  And that probably explains Matthew Prince's early behind-the-scenes involvement, though less so his muddled and deleted postings.
+
+Google's own WE2 certificate, WE1 is the common name, and then all of the domains that they support, you know, *.google and everything, all of those domains are in the alternative name field of the certificates.  So the common name WE2, that's Google's own root certificate, or the certificate above the root which needs to change.  And I visited Google.com and snapped a photo of the certificate in Firefox just, you know, the one that Google.com offers, not its root, but Google.com.  It's in the show notes here, and you can see *.google.com.  The validity is between December 13th, 2023, and the 20th of February, 2029.  So that one will be lasting a while.  But sure enough, it is elliptic curve with a key size of 256.  So that one would be vulnerable.
+
+I did discover a very cool site, Leo.  The site is named p256check.com, p256check.com.  Put whatever domains in you want.  I put GRC.com and Google.com.  And it gives you a really nice-looking screen.  I've got it in the show notes.  And we're looking at it live.
+
+LEO:  I'm looking at mine, and my leaf key is 256.  I don't even know what that is, but...
+
+STEVE:  The leaf is the actual certificate that was issued to you.
+
+LEO:  Okay.
+
+STEVE:  So in a certificate chain, the leaf is the end certificate.
+
+LEO:  Oh, that's mine, okay.
+
+STEVE:  And are you Let's Encrypt?  No.  Because that would be...
+
+LEO:  Probably.  Probably.  I don't - yeah.
+
+STEVE:  Oh, yeah, yes, ISRG.  So you're Let's Encrypt.
+
+LEO:  Okay.
+
+STEVE:  And their lower chain, see, 384, 384, 384.
+
+LEO:  Yeah, there's that [crosstalk], yeah.
+
+STEVE:  But they chain up to you.  So they will be changing their technology so that the leafs they issue will then be P-384.
+
+LEO:  And that's all automatic, so I don't have to worry about that.
+
+STEVE:  Yes.  You don't have to do anything.  
+
+LEO:  Now, TWiT is clear.  Look at that.  Whoever we use - oh, Amazon.
+
+STEVE:  There you are, RSA-2048. 
+
+LEO:  Yeah.
+
+STEVE:  So you've got the same key strength or the same chain strength that I have.
+
+LEO:  Right.  And there's Google, which as you can see they have the same leaf problem.
+
+STEVE:  And again for our listeners, it's P-256check.com will allow you to check any site.
+
+LEO:  I'm in good company.  A lot of leaf keys.
+
+STEVE:  Yeah.
+
+LEO:  Even Apple's leaf is P-256, as well as their public EV - wow.  [Crosstalk] key.
+
+STEVE:  Yeah, and there's a 256, 256, and that chains down.  But notice that it chains down to DigiCert's 384.  
+
+LEO:  Right.
+
+STEVE:  So again, the roots were all issued with stronger signing than all the certs that depend upon the roots.
+
+LEO:  Right.  This is a great site.
+
+STEVE:  Yup.
+
+LEO:  Somebody whipped this one up quickly.
+
+STEVE:  Yup.
+
+LEO:  Very nice.
+
+STEVE:  P-256 chain checker at P-256check.com.  Okay.  So a couple pieces of feedback, to change the subject completely.  And then we've got a wonderful obit.
+
+Brandon Spriggs, his subject was:  "Interesting occurrence today whereby" - get this Leo - "malicious actors brought GRC tools along with the malware."  I said, "What?!"  Brandon wrote:  "Hi, Steve, long-time listener here with a neat tidbit.  At work today we received two threat alerts from Huntress on some of our monitored endpoints.  The endpoints had become infected with some kind of remote access tool, but what I found particularly egregious is that they brought along some of your freeware.  In both machines we located copies of GRC's InSpectre tool used to look for Meltdown and Spectre vulnerabilities in systems.  I'm not entirely sure why they brought along your tool, but I'm sure it wasn't good.  They also deployed file exfiltration tools and other nasty goodies.  Suffice to say those machines are getting a good reinstall of Windows.  Looking forward to catching up on yesterday's podcast after this mess.  Cheers."
+
+Okay.  So that's interesting.  The fourth release of InSpectre added the feature that this malware was likely using.  When that feature was added, I wrote this:  "Release #4  Silent System Probe Option:  When InSpectre is launched with the string 'probe' in its command line, its Windows user interface will be suppressed, and InSpectre will act like a command-line utility.  It will assess its hosting system's status, then immediately terminate itself, returning a decimal exitcode which encodes the eight 'trouble bits' shown in the table below."
+
+And I have a table there where I'm showing these various releases.  "These bits itemize any trouble.  Therefore, for example, an exitcode of zero (0) is returned only by a fully secure system.  Since InSpectre's exitcode is the sum of the values shown in the table" - you know, they're all binary bits, so from 1 to 255 or 0, which are true for any specific system - "the table can be used to decompose InSpectre's probe-mode exitcode to determine the system's trouble." 
+
+So I'm not sure whether I should feel flattered or annoyed, but it really doesn't matter.  As with any ethically-neutral technology, it's how it's used that matters.  What's interesting is that InSpectre's presence on that system or those systems, I think he said he found it on two, suggests some rather sophisticated malware that might be able to leverage those CPUs' Meltdown and Spectre optimizations.  You know, we've become familiar with the term IoC meaning "Indicator of Compromise," but I never imagined that one of my own pieces of freeware might become exactly such an IoC. 
+
+Bob Russo wrote:  "Steve, based on your suggestion, I decided to see if AI could help me improve a couple of my TVs:  a Sony Bravia and a Hisense.  Using GitHub Copilot, I was able to connect to the Sony wirelessly through ADB, remove unwanted apps, and replace the launcher with very little effort.  The difference was remarkable.  The TV now powers on so quickly that it feels like a completely different device."
+
+LEO:  Wow.
+
+STEVE:  Yeah.  "My 2019 Hisense was a bit more challenging.  It does not expose ADB over Wi-Fi, so I had to connect through USB.  That required purchasing the correct USB On-The-Go cable.  Once I got connected, GitHub Copilot walked me through removing the bloatware and replacing the launcher.  This TV had always been painfully slow to start up, but now it powers on almost instantly. 
+
+"Copilot did not try to build a new launcher in either case.  Instead, it located a well-regarded open-source launcher that does not include tracking or unnecessary extras, which was exactly what I wanted.  Thanks for the suggestion.  It worked out far better than I expected.  Been listening since day one.  Bob."
+
+So that's the experience that has been echoed by so many of our listeners.  I included Bob's note specifically because he used GitHub Copilot, and I'd only been talking about Claude.  Since I'm tending to be a bit Anthropic-centric, I wanted to mention that any of the strong AIs can be used to accomplish the same thing. 
+
+Also, Claude did initially refer me to the same well-known and well-established Home Screen launcher project which is known as "Projectivy Launcher."  And I tried it first.  Bob was happy with it, and that's great.  But I wanted to see what I could have and whether I could have exactly what I wanted.  You know, like with a 14-day rain forecast along the bottom and just absolutely customized.  I mean, the thing says "Good morning Steve and Lorrie."  So all I needed to do was ask Claude for that, and it authored a new bespoke launcher from scratch for me. 
+
+So anyway, I just want to encourage anybody.  I had some friends over for dinner last night and showed them the screen.  One of them was more techie.  And they commented that this was like would be a perfectly accessible way to introduce somebody to the power of contemporary AI who hadn't really found any use for it themselves.  I mean, it really is amazing what a night-and-day difference it makes when you just remove all the crap that today's smart TVs have in them.
+
+And finally, someone posting as Nomad Everyday, he said:  "Hey, Steve.  I'm listening to you and Leo talk about quantum crypto Anthropic.  So does that mean that you and Leo can reverse engineer crypto to get your lost hard drive full of cryptocurrency back?"
+
+LEO:  Oh, if only.
+
+STEVE:  Okay.  So Leo and I have somewhat inverse situations.  Leo still has his Bitcoin wallet.  What he doesn't have is the password that he used to encrypt that wallet.  Unfortunately, I no longer have my wallet, even though I'm pretty certain that I would know its password.  That wallet was overwritten by the most expensive installation of Windows of my life.
+
+LEO:  It cost him 50 bitcoins, everybody.
+
+STEVE:  It cost 50 bitcoin for me to install Windows.
+
+LEO:  Oh, man.
+
+STEVE:  And the pain varies with the market.
+
+LEO:  Yeah, it's less now.
+
+STEVE:  It got up to 120 something.
+
+LEO:  Yeah, yeah.
+
+STEVE:  Oh, boy.
+
+LEO:  That's a lot of money.
+
+STEVE:  But anyway, to answer his question directly, that P-256 elliptic curve crypto, whose passing we will shortly be observing with some reverence, was an asymmetric key, you know, public/private cryptosystem.  Bitcoin wallets are protected by a symmetric secret key.  The user enters their secret key, the wallet runs it through a key-strengthening PBKDF, probably with a per-key salt.  That produces a derivative secret key that's then used to decrypt the wallet.  In other words, nothing will help my situation since those bits are dust, you know, they're underneath some Microsoft bloatware.  And unfortunately, nothing that's recently happened to P-256 will help Leo to retrieve his bitcoins. 
+
+LEO:  There is the question, though, of whether bitcoin itself needs to be reengineered.
+
+STEVE:  I can't speak.  I know that some old...
+
+LEO:  I've seen some people saying they're worried.
+
+STEVE:  There are some very, very early bitcoin that have been moving out of the chain.
+
+LEO:  That's right.
+
+STEVE:  And so I think that the technology, everything that I've seen is all symmetric key protecting the wallet.  And I don't understand how that's at risk, but...
+
+LEO:  It apparently uses an elliptic curve called secp256k1, which is not r1.
+
+STEVE:  But I wonder for what?  I wonder for what it uses it.  I mean, if it allowed you to go back and attack the - like forge ownership of a wallet that was in the ledger from a decade ago, that would be unbelievable.  I mean, it would be huge.  But again, I can't speak one way or the other.  I just don't know.
+
+What I do know is "P-256, workhorse elliptic curve, dies at 29."
+
+LEO:  Awww.
+
+STEVE:  The obituary reads:  "P-256, the elliptic curve that authenticated a large share of the world's TLS handshakes" - and Leo, by using that site, you just found a bunch.
+
+LEO:  Yeah.
+
+STEVE:  "As well as Passkeys and software updates, died on December 2nd after a short illness.  It was 29.  The family has not disclosed the cause.  Those close to the curve describe a sudden loss of security margin.  No official paper has been published.  The family asks for privacy and, when convenient, a preprint.  The deceased was known to NIST as P-256, to the SECG as secp256r1, and to ANSI X9.62 as prime256v1.  OpenSSL, a friend of two decades, called it prime256v1 to the very end. 
+
+"P-256 was born on August 16th, 1997, to" - and then we have a long hex number.  "Jerry Solinas of the National Security Agency is credited with the delivery.  No parents were named on the birth certificate. 
+
+"A lifelong orphan, P-256 was followed everywhere by the missing paperwork.  In 2013 an associate, Dual_EC_DRBG, was credibly accused of hiding a backdoor, and many wondered aloud whether P-256's unexplained seed concealed another.  P-256 issued no statement and completed several billion handshakes that day. 
+
+"Seven weeks before it died, P-256 finally met its parents.  drand48() was there, and the Unix timestamp remembered the day exactly.  
+
+"The agency that raised it was sparing with praise.  The NSA trusted P-256 with its lesser secrets and saved the important ones to its larger sibling, P-384.  When the agency drew up its CNSA suite in 2015, it kept P-384 and left P-256 off without comment. 
+
+"A 2013 implementation made it several times faster than P-384, and the rest of the world put it to work.  FIDO chose it for security keys and passkeys.  It signed DNSSEC zones, eSIM activations, JSON Web Tokens, and Certificate Transparency logs.  TLS 1.3 required every implementation to support it.  For many years P-256 was the constant companion of Apple's Secure Enclave.  And the family describes the Enclave's occasional meetings with P-384 as 'purely professional.'"
+
+"As for reputation, in 2013 SafeCurves examined it in public and failed it on four counts.  P-256 bore this with the composure of a curve whose cofactor is 1. 
+
+"ECDSA, its longtime business partner, demanded a fresh, unbiased nonce for every signature.  When a nonce leaked or repeated, both names usually made the papers.  Relations cooled in 2010 after the PlayStation 3 affair, in which ECDSA reused one nonce throughout and P-256 was not involved.  They reconciled three years later over RFC-6979 and went on to sign hundreds of millions of certificates together. 
+
+"In fairness, P-256 had shortcomings of its own.  For most of its life it was hampered by incomplete addition formulas, and those who worked most closely with it learned to make allowances for its exceptional cases.  Complete formulas arrived when it was 18, and were still being refined the month before it died. 
+
+"In its later years, for the past decade, P-256 was widely understood to have been replaced.  Curve25519 and Ed25519 had constants anyone could derive.  OpenSSH made Ed25519 its default in 2023, and in the same year even NIST approved Ed25519.  P-256 attended the talks announcing its retirement and then returned to carrying traffic. 
+
+"The succession is unsettled.  OpenSSH has since changed its default from Ed25519 to P-384, the sibling the agency preferred all along.  P-256 was verifying signatures on the morning the NSA advisory was published.  Witnesses say it finished the handshake it was on. 
+
+"And for survivors, P-256 is survived by its siblings, P-384 and P-521, the latter of whose name is not a typo" - right, because you would think 512, but no, 521 - "by a cousin, secp256k1, who went into finance, rarely called, and has spent the days since reassuring Bitcoin holders that the condition does not run in the family; and by Ed25519 and X25519, who spent 10 years being introduced as its replacement and are now putting their own affairs in order.  It also leaves billions of private keys in hardware that cannot be changed.  Apple's Secure Enclave, whom the family describes as a 'dear friend,' is said to be inconsolable.
+
+"A service will be held in constant time on March 15, 2027, at the Chrome Root Ceremony.  Guests are requested to adhere to the buddy system:  no curve is to attend without a lattice. 
+
+"In keeping with its wishes, P-256 will be interred in compressed form.  In lieu of flowers, the family asks that you rotate your keys."
+
+LEO:  I love it.
+
+STEVE:  So I thought that was very cute.  I've got a link to the original.  It was published at int08h.com, and thanks again to Simon Zerafa.
+
+LEO:  Very nice.  Very nice.
+
+STEVE:  For pointing me to it.
+
+LEO:  And thank you for clarifying, to the degree that you were able, what is going on in crypto now because it's just a muddle.
+
+STEVE:  I think I know exactly where we are.  Yeah.  It's a mess.  But it has to be.
+
+LEO:  It has to be.  I guess it's the case.  It has to be.
+
+STEVE:  And I really do think what we are going to be talking about at an unknown number of weeks or months in the future will be the disclosure by an independent researcher who the NSA cannot put under a government, I mean, that's why the government wants to require security clearance.
+
+LEO:  Yes, sure.
+
+STEVE:  Is that then you are effed if you leak. 
+
+LEO:  Yeah, yeah.
+
+STEVE:  So I would just say no.  Thanks, we won't do it.  I mean, it's completely harebrained.  
+
+LEO:  So most of my - I'm just looking.  I had the Gemini Neon go look at all my certificates.  Almost all of them are 256.
+
+STEVE:  Yeah.  I mean, it was the workhorse.
+
+LEO:  It's Let's Encrypt.  Yeah.
+
+STEVE:  It was the workhorse because it was a short key, and it was fast to use.  Unfortunately, it turns out, it was a little bit fast and loose.
+
+LEO:  Yes.  I got some work to do.  Everything, it looks like - Caddy, Let's Encrypt, Cloudflare, Edge Certs, Syncthing, everything.  Wow.  Yikes.
+
+STEVE:  And I'll bet our NASes are, too.  I would imagine that the Synologies are.
+
+LEO:  Yeah, I bet so.  Yup.  Wow.  Now some of that isn't - doesn't have an attack surface.  My NAS is not publicly visible.
+
+STEVE:  Right, no one can get to mine.
+
+LEO:  Yeah.
+
+STEVE:  And, I mean, you know, they'll do an update, and we will move to 384, and it'll be no biggie.
+
+LEO:  Oh, yeah.  Good news.  The Attic NAS, the Synology, RSA-2048.
+
+STEVE:  Nice.  That's good to know.
+
+LEO:  That's very good to know, yeah.  And my S/MIME certificate is RSA-4096.
+
+STEVE:  Woohoo.
+
+LEO:  Woo!  Wow.  It's really a...
+
+STEVE:  And isn't it - it's really interesting to me that good old prime factorization is the problem that beat AI.  
+
+LEO:  Isn't that funny.
+
+STEVE:  I mean, it was the original concept.
+
+LEO:  I'll ask AI to help me understand this.  Is there a short-form version of - not really - of explaining what ECC did that's different from primary factorization?
+
+STEVE:  You literally need - maybe if it could show you a diagram.  It's got a diagram of these weird curves, and a line intersects it in a couple locations.  And, I mean, it's...
+
+LEO:  So it's another - it's a trapdoor function; right?
+
+STEVE:  It's a trapdoor function.
+
+LEO:  Yeah, it's one way, basically.
+
+STEVE:  That is exactly right.  You're able to multiply...
+
+LEO:  And that was the big - that was the big fear is that AI would prove that P = NP, which would undermine all of those trapdoor functions.
+
+STEVE:  Which would tell you that there is a solution, yes.
+
+LEO:  Yes.  And it's a solution that's computationally feasible.  But again, really important for us to remember, breaking doesn't mean the same thing.  It means weakening.  And we just don't know how much weaker it is, if it's weaker at all.
+
+STEVE:  Right.  That's the takeaway.  Everyone says it's broken.  Even Bruce.  Bruce says "I have it on a reliable source that it's broken."  But that is not what he means.
+
+LEO:  He means weakened.
+
+STEVE:  He means not as good as we thought.
+
+LEO:  Right.  But that doesn't tell you how good it is.
+
+STEVE:  No one is.  And we don't know how scared they are.  I mean, I suspect it's still strong.  It's not, I mean, I think we would know if it was house on fire.  And so the labs reported to the government, being responsible, that they had weakened.  And notice, you're seeing it.  Everywhere around you is P-256.
+
+LEO:  Yeah.  It does matter.
+
+STEVE:  So it matters that it got weakened.
+
+LEO:  Yeah.
+
+STEVE:  It matters.
+
+LEO:  And knowing these labs and their willingness to overstate things, it may even be that it just made progress in a way that makes them think that at some point it could be weakened.
+
+STEVE:  Yes, yes, yes, yes.  We just don't know.
+
+LEO:  We just don't know.  We don't know at all.  Okay.  But again, fortunately, we have these post-quantum standards.
+
+STEVE:  Yes.  And we didn't do post-quantum to be AI proof.
+
+LEO:  Right.
+
+STEVE:  We did them to be quantum-proof, and there are no quantum computers.
+
+LEO:  It turns out AI can do, maybe can do what quantum computers could do.  Also, it turns out, RSA is fine.
+
+STEVE:  Yeah.
+
+LEO:  Would it be prudent, do you think, to move to 3084 instead of 2048?
+
+STEVE:  The security margin is so big on 2048.
+
+LEO:  Yeah.
+
+STEVE:  And it just, you know.
+
+LEO:  Yeah.
+
+STEVE:  And it does slow things down.  So...
+
+LEO:  That's what it is.
+
+STEVE:  And that's a price you pay every single time you negotiate. 
+
+LEO:  Right.
+
+STEVE:  So I'm completely happy at 2048.
+
+Copyright (c) 2026 by Steve Gibson and Leo Laporte.  SOME RIGHTS RESERVED.  This work is licensed for the good of the Internet Community under the Creative Commons License v2.5.  See the following Web page for details:  https://creativecommons.org/licenses/by-nc-sa/2.5/.
+
+
+
