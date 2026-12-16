@@ -13,7 +13,9 @@ git-update unless -Quick is used; the OpenAI key comes from the
 GIT_UPDATE_OPENAI_API_KEY environment variable or an already-unlocked Bitwarden
 session (see Get-Help git-update). Returns to the original directory when finished.
 
-Depends on git-update (same module) for pulls, commits, pushes, and commit messages.
+Depends on git-update (same module) for branch checks, pulls, commits, pushes, and
+commit messages. Repositories outside main are flagged with a warning and skipped
+while the batch continues.
 
 When AI commit messages are used, each repository's model and token usage is shown by
 git-update, and a one-line total (calls, models, tokens) is shown at the end.
@@ -48,12 +50,13 @@ git-update
 
 .NOTES
 Filename : git-update-all.ps1 (standalone copy generated from the GitUpdate module)
-Revision : 1.6.1
+Revision : 1.7.0
 Author   : Jason Lamb
 Created  : 2026-06-13
-Modified : 2026-12-14
+Modified : 2026-12-15
 Requires : git-update.ps1 (same folder as this file)
 Changelog:
+  1.7.0 uses git-update's main branch check to flag and skip repositories during the batch
   1.6.1 uses git.jasr.cloud when cloning JL-WP-Today-in-History
   1.6.0 added github-admin and .github to the allowlist and prompts to clone missing repositories
   1.0.0 initial release

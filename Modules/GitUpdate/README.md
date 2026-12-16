@@ -25,7 +25,7 @@ Modules\GitUpdate\
 
 Source files: [`Public/git-update.ps1`](Public/git-update.ps1) and [`Public/git-update-all.ps1`](Public/git-update-all.ps1). Each of them has a comment at the top that links back to this README.
 
-`git-update-all` runs `git clone` after confirmation and delegates pulls, commits, pushes, and commit messages to `git-update`.
+`git-update-all` runs `git clone` after confirmation and delegates branch checks, pulls, commits, pushes, and commit messages to `git-update`. Both commands warn with the repository path and skip the update when a branch other than `main` is checked out or HEAD is detached. The batch continues with the next repository.
 
 ## Requirements
 

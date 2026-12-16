@@ -11,7 +11,9 @@ Pulls with rebase and autostash, stages all changes, generates a commit message,
 commits, and pushes to origin/main. The commit message is generated from the staged
 diff via OpenAI (gpt-4o-mini). If the key is missing, the API call fails, or -Quick is
 used, a timestamped message is used instead. Stops without committing or pushing if the
-pull fails.
+pull fails. Requires the current branch to be main. Warns and skips the update
+when a different branch is checked out, HEAD is detached, or the branch cannot
+be determined.
 
 The OpenAI key comes from the GIT_UPDATE_OPENAI_API_KEY environment variable. If that is
 not set and the Bitwarden CLI (bw) is installed and already unlocked in the current
@@ -44,11 +46,12 @@ https://platform.openai.com/docs/api-reference/chat
 
 .NOTES
 Filename : Public\git-update.ps1 (part of the GitUpdate module)
-Revision : 1.2.0
+Revision : 1.3.0
 Author   : Jason Lamb (with help from Claude Code CLI)
 Created  : 2026-05-05
-Modified : 2026-10-19
+Modified : 2026-12-15
 Changelog:
+  1.3.0 warns and skips before pulling when the current branch is not main
   1.0.0 initial release
   1.0.1 bail out on pull failure instead of committing/pushing into a diverged state;
         switched pull to --rebase --autostash; added push-failure handling
@@ -82,6 +85,18 @@ function git-update {
     $gitDir = Get-ChildItem -Path (Get-Location).Path -Force -Filter '.git' -Directory -ErrorAction SilentlyContinue
     if (-not $gitDir) {
         Write-Host "Not a git repository. Navigate to a git repo folder first." -ForegroundColor Red
+        return
+    }
+
+    $repositoryPath = (Get-Location).Path
+    $branch = git branch --show-current
+    if ($LASTEXITCODE -ne 0) {
+        Write-Warning "Skipping '$repositoryPath' because Git could not determine the current branch."
+        return
+    }
+    if ($branch -cne 'main') {
+        $branchLabel = if ($branch) { "branch '$branch'" } else { 'a detached HEAD' }
+        Write-Warning "Skipping '$repositoryPath' because it has $branchLabel. Switch to 'main' to use git-update."
         return
     }
 

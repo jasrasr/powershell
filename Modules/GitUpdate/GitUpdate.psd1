@@ -1,10 +1,10 @@
 @{
     RootModule            = 'GitUpdate.psm1'
-    ModuleVersion         = '1.7.1'
+    ModuleVersion         = '1.8.0'
     GUID                  = 'b6f0c1f4-5a1e-4c7e-9a3d-2f8e6d1c4a57'
     Author                = 'Jason Lamb'
     CompanyName           = 'Cooper Machinery Services'
-    Description           = 'git-update (pull/add/commit/push with optional AI commit message) and git-update-all (runs git-update across the approved repository allowlist).'
+    Description           = 'Update repositories on main with git-update or run it across the approved allowlist with git-update-all.'
     PowerShellVersion     = '5.1'
     CompatiblePSEditions  = @('Desktop', 'Core')
     FunctionsToExport     = @('git-update', 'git-update-all', 'git-release', 'Get-GitUpdateVersion')
@@ -18,6 +18,7 @@
             # Newest first. List the file revisions shipped in each module version;
             # details live in each Public\*.ps1 file's .NOTES changelog.
             ReleaseNotes = @'
+1.8.0 (2026-12-15) git-update 1.3.0, git-update-all 1.7.0. Warn and skip repositories outside main.
 1.7.1 (2026-12-14) git-update-all 1.6.1. Clone JL-WP-Today-in-History from git.jasr.cloud.
 1.7.0 (2026-12-14) git-update-all 1.6.0. Added github-admin and .github to the allowlist and clone prompts for missing repositories.
 1.6.1 (2026-12-14) git-update-all 1.5.1. Added the jasrasr profile repository to the allowlist.
