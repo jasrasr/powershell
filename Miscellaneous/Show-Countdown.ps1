@@ -68,20 +68,19 @@ if (-not $hasDateComponent -and $parsedTarget -lt (Get-Date)) {
 [datetime]$TargetDateTime = $parsedTarget
 
 #region Big-digit font (5 rows tall) used by the terminal renderer
-# Digits are laid out as classic seven-segment displays: top bar, upper-left/upper-right
-# verticals, middle bar, lower-left/lower-right verticals, bottom bar - each segment either
-# fully on or fully off, so digits read like a real digital clock instead of solid blobs.
+# Digits use a continuous 5x5 block font with connected strokes (no open corners), so
+# similar digits like 0/8, 1/7 and 3/9 stay clearly distinguishable when scaled up.
 $script:BigFont = @{
-    '0' = @(' ███ ', '█   █', '     ', '█   █', ' ███ ')
-    '1' = @('     ', '    █', '     ', '    █', '     ')
-    '2' = @(' ███ ', '    █', ' ███ ', '█    ', ' ███ ')
-    '3' = @(' ███ ', '    █', ' ███ ', '    █', ' ███ ')
-    '4' = @('     ', '█   █', ' ███ ', '    █', '     ')
-    '5' = @(' ███ ', '█    ', ' ███ ', '    █', ' ███ ')
-    '6' = @(' ███ ', '█    ', ' ███ ', '█   █', ' ███ ')
-    '7' = @(' ███ ', '    █', '     ', '    █', '     ')
-    '8' = @(' ███ ', '█   █', ' ███ ', '█   █', ' ███ ')
-    '9' = @(' ███ ', '█   █', ' ███ ', '    █', ' ███ ')
+    '0' = @('█████', '█   █', '█   █', '█   █', '█████')
+    '1' = @(' ██  ', '  █  ', '  █  ', '  █  ', '█████')
+    '2' = @('█████', '    █', '█████', '█    ', '█████')
+    '3' = @('█████', '    █', ' ████', '    █', '█████')
+    '4' = @('█   █', '█   █', '█████', '    █', '    █')
+    '5' = @('█████', '█    ', '█████', '    █', '█████')
+    '6' = @('█████', '█    ', '█████', '█   █', '█████')
+    '7' = @('█████', '    █', '    █', '    █', '    █')
+    '8' = @('█████', '█   █', '█████', '█   █', '█████')
+    '9' = @('█████', '█   █', '█████', '    █', '█████')
     ':' = @('     ', '  █  ', '     ', '  █  ', '     ')
     ' ' = @('     ', '     ', '     ', '     ', '     ')
     '-' = @('     ', '     ', '█████', '     ', '     ')
