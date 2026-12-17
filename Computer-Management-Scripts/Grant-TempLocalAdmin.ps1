@@ -4,19 +4,19 @@
 # Status  : (default) checks every computer in the log for active grants; if none are active, shows the most recent grant. Reconciles expired grants into the log.
 # Terminate : removes a grant early (named, or pick from the active list).
 # Saved on the running computer : $psexports\TempLocalAdmin-Log.csv (one log, every run appends; falls back to C:\temp\powershell-exports if $psexports is not set).
-# Saved on the impacted computer : scheduled task TempLocalAdmin-<user>, record file C:\ProgramData\IT\TempLocalAdmin\<user>.json (deleted when the grant ends), text log C:\temp\powershell\TempLocalAdmin-Log.txt, Application event log entries (source CooperTempAdmin: 4100 grant, 4101 expired, 4102 revoked).
+# Saved on the impacted computer : scheduled task TempLocalAdmin-<user>, record file C:\ProgramData\IT\TempLocalAdmin\<user>.json (deleted when the grant ends), text log C:\temp\powershell\TempLocalAdmin-Log.txt, Application event log entries (source LocalTempAdmin: 4100 grant, 4101 expired, 4102 revoked).
 # Remote computers: you are prompted for your admin credential each run (nothing is stored).
-# REQUIRES manager approval and a Freshservice ticket for every grant. Run from an elevated PowerShell window as an account that is local admin on the target.
+# REQUIRES manager approval and a ticket from your ticket system for every grant. Run from an elevated PowerShell window as an account that is local admin on the target.
 # Author : Jason Lamb
 # Created Date : 2026-12-14
 # Modified Date : 2026-12-14
 #
 # Examples:
 #   .\Grant-TempLocalAdmin.ps1                                                            # status (active grants, or the last one)
-#   .\Grant-TempLocalAdmin.ps1 -Grant -ComputerName PC01 -Member COOPERSERVICES\jsmith -Hours 4 -Ticket INC-1234
+#   .\Grant-TempLocalAdmin.ps1 -Grant -ComputerName PC01 -Member DOMAIN\jsmith -Hours 4 -Ticket INC-1234
 #   .\Grant-TempLocalAdmin.ps1 -Terminate                                                 # pick an active grant to end
-#   .\Grant-TempLocalAdmin.ps1 -Terminate -ComputerName PC01 -Member COOPERSERVICES\jsmith
-#   .\Grant-TempLocalAdmin.ps1 -Grant -ComputerName PC01 -Member COOPERSERVICES\jsmith -Ticket INC-1234 -WhatIf
+#   .\Grant-TempLocalAdmin.ps1 -Terminate -ComputerName PC01 -Member DOMAIN\jsmith
+#   .\Grant-TempLocalAdmin.ps1 -Grant -ComputerName PC01 -Member DOMAIN\jsmith -Ticket INC-1234 -WhatIf
 
 [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'High', DefaultParameterSetName = 'Status')]
 param(
@@ -35,7 +35,7 @@ param(
     [ValidateRange(1, 24)]
     [int]$Hours = 4,
 
-    # Freshservice ticket reference (required for -Grant)
+    # Ticket system reference (required for -Grant)
     [ValidatePattern('^[A-Za-z0-9_\-# ]{1,40}$')]
     [string]$Ticket,
 
@@ -129,10 +129,10 @@ $GrantBlock = {
 
     function Write-Evt([int]$Id, [string]$Text) {
         try {
-            if (-not [System.Diagnostics.EventLog]::SourceExists('CooperTempAdmin')) {
-                [System.Diagnostics.EventLog]::CreateEventSource('CooperTempAdmin', 'Application')
+            if (-not [System.Diagnostics.EventLog]::SourceExists('LocalTempAdmin')) {
+                [System.Diagnostics.EventLog]::CreateEventSource('LocalTempAdmin', 'Application')
             }
-            [System.Diagnostics.EventLog]::WriteEntry('CooperTempAdmin', $Text, 'Information', $Id)
+            [System.Diagnostics.EventLog]::WriteEntry('LocalTempAdmin', $Text, 'Information', $Id)
         } catch { }
     }
 
@@ -156,8 +156,8 @@ $GrantBlock = {
 `$m = '$Member'
 Remove-LocalGroupMember -Group 'Administrators' -Member `$m -ErrorAction SilentlyContinue
 try {
-    if (-not [System.Diagnostics.EventLog]::SourceExists('CooperTempAdmin')) { [System.Diagnostics.EventLog]::CreateEventSource('CooperTempAdmin','Application') }
-    [System.Diagnostics.EventLog]::WriteEntry('CooperTempAdmin', "Temporary local admin expired and was removed: `$m (ticket $Ticket)", 'Information', 4101)
+    if (-not [System.Diagnostics.EventLog]::SourceExists('LocalTempAdmin')) { [System.Diagnostics.EventLog]::CreateEventSource('LocalTempAdmin','Application') }
+    [System.Diagnostics.EventLog]::WriteEntry('LocalTempAdmin', "Temporary local admin expired and was removed: `$m (ticket $Ticket)", 'Information', 4101)
 } catch { }
 try {
     New-Item -Path '$RemoteLogFolder' -ItemType Directory -Force | Out-Null
@@ -225,8 +225,8 @@ $TerminateBlock = {
 
     if ($wasAdmin) {
         try {
-            if (-not [System.Diagnostics.EventLog]::SourceExists('CooperTempAdmin')) { [System.Diagnostics.EventLog]::CreateEventSource('CooperTempAdmin', 'Application') }
-            [System.Diagnostics.EventLog]::WriteEntry('CooperTempAdmin', "Temporary local admin revoked early: $Member by $RanBy", 'Information', 4102)
+            if (-not [System.Diagnostics.EventLog]::SourceExists('LocalTempAdmin')) { [System.Diagnostics.EventLog]::CreateEventSource('LocalTempAdmin', 'Application') }
+            [System.Diagnostics.EventLog]::WriteEntry('LocalTempAdmin', "Temporary local admin revoked early: $Member by $RanBy", 'Information', 4102)
         } catch { }
     }
     $still = [bool](Get-LocalGroupMember -Group 'Administrators' -ErrorAction SilentlyContinue | Where-Object { $_.Name -ieq $Member })
@@ -339,7 +339,7 @@ switch ($PSCmdlet.ParameterSetName) {
 
     'Grant' {
         if (-not $Member) { throw "-Member is required (DOMAIN\user)." }
-        if (-not $Ticket) { throw "-Ticket is required. Temporary admin needs manager approval and a Freshservice ticket." }
+        if (-not $Ticket) { throw "-Ticket is required. Temporary admin needs manager approval and a ticket from your ticket system." }
         Test-MemberValid $Member
         if (-not $ComputerName) { $ComputerName = @($env:COMPUTERNAME) }
 
@@ -425,7 +425,7 @@ switch ($PSCmdlet.ParameterSetName) {
                     $m = Read-Host "User to grant (DOMAIN\user)"
                     $hrs = Read-Host "Hours (1-24, Enter = 4)"
                     if (-not $hrs) { $hrs = 4 }
-                    $tk = Read-Host "Freshservice ticket (required; needs manager approval)"
+                    $tk = Read-Host "Ticket system reference (required; needs manager approval)"
                     if (-not $m -or -not $tk) { Write-Host "User and ticket are required. Exiting." -ForegroundColor Yellow; break }
                     & $PSCommandPath -Grant -ComputerName $c -Member $m -Hours ([int]$hrs) -Ticket $tk -LogFolder $LogFolder -RemoteLogFolder $RemoteLogFolder
                 }
