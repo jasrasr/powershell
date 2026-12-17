@@ -1,9 +1,9 @@
 # Filename: profile-scheduler.ps1
-# Revision : 2.5.0
+# Revision : 2.6.0
 # Description : Runs scripts on per-script intervals based on each script's own last run time
 # Author : Jason Lamb (with help from Claude Code)
 # Created Date : 2026-04-01
-# Modified Date : 2026-12-10
+# Modified Date : 2026-12-17
 # Changelog :
 # 1.0.0 initial release
 # 1.1.0 added per-script last run tracking to state JSON
@@ -17,6 +17,7 @@
 # 2.4.0 added daily git-update-all (own minimized window, log in $psexports) and daily load of https://jasr.me/fs in Chrome (page JS triggers the ticket pull)
 # 2.4.1 sort-scans-by-date now runs sort-scans-all-folders.ps1 with -NoEmail so the scheduled run never prompts for an email draft
 # 2.4.2 shared-folder-growth is skipped (retried next session) when altfs01v is not reachable on TCP 445, i.e. off the corporate network/VPN
+# 2.6.0 added handoff-sync: every profile launch (not interval-tracked) starts github-admin\scripts\Sync-HandoffFiles.ps1 in a hidden background pwsh to copy all HANDOFF*.md into github-admin\handoffs
 # 2.5.0 scheduler state is now per computer (profile-scheduler-state_<COMPUTERNAME>.json, seeded once from the old shared file minus git-update-all) since $psexports syncs through OneDrive;
 #       git-update-all uses new 'Daily0600' interval (once per computer per day, day rolls over at 06:00 so the first run of the day is never held back) and writes a per-computer log git-update-all_<COMPUTERNAME>_yyyyMMdd_HHmmss.log (30-day cleanup)
 
@@ -246,6 +247,22 @@ if ($now.DayOfWeek -in @([DayOfWeek]::Saturday, [DayOfWeek]::Sunday)) {
     )
     $scriptState['shared-folder-growth'] = [PSCustomObject]@{ LastRun = Format-SchedulerTimestamp $now; Interval = 'Daily' }
     $stateChanged = $true
+}
+
+####################
+# Every-session scripts (no interval, run on every profile launch)
+####################
+# handoff-sync: copies every HANDOFF*.md under Github into github-admin\handoffs (private repo). Copy only;
+# git-update-all commits and pushes it. Hidden background process so the ~4 s scan doesn't delay the profile.
+$handoffSyncScript = "$env:OneDrive\Documents\Github\github-admin\scripts\Sync-HandoffFiles.ps1"
+if (Test-Path -LiteralPath $handoffSyncScript) {
+    Write-Host "  [RAN]  handoff-sync (every session) — copying HANDOFF files to github-admin\handoffs in the background" -ForegroundColor Green
+    Start-Process -FilePath 'pwsh.exe' -WindowStyle Hidden -ArgumentList @(
+        '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$handoffSyncScript`"",
+        '-LogPath', "`"$psexports\handoff-sync_$($env:COMPUTERNAME).log`""
+    )
+} else {
+    Write-Host "  [SKIP] handoff-sync (every session) — github-admin not cloned on this computer" -ForegroundColor Yellow
 }
 
 ####################
