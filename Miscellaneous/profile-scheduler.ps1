@@ -1,5 +1,5 @@
 # Filename: profile-scheduler.ps1
-# Revision : 2.6.1
+# Revision : 2.6.2
 # Description : Runs scripts on per-script intervals based on each script's own last run time
 # Author : Jason Lamb (with help from Claude Code)
 # Created Date : 2026-04-01
@@ -19,6 +19,7 @@
 # 2.4.2 shared-folder-growth is skipped (retried next session) when altfs01v is not reachable on TCP 445, i.e. off the corporate network/VPN
 # 2.6.0 added handoff-sync: every profile launch (not interval-tracked) starts github-admin\scripts\Sync-HandoffFiles.ps1 in a hidden background pwsh to copy all HANDOFF*.md into github-admin\handoffs
 # 2.6.1 git-update-all window imports GitUpdate by path: it failed with "not recognized" because -NoProfile starts before the profile adds Modules to PSModulePath
+# 2.6.2 git-update-all window stays open (waits for Enter) when a repo is skipped or fails, or the run throws; a clean run still closes by itself
 # 2.5.0 scheduler state is now per computer (profile-scheduler-state_<COMPUTERNAME>.json, seeded once from the old shared file minus git-update-all) since $psexports syncs through OneDrive;
 #       git-update-all uses new 'Daily0600' interval (once per computer per day, day rolls over at 06:00 so the first run of the day is never held back) and writes a per-computer log git-update-all_<COMPUTERNAME>_yyyyMMdd_HHmmss.log (30-day cleanup)
 
@@ -167,7 +168,13 @@ if (Should-RunScript 'git-update-all' 'Daily0600') {
         Get-ChildItem -Path $psexports -Filter "git-update-all_$($env:COMPUTERNAME)_*.log" -ErrorAction SilentlyContinue |
             Where-Object LastWriteTime -lt $now.AddDays(-30) | Remove-Item -Force -ErrorAction SilentlyContinue
         $gitUpdateLog = "$psexports\git-update-all_$($env:COMPUTERNAME)_$($now.ToString('yyyyMMdd_HHmmss')).log"
-        $gitUpdateCmd = "Start-Transcript -LiteralPath '$gitUpdateLog' -Force | Out-Null; Import-Module '$gitUpdateModule' -DisableNameChecking; git-update-all -ParentPath '$gitUpdateParent'; Stop-Transcript | Out-Null"
+        # No double quotes inside this command: it is passed to pwsh wrapped in them.
+        $gitUpdateCmd = @(
+            "Start-Transcript -LiteralPath '$gitUpdateLog' -Force | Out-Null"
+            "try { Import-Module '$gitUpdateModule' -DisableNameChecking -ErrorAction Stop; git-update-all -ParentPath '$gitUpdateParent' -WarningVariable gitWarnings; `$needsReview = [bool](`$gitWarnings -match 'Skipped or failed|Clone failed|^Skipping') } catch { Write-Host `$_ -ForegroundColor Red; `$needsReview = `$true }"
+            "Stop-Transcript | Out-Null"
+            "if (`$needsReview) { `$Host.UI.RawUI.WindowTitle = 'git-update-all: needs review'; Read-Host 'A repo was skipped or failed (see above). Press Enter to close' }"
+        ) -join '; '
         Start-Process -FilePath 'pwsh.exe' -WindowStyle Minimized -ArgumentList @(
             '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', "`"$gitUpdateCmd`""
         )
