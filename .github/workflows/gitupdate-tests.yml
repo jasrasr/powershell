@@ -48,4 +48,4 @@ jobs:
           $ErrorActionPreference = 'Stop'
           Import-Module Pester -ErrorAction Stop
           $r = Invoke-Pester -Path ./Modules/GitUpdate/Tests/Submodules.Tests.ps1 -PassThru
-          if ($r.FailedCount -ne 0 -or $r.PassedCount -lt 5) { throw 'GitUpdate integration tests failed or were not executed.' }
+          if ($r.FailedCount -ne 0 -or $r.PassedCount -lt 10) { throw 'GitUpdate integration tests failed or were not executed.' }

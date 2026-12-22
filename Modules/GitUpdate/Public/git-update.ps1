@@ -17,6 +17,9 @@ be determined. Initialized and newly discovered submodules are processed by defa
 children before their parent is committed. A failed child prevents the parent push.
 A detached submodule may be attached to main only when its checked-out commit and
 working changes can be preserved; otherwise the update stops for manual resolution.
+When started inside a checked-out submodule, publishes its updated pointer in each
+ancestor by default, only if that ancestor is on main at origin/main. Unrelated
+staged and unstaged parent changes are not committed. Use -NoParent to opt out.
 
 The OpenAI key comes from the GIT_UPDATE_OPENAI_API_KEY environment variable. If that is
 not set and the Bitwarden CLI (bw) is installed and already unlocked in the current
@@ -29,6 +32,13 @@ completion, and total token counts for the call.
 
 .PARAMETER Quick
 Skip AI and use a timestamped commit message.
+
+.PARAMETER NoParent
+Do not publish the updated pointer in any containing parent repository. Descendant submodules are still updated.
+
+.EXAMPLE
+git-update -NoParent
+Publish the current repository and its descendants, without publishing any parent pointers.
 
 .EXAMPLE
 git-update
@@ -49,11 +59,13 @@ https://platform.openai.com/docs/api-reference/chat
 
 .NOTES
 Filename : Public\git-update.ps1 (part of the GitUpdate module)
-Revision : 1.4.0
+Revision : 1.5.0
 Author   : Jason Lamb (with help from Claude Code CLI)
 Created  : 2026-05-05
 Modified : 2026-12-22
 Changelog:
+  1.5.0 publishes affected ancestor pointers by default when started inside a submodule;
+        -NoParent opts out; refuses to publish unrelated parent changes or commits
   1.4.0 detects submodules, safely attaches detached checkouts, updates children before parents,
         retries unpublished commits and aggregates AI usage across the repository tree
   1.3.0 warns and skips before pulling when the current branch is not main
@@ -80,7 +92,8 @@ Changelog:
 #>
 function git-update {
     param(
-        [switch]$Quick
+        [switch]$Quick,
+        [switch]$NoParent
     )
 
     # One invocation owns the usage and success state, including all descendants.
@@ -357,10 +370,108 @@ function git-update {
         Write-Host "Done." -ForegroundColor Green
     }
 
+    function Publish-GitUpdateParentPointers {
+        $child = (Get-Location).Path
+        while ($true) {
+            $parent = git -C $child rev-parse --show-superproject-working-tree
+            if ($LASTEXITCODE -ne 0) { throw "Cannot determine if '$child' belongs to a parent repository." }
+            if (-not $parent) { return }
+
+            $parent = [IO.Path]::GetFullPath($parent)
+            $child = [IO.Path]::GetFullPath($child)
+            $prefix = $parent.TrimEnd([char[]]@([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar)) + [IO.Path]::DirectorySeparatorChar
+            if (-not $child.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)) {
+                throw "Unexpected parent path '$parent' for '$child'."
+            }
+            $path = $child.Substring($prefix.Length).Replace('\', '/')
+            Write-Host "Parent submodule pointer: $parent -> $path" -ForegroundColor Magenta
+
+            $branch = git -C $parent branch --show-current
+            if ($LASTEXITCODE -ne 0 -or $branch -cne 'main') {
+                throw "Child is published, but parent '$parent' is not on main. Run git-update from the parent when ready."
+            }
+            $gitDir = git -C $parent rev-parse --absolute-git-dir
+            if ($LASTEXITCODE -ne 0) { throw "Cannot inspect parent Git metadata in '$parent'." }
+            foreach ($state in 'MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD', 'rebase-merge', 'rebase-apply', 'sequencer') {
+                if (Test-Path -LiteralPath (Join-Path $gitDir $state)) {
+                    throw "Parent '$parent' has an in-progress Git operation. Child is published; resolve the parent manually."
+                }
+            }
+            $unmerged = @(git -C $parent ls-files --unmerged)
+            if ($LASTEXITCODE -ne 0 -or $unmerged.Count -gt 0) {
+                throw "Parent '$parent' has unresolved index entries. Child is published; resolve the parent manually."
+            }
+
+            # Never implicitly pull/rebase a parent or push unrelated local commits.
+            git -C $parent fetch --no-recurse-submodules origin main
+            if ($LASTEXITCODE -ne 0) { throw "Cannot fetch parent '$parent'. Child is already published." }
+            $parentHead = git -C $parent rev-parse HEAD
+            if ($LASTEXITCODE -ne 0) { throw "Cannot resolve HEAD in '$parent'." }
+            $remoteHead = git -C $parent rev-parse FETCH_HEAD
+            if ($LASTEXITCODE -ne 0 -or $parentHead -ne $remoteHead) {
+                throw "Parent '$parent' is not synchronized with origin/main. Child is published; run git-update from the parent to synchronize and publish the pointer."
+            }
+
+            $entry = @(git --literal-pathspecs -C $parent ls-tree HEAD -- $path)
+            if ($LASTEXITCODE -ne 0 -or $entry.Count -ne 1 -or $entry[0] -notmatch '^160000 commit ([0-9a-f]+)\t') {
+                throw "Parent '$parent' does not track '$path' as a gitlink in HEAD."
+            }
+            $oldPin = $Matches[1]
+            $index = @(git --literal-pathspecs -C $parent ls-files --stage -- $path)
+            if ($LASTEXITCODE -ne 0 -or $index.Count -ne 1 -or $index[0] -notmatch '^160000 ([0-9a-f]+) 0\t') {
+                throw "Parent '$parent' does not have a normal gitlink for '$path' in its index."
+            }
+            $indexPin = $Matches[1]
+            $childHead = git -C $child rev-parse HEAD
+            if ($LASTEXITCODE -ne 0) { throw "Cannot resolve child HEAD in '$child'." }
+            if ($indexPin -ne $oldPin -and $indexPin -ne $childHead) {
+                throw "Parent '$parent' has a different staged pointer for '$path'. Child is published; resolve the staged pointer manually."
+            }
+
+            if ($oldPin -ne $childHead) {
+                git -C $child merge-base --is-ancestor $oldPin $childHead
+                if ($LASTEXITCODE -ne 0) { throw "Child '$child' does not contain the published parent pointer. Refusing to replace it." }
+
+                $short = $childHead.Substring(0, 7)
+                # --only commits the named gitlink even when unrelated files are staged.
+                # Use a deterministic message; unrelated parent diffs are never sent to AI.
+                git --literal-pathspecs -C $parent commit --only -m "Update submodule $path to $short" -- $path
+                if ($LASTEXITCODE -ne 0) { throw "Parent pointer commit failed in '$parent'. Child is published." }
+
+                $committedPin = git -C $parent rev-parse "HEAD:$path"
+                if ($LASTEXITCODE -ne 0 -or $committedPin -ne $childHead) {
+                    throw "Parent pointer verification failed in '$parent'. Local commit is preserved; refusing to push it."
+                }
+                # Confirm our pointer commit is the only new commit and the only changed path.
+                $previous = git -C $parent rev-parse 'HEAD^'
+                if ($LASTEXITCODE -ne 0 -or $previous -ne $parentHead) {
+                    throw "Unexpected parent history in '$parent'. Local commit is preserved; refusing to push."
+                }
+                $changed = @(git -c core.quotePath=false -C $parent diff-tree --no-commit-id --name-only -r HEAD)
+                if ($LASTEXITCODE -ne 0 -or $changed.Count -ne 1 -or $changed[0] -cne $path) {
+                    throw "Unexpected parent commit paths in '$parent'. Local commit is preserved; refusing to push."
+                }
+                git -C $parent push origin main
+                if ($LASTEXITCODE -ne 0) {
+                    throw "Parent push failed in '$parent'. Pointer commit is preserved; run git-update from the parent to retry."
+                }
+                Write-Host "Published parent pointer: $path @ $short" -ForegroundColor Green
+            } else {
+                Write-Host "Parent pointer already current: $path" -ForegroundColor DarkGray
+            }
+
+            # Process ancestors only, never re-enter sibling/descendant publishing.
+            $child = $parent
+        }
+    }
+
     # PowerShell 7 callers may enable native-command errors; keep explicit exit-code handling.
     $PSNativeCommandUseErrorActionPreference = $false
     try {
         Invoke-GitUpdateRepository
+        if (-not $NoParent) {
+            Publish-GitUpdateParentPointers
+        }
         $script:GitUpdateLastSucceeded = $true
     } catch {
         Write-Warning "git-update stopped: $_"
