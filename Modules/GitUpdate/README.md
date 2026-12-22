@@ -27,6 +27,10 @@ Source files: [`Public/git-update.ps1`](Public/git-update.ps1) and [`Public/git-
 
 `git-update-all` runs `git clone` after confirmation and delegates branch checks, pulls, commits, pushes, and commit messages to `git-update`. Both commands warn with the repository path and skip the update when a branch other than `main` is checked out or HEAD is detached. The batch continues with the next repository.
 
+Submodules are included by default, including scheduled `git-update-all` runs. The command pulls the parent without recursive checkout, discovers tracked gitlinks, initializes missing children, and updates descendants before publishing the parent. A detached child is attached to `main` only when its checked-out commit and edits can be preserved. Other branches, unsafe detached commits, conflicts and child push failures stop publication of that parent tree; the batch continues. Existing unpublished commits are retried even when there is nothing new to commit. Child AI calls contribute to the batch totals. Only use this auto-publishing command for repositories and submodules you intend to push to `origin/main`.
+
+Run the isolated integration tests with `Invoke-Pester -Path ./Modules/GitUpdate/Tests/Submodules.Tests.ps1` from the repository root. These tests use temporary local Git remotes and `-Quick`, never live repositories or AI calls.
+
 ## Requirements
 
 - Git on the PATH, and repositories whose default branch is `main` with an `origin` remote (`git-update` pushes to `origin/main`).

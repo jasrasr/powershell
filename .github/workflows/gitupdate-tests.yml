@@ -16,12 +16,10 @@ jobs:
     strategy:
       matrix:
         shell: [pwsh, powershell]
-    defaults:
-      run:
-        shell: ${{ matrix.shell }}
     steps:
       - uses: actions/checkout@v4
       - name: Validate module
+        shell: ${{ matrix.shell }}
         run: |
           $ErrorActionPreference = 'Stop'
           Get-ChildItem Modules/GitUpdate -Recurse -File -Include *.ps1,*.psm1,*.psd1 | ForEach-Object {
@@ -36,6 +34,7 @@ jobs:
           & ./Modules/GitUpdate/Sync-StandaloneCopies.ps1 -Check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Exercise isolated Git repositories
+        shell: ${{ matrix.shell }}
         run: |
           $ErrorActionPreference = 'Stop'
           Import-Module Pester -ErrorAction Stop
