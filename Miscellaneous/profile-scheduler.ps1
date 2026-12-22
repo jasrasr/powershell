@@ -1,9 +1,9 @@
 # Filename: profile-scheduler.ps1
-# Revision : 2.6.0
+# Revision : 2.6.1
 # Description : Runs scripts on per-script intervals based on each script's own last run time
 # Author : Jason Lamb (with help from Claude Code)
 # Created Date : 2026-04-01
-# Modified Date : 2026-12-17
+# Modified Date : 2026-12-22
 # Changelog :
 # 1.0.0 initial release
 # 1.1.0 added per-script last run tracking to state JSON
@@ -18,6 +18,7 @@
 # 2.4.1 sort-scans-by-date now runs sort-scans-all-folders.ps1 with -NoEmail so the scheduled run never prompts for an email draft
 # 2.4.2 shared-folder-growth is skipped (retried next session) when altfs01v is not reachable on TCP 445, i.e. off the corporate network/VPN
 # 2.6.0 added handoff-sync: every profile launch (not interval-tracked) starts github-admin\scripts\Sync-HandoffFiles.ps1 in a hidden background pwsh to copy all HANDOFF*.md into github-admin\handoffs
+# 2.6.1 git-update-all window imports GitUpdate by path: it failed with "not recognized" because -NoProfile starts before the profile adds Modules to PSModulePath
 # 2.5.0 scheduler state is now per computer (profile-scheduler-state_<COMPUTERNAME>.json, seeded once from the old shared file minus git-update-all) since $psexports syncs through OneDrive;
 #       git-update-all uses new 'Daily0600' interval (once per computer per day, day rolls over at 06:00 so the first run of the day is never held back) and writes a per-computer log git-update-all_<COMPUTERNAME>_yyyyMMdd_HHmmss.log (30-day cleanup)
 
@@ -155,24 +156,25 @@ if (Should-RunScript 'sort-scans-by-date' 'Daily') {
 }
 
 # git-update-all: commits and pushes every allowlisted repo under Github. Runs in its own minimized window
-# so the profile is not held up; -NoProfile avoids re-running this scheduler (GitUpdate autoloads from PSModulePath).
+# so the profile is not held up; -NoProfile avoids re-running this scheduler, so GitUpdate is imported by path.
 # Once per computer per day (state is per computer; the day rolls over at 06:00). Each computer writes its own log,
 # $psexports\git-update-all_<COMPUTERNAME>_yyyyMMdd_HHmmss.log; this computer's logs older than 30 days are removed.
 if (Should-RunScript 'git-update-all' 'Daily0600') {
     $gitUpdateParent = "$env:OneDrive\Documents\Github"
-    if (Test-Path -LiteralPath $gitUpdateParent) {
+    $gitUpdateModule = "$gitUpdateParent\powershell\Modules\GitUpdate"
+    if (Test-Path -LiteralPath $gitUpdateModule) {
         Write-Host "  [RAN]  git-update-all (Daily 06:00) — started in a separate minimized window" -ForegroundColor Green
         Get-ChildItem -Path $psexports -Filter "git-update-all_$($env:COMPUTERNAME)_*.log" -ErrorAction SilentlyContinue |
             Where-Object LastWriteTime -lt $now.AddDays(-30) | Remove-Item -Force -ErrorAction SilentlyContinue
         $gitUpdateLog = "$psexports\git-update-all_$($env:COMPUTERNAME)_$($now.ToString('yyyyMMdd_HHmmss')).log"
-        $gitUpdateCmd = "Start-Transcript -LiteralPath '$gitUpdateLog' -Force | Out-Null; git-update-all -ParentPath '$gitUpdateParent'; Stop-Transcript | Out-Null"
+        $gitUpdateCmd = "Start-Transcript -LiteralPath '$gitUpdateLog' -Force | Out-Null; Import-Module '$gitUpdateModule' -DisableNameChecking; git-update-all -ParentPath '$gitUpdateParent'; Stop-Transcript | Out-Null"
         Start-Process -FilePath 'pwsh.exe' -WindowStyle Minimized -ArgumentList @(
             '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', "`"$gitUpdateCmd`""
         )
         $scriptState['git-update-all'] = [PSCustomObject]@{ LastRun = Format-SchedulerTimestamp $now; Interval = 'Daily0600' }
         $stateChanged = $true
     } else {
-        Write-Host "  [SKIP] git-update-all (Daily 06:00) — Github folder not found, will retry next session" -ForegroundColor Yellow
+        Write-Host "  [SKIP] git-update-all (Daily 06:00) — GitUpdate module not found, will retry next session" -ForegroundColor Yellow
     }
 } else {
     Write-Host "  [SKIP] git-update-all (Daily 06:00) — $(Get-TimeRemaining 'git-update-all' 'Daily0600')" -ForegroundColor DarkGray
