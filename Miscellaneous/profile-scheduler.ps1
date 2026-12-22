@@ -1,5 +1,5 @@
 # Filename: profile-scheduler.ps1
-# Revision : 2.6.2
+# Revision : 2.6.3
 # Description : Runs scripts on per-script intervals based on each script's own last run time
 # Author : Jason Lamb (with help from Claude Code)
 # Created Date : 2026-04-01
@@ -20,6 +20,7 @@
 # 2.6.0 added handoff-sync: every profile launch (not interval-tracked) starts github-admin\scripts\Sync-HandoffFiles.ps1 in a hidden background pwsh to copy all HANDOFF*.md into github-admin\handoffs
 # 2.6.1 git-update-all window imports GitUpdate by path: it failed with "not recognized" because -NoProfile starts before the profile adds Modules to PSModulePath
 # 2.6.2 git-update-all window stays open (waits for Enter) when a repo is skipped or fails, or the run throws; a clean run still closes by itself
+# 2.6.3 shared-folder-growth window now ends with "Press any key to close" (replaces -NoExit, so no more typing exit); git-update-all review prompt also takes any key
 # 2.5.0 scheduler state is now per computer (profile-scheduler-state_<COMPUTERNAME>.json, seeded once from the old shared file minus git-update-all) since $psexports syncs through OneDrive;
 #       git-update-all uses new 'Daily0600' interval (once per computer per day, day rolls over at 06:00 so the first run of the day is never held back) and writes a per-computer log git-update-all_<COMPUTERNAME>_yyyyMMdd_HHmmss.log (30-day cleanup)
 
@@ -77,6 +78,10 @@ foreach ($entry in $scriptState.Values) {
         $stateChanged = $true
     }
 }
+
+# Tail for the windows the scheduler opens: wait for any key, then let the window close. Buffered keystrokes are
+# drained first so typing done during a long run cannot close it unread. No double quotes (passed inside them).
+$schedulerPressAnyKey = 'while ([Console]::KeyAvailable) { $null = [Console]::ReadKey($true) }; $null = [Console]::ReadKey($true)'
 
 function Get-SchedulerDayStart {
     # Most recent 06:00 (today's if it is already 06:00 or later, otherwise yesterday's)
@@ -173,7 +178,7 @@ if (Should-RunScript 'git-update-all' 'Daily0600') {
             "Start-Transcript -LiteralPath '$gitUpdateLog' -Force | Out-Null"
             "try { Import-Module '$gitUpdateModule' -DisableNameChecking -ErrorAction Stop; git-update-all -ParentPath '$gitUpdateParent' -WarningVariable gitWarnings; `$needsReview = [bool](`$gitWarnings -match 'Skipped or failed|Clone failed|^Skipping') } catch { Write-Host `$_ -ForegroundColor Red; `$needsReview = `$true }"
             "Stop-Transcript | Out-Null"
-            "if (`$needsReview) { `$Host.UI.RawUI.WindowTitle = 'git-update-all: needs review'; Read-Host 'A repo was skipped or failed (see above). Press Enter to close' }"
+            "if (`$needsReview) { `$Host.UI.RawUI.WindowTitle = 'git-update-all: needs review'; Write-Host 'A repo was skipped or failed (see above). Press any key to close this window.' -ForegroundColor Yellow; $schedulerPressAnyKey }"
         ) -join '; '
         Start-Process -FilePath 'pwsh.exe' -WindowStyle Minimized -ArgumentList @(
             '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', "`"$gitUpdateCmd`""
@@ -215,7 +220,7 @@ if (Test-Path -LiteralPath $sharedFolderGrowthRunLog) {
     $sharedFolderGrowthDoneToday = Import-Csv -LiteralPath $sharedFolderGrowthRunLog |
         Where-Object { ([datetime]$_.RunEnd).Date -eq $now.Date } | Select-Object -Last 1
 }
-# A normal run takes ~40 minutes; a window older than this is a failed/hung one left open by -NoExit and is ignored.
+# A normal run takes ~40 minutes; a window older than this is a hung one, or one still waiting for a key, and is ignored.
 $sharedFolderGrowthMaxAgeHours = 4
 $sharedFolderGrowthWindows = @(Get-CimInstance Win32_Process -Filter "Name='pwsh.exe'" -ErrorAction SilentlyContinue |
     Where-Object CommandLine -like '*Get-AltronicSharedFolderGrowth.ps1*')
@@ -251,8 +256,14 @@ if ($now.DayOfWeek -in @([DayOfWeek]::Saturday, [DayOfWeek]::Sunday)) {
     Write-Host "  [SKIP] shared-folder-growth (Daily) — $sharedFolderGrowthServer not reachable (not on corporate network/VPN), will retry next session" -ForegroundColor Yellow
 } else {
     Write-Host "  [RAN]  shared-folder-growth (Daily) — started in a separate minimized window" -ForegroundColor Green
+    # No double quotes inside this command: it is passed to pwsh wrapped in them.
+    $sharedFolderGrowthCmd = @(
+        "try { & '$sharedFolderGrowthScript' } catch { Write-Host `$_ -ForegroundColor Red }"
+        "Write-Host 'Press any key to close this window.' -ForegroundColor Yellow"
+        $schedulerPressAnyKey
+    ) -join '; '
     Start-Process -FilePath 'pwsh.exe' -WindowStyle Minimized -ArgumentList @(
-        '-NoProfile', '-NoExit', '-ExecutionPolicy', 'Bypass', '-File', "`"$sharedFolderGrowthScript`""
+        '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', "`"$sharedFolderGrowthCmd`""
     )
     $scriptState['shared-folder-growth'] = [PSCustomObject]@{ LastRun = Format-SchedulerTimestamp $now; Interval = 'Daily' }
     $stateChanged = $true
