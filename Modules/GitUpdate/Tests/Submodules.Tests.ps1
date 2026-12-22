@@ -1,44 +1,45 @@
 # Integration tests: only temporary local bare remotes; no network, AI, or live repositories.
-$modulePath = Join-Path (Split-Path $PSScriptRoot -Parent) 'Public/git-update.ps1'
-. $modulePath
-
-function Invoke-TestGit {
-    & git @args | Out-Host
-    if ($LASTEXITCODE -ne 0) { throw "Test fixture git failed: $args" }
-}
-
-function New-TestTree {
-    param([string]$Root, [switch]$Initialize)
-    New-Item -ItemType Directory -Path $Root | Out-Null
-    $childRemote = Join-Path $Root 'child.git'
-    $parentRemote = Join-Path $Root 'parent.git'
-    $seed = Join-Path $Root 'seed'
-    $parentSeed = Join-Path $Root 'parent-seed'
-    $work = Join-Path $Root 'work'
-    Invoke-TestGit init --bare --initial-branch=main $childRemote
-    Invoke-TestGit init --initial-branch=main $seed
-    Set-Content -LiteralPath (Join-Path $seed 'test.txt') -Value 'original'
-    Invoke-TestGit -C $seed add .
-    Invoke-TestGit -C $seed commit -m seed
-    Invoke-TestGit -C $seed remote add origin $childRemote
-    Invoke-TestGit -C $seed push -u origin main
-    Invoke-TestGit init --bare --initial-branch=main $parentRemote
-    Invoke-TestGit init --initial-branch=main $parentSeed
-    Set-Content -LiteralPath (Join-Path $parentSeed 'parent.txt') -Value 'parent'
-    Invoke-TestGit -C $parentSeed -c protocol.file.allow=always submodule add -b main $childRemote 'child project'
-    Invoke-TestGit -C $parentSeed add .
-    Invoke-TestGit -C $parentSeed commit -m parent
-    Invoke-TestGit -C $parentSeed remote add origin $parentRemote
-    Invoke-TestGit -C $parentSeed push -u origin main
-    if ($Initialize) {
-        Invoke-TestGit -c protocol.file.allow=always clone --recurse-submodules $parentRemote $work
-    } else {
-        Invoke-TestGit clone $parentRemote $work
-    }
-    [pscustomobject]@{ Work = $work; Child = (Join-Path $work 'child project'); ParentRemote = $parentRemote; ChildRemote = $childRemote }
-}
-
 Describe 'git-update recursive publishing' {
+    BeforeAll {
+        $modulePath = Join-Path (Split-Path $PSScriptRoot -Parent) 'Public/git-update.ps1'
+        . $modulePath
+
+        function Invoke-TestGit {
+            & git @args | Out-Host
+            if ($LASTEXITCODE -ne 0) { throw "Test fixture git failed: $args" }
+        }
+
+        function New-TestTree {
+            param([string]$Root, [switch]$Initialize)
+            New-Item -ItemType Directory -Path $Root | Out-Null
+            $childRemote = Join-Path $Root 'child.git'
+            $parentRemote = Join-Path $Root 'parent.git'
+            $seed = Join-Path $Root 'seed'
+            $parentSeed = Join-Path $Root 'parent-seed'
+            $work = Join-Path $Root 'work'
+            Invoke-TestGit init --bare --initial-branch=main $childRemote
+            Invoke-TestGit init --initial-branch=main $seed
+            Set-Content -LiteralPath (Join-Path $seed 'test.txt') -Value 'original'
+            Invoke-TestGit -C $seed add .
+            Invoke-TestGit -C $seed commit -m seed
+            Invoke-TestGit -C $seed remote add origin $childRemote
+            Invoke-TestGit -C $seed push -u origin main
+            Invoke-TestGit init --bare --initial-branch=main $parentRemote
+            Invoke-TestGit init --initial-branch=main $parentSeed
+            Set-Content -LiteralPath (Join-Path $parentSeed 'parent.txt') -Value 'parent'
+            Invoke-TestGit -C $parentSeed -c protocol.file.allow=always submodule add -b main $childRemote 'child project'
+            Invoke-TestGit -C $parentSeed add .
+            Invoke-TestGit -C $parentSeed commit -m parent
+            Invoke-TestGit -C $parentSeed remote add origin $parentRemote
+            Invoke-TestGit -C $parentSeed push -u origin main
+            if ($Initialize) {
+                Invoke-TestGit -c protocol.file.allow=always clone --recurse-submodules $parentRemote $work
+            } else {
+                Invoke-TestGit clone $parentRemote $work
+            }
+            [pscustomobject]@{ Work = $work; Child = (Join-Path $work 'child project'); ParentRemote = $parentRemote; ChildRemote = $childRemote }
+        }
+    }
     BeforeEach {
         $oldProtocol = $env:GIT_ALLOW_PROTOCOL
         $oldAuthor = $env:GIT_AUTHOR_NAME
