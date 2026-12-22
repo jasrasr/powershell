@@ -15,7 +15,8 @@ session (see Get-Help git-update). Returns to the original directory when finish
 
 Depends on git-update (same module) for branch checks, pulls, commits, pushes, and
 commit messages. Repositories outside main are flagged with a warning and skipped
-while the batch continues.
+while the batch continues. Submodules are updated automatically before their parent is pushed;
+a failure in a submodule stops that repository tree, not the entire batch.
 
 When AI commit messages are used, each repository's model and token usage is shown by
 git-update, and a one-line total (calls, models, tokens) is shown at the end.
@@ -50,12 +51,13 @@ git-update
 
 .NOTES
 Filename : git-update-all.ps1 (standalone copy generated from the GitUpdate module)
-Revision : 1.7.0
+Revision : 1.8.0
 Author   : Jason Lamb
 Created  : 2026-06-13
-Modified : 2026-12-15
+Modified : 2026-12-22
 Requires : git-update.ps1 (same folder as this file)
 Changelog:
+  1.8.0 includes submodule processing by default via git-update; reports failed trees and totals child AI usage
   1.7.0 uses git-update's main branch check to flag and skip repositories during the batch
   1.6.1 uses git.jasr.cloud when cloning JL-WP-Today-in-History
   1.6.0 added github-admin and .github to the allowlist and prompts to clone missing repositories
@@ -186,6 +188,7 @@ function git-update-all {
 
     $originalLocation = (Get-Location).ProviderPath
     $aiUsage = @()
+    $failedTrees = @()
 
     try {
         foreach ($repository in $repositories) {
@@ -201,11 +204,17 @@ function git-update-all {
                     git-update
                 }
 
+                if (-not $script:GitUpdateLastSucceeded) {
+                    $failedTrees += $repository.Name
+                    Write-Warning "Repository tree '$($repository.Name)' was skipped or failed; parent publication was stopped."
+                }
+
                 if ($script:GitUpdateLastAiUsage) {
                     $aiUsage += $script:GitUpdateLastAiUsage
                 }
             }
             catch {
+                $failedTrees += $repository.Name
                 Write-Host "git-update failed for '$($repository.Path)': $_" -ForegroundColor Red
             }
             finally {
@@ -246,5 +255,8 @@ function git-update-all {
         Write-Host "Note: standalone copy sync skipped ($($_.Exception.Message))" -ForegroundColor DarkGray
     }
 
+    if ($failedTrees.Count -gt 0) {
+        Write-Warning "Skipped or failed repository trees: $($failedTrees -join ', ')"
+    }
     Write-Host "Finished running git-update for allowlisted repositories." -ForegroundColor Green
 }

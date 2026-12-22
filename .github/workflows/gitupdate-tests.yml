@@ -1,0 +1,43 @@
+name: GitUpdate integration tests
+on:
+  pull_request:
+    paths:
+      - 'Modules/GitUpdate/**'
+      - 'Miscellaneous/git-update*.ps1'
+      - '.github/workflows/gitupdate-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        shell: [pwsh, powershell]
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate module
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Get-ChildItem Modules/GitUpdate -Recurse -File -Include *.ps1,*.psm1,*.psd1 | ForEach-Object {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors) { throw ($errors | Out-String) }
+          }
+          Test-ModuleManifest ./Modules/GitUpdate/GitUpdate.psd1
+          Import-Module ./Modules/GitUpdate/GitUpdate.psd1 -Force -DisableNameChecking
+          Get-GitUpdateVersion
+          & ./Modules/GitUpdate/Sync-StandaloneCopies.ps1 -Check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exercise isolated Git repositories
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Import-Module Pester -ErrorAction Stop
+          $r = Invoke-Pester -Path ./Modules/GitUpdate/Tests/Submodules.Tests.ps1 -PassThru
+          if ($r.FailedCount -ne 0 -or $r.PassedCount -lt 5) { throw 'GitUpdate integration tests failed or were not executed.' }
