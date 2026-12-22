@@ -1,22 +1,31 @@
 # Filename: Get-AdministratorReport.ps1
-# Revision : 1.1.0
+# Revision : 1.2.0
 # Description : Lists a server's local Administrators and the domain admin groups, with nested groups expanded
 # Created Date : 2026-12-22
 # Modified Date : 2026-12-22
 # Changelog :
 #   1.0.0 - Initial release
 #   1.1.0 - Made generic: -Server is now required; output defaults to the current folder
+#   1.2.0 - Output defaults to $PSExports again, with a warning and fallback if it is not set or not found
 
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)]
     [string]$Server,
     [string[]]$DomainGroup = @('Domain Admins', 'Administrators', 'Enterprise Admins'),
-    [string]$OutputDirectory = (Get-Location).Path
+    [string]$OutputDirectory = $(if ($PSExports) { $PSExports } else { $env:PSExports })
 )
 
 $ErrorActionPreference = 'Stop'
 Import-Module ActiveDirectory
+
+if (-not $OutputDirectory -or -not (Test-Path -LiteralPath $OutputDirectory -PathType Container)) {
+    $fallback = 'C:\temp\psexports'
+    $reason = if ($OutputDirectory) { "Output folder '$OutputDirectory' was not found" } else { '$PSExports is not set' }
+    Write-Warning "$reason. Saving to $fallback instead."
+    $null = New-Item -ItemType Directory -Path $fallback -Force
+    $OutputDirectory = $fallback
+}
 
 $netbios = (Get-ADDomain).NetBIOSName
 
