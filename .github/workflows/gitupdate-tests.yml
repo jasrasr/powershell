@@ -1,5 +1,13 @@
 name: GitUpdate integration tests
 on:
+  push:
+    branches:
+      - 'feature/**'
+      - 'fix/**'
+    paths:
+      - 'Modules/GitUpdate/**'
+      - 'Miscellaneous/git-update*.ps1'
+      - '.github/workflows/gitupdate-tests.yml'
   pull_request:
     paths:
       - 'Modules/GitUpdate/**'
