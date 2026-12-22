@@ -16,7 +16,7 @@ session (see Get-Help git-update). Returns to the original directory when finish
 
 Depends on git-update (same module) for branch checks, pulls, commits, pushes, and
 commit messages. Repositories outside main are flagged with a warning and skipped
-while the batch continues. Submodules are updated automatically before their parent is pushed;
+while the batch continues. The batch is limited to allowlisted roots and their descendants, not ancestors. Submodules are updated automatically before their parent is pushed;
 a failure in a submodule stops that repository tree, not the entire batch.
 
 When AI commit messages are used, each repository's model and token usage is shown by
@@ -52,12 +52,13 @@ git-update
 
 .NOTES
 Filename : Public\git-update-all.ps1 (part of the GitUpdate module)
-Revision : 1.8.0
+Revision : 1.9.0
 Author   : Jason Lamb
 Created  : 2026-06-13
 Modified : 2026-12-22
 Requires : git-update (Public\git-update.ps1, same module)
 Changelog:
+  1.9.0 uses -NoParent for allowlisted roots to keep the batch scoped to those trees
   1.8.0 includes submodule processing by default via git-update; reports failed trees and totals child AI usage
   1.7.0 uses git-update's main branch check to flag and skip repositories during the batch
   1.6.1 uses git.jasr.cloud when cloning JL-WP-Today-in-History
@@ -197,9 +198,9 @@ function git-update-all {
             Push-Location -LiteralPath $repository.Path
             try {
                 if ($Quick) {
-                    git-update -Quick
+                    git-update -Quick -NoParent
                 } else {
-                    git-update
+                    git-update -NoParent
                 }
 
                 if (-not $script:GitUpdateLastSucceeded) {

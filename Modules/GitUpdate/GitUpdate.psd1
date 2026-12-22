@@ -1,6 +1,6 @@
 @{
     RootModule            = 'GitUpdate.psm1'
-    ModuleVersion         = '1.9.0'
+    ModuleVersion         = '1.10.0'
     GUID                  = 'b6f0c1f4-5a1e-4c7e-9a3d-2f8e6d1c4a57'
     Author                = 'Jason Lamb'
     CompanyName           = 'Cooper Machinery Services'
@@ -18,6 +18,7 @@
             # Newest first. List the file revisions shipped in each module version;
             # details live in each Public\*.ps1 file's .NOTES changelog.
             ReleaseNotes = @'
+1.10.0 (2026-12-22) git-update 1.5.0, git-update-all 1.9.0. Publish containing parent pointers by default from submodules; -NoParent opts out. Batch updates stay within allowlisted trees.
 1.9.0 (2026-12-22) git-update 1.4.0, git-update-all 1.8.0. Recursively update submodules before publishing parents, guard detached HEADs and retry unpublished commits.
 1.8.0 (2026-12-15) git-update 1.3.0, git-update-all 1.7.0. Warn and skip repositories outside main.
 1.7.1 (2026-12-14) git-update-all 1.6.1. Clone JL-WP-Today-in-History from git.jasr.cloud.

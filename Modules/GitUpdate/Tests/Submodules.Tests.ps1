@@ -122,4 +122,78 @@ Describe 'git-update recursive publishing' {
         try { git-update -Quick | Out-Host } finally { Pop-Location }
         (git --git-dir=$remote show 'main:test.txt') | Should Be 'new'
     }
+    It 'publishes only the selected parent gitlink and preserves staged and unstaged files' {
+        $t = New-TestTree -Root (Join-Path $TestDrive 'upward') -Initialize
+        Invoke-TestGit -C $t.Child switch main
+        Set-Content -LiteralPath (Join-Path $t.Work 'parent.txt') -Value 'staged'
+        Invoke-TestGit -C $t.Work add parent.txt
+        Set-Content -LiteralPath (Join-Path $t.Work 'parent.txt') -Value 'unstaged'
+        Set-Content -LiteralPath (Join-Path $t.Work 'untracked.txt') -Value 'untracked'
+        Set-Content -LiteralPath (Join-Path $t.Child 'test.txt') -Value 'upward'
+        Push-Location $t.Child
+        try { git-update -Quick | Out-Host } finally { Pop-Location }
+        (git --git-dir=$($t.ChildRemote) show 'main:test.txt') | Should Be 'upward'
+        (git --git-dir=$($t.ParentRemote) rev-parse 'main:child project') | Should Be (git --git-dir=$($t.ChildRemote) rev-parse main)
+        (git --git-dir=$($t.ParentRemote) show 'main:parent.txt') | Should Be 'parent'
+        (git -C $t.Work show ':parent.txt') | Should Be 'staged'
+        (Get-Content -LiteralPath (Join-Path $t.Work 'parent.txt')) | Should Be 'unstaged'
+        (git -C $t.Work ls-files --others --exclude-standard) | Should Be 'untracked.txt'
+        (git --git-dir=$($t.ParentRemote) diff-tree --no-commit-id --name-only -r main) | Should Be 'child project'
+    }
+    It 'supports -NoParent and later publishes the pending pointer without another child commit' {
+        $t = New-TestTree -Root (Join-Path $TestDrive 'no-parent') -Initialize
+        Invoke-TestGit -C $t.Child switch main
+        $start = git --git-dir=$($t.ParentRemote) rev-parse main
+        Set-Content -LiteralPath (Join-Path $t.Child 'test.txt') -Value 'optout'
+        Push-Location $t.Child
+        try {
+            git-update -Quick -NoParent | Out-Host
+            (git --git-dir=$($t.ParentRemote) rev-parse main) | Should Be $start
+            (git --git-dir=$($t.ChildRemote) show 'main:test.txt') | Should Be 'optout'
+            $published = git --git-dir=$($t.ChildRemote) rev-parse main
+            git-update -Quick | Out-Host
+            (git --git-dir=$($t.ChildRemote) rev-parse main) | Should Be $published
+            (git --git-dir=$($t.ParentRemote) rev-parse 'main:child project') | Should Be $published
+        } finally { Pop-Location }
+    }
+    It 'does not modify a parent that is on another branch' {
+        $t = New-TestTree -Root (Join-Path $TestDrive 'parent-branch') -Initialize
+        Invoke-TestGit -C $t.Child switch main
+        Invoke-TestGit -C $t.Work switch -c review
+        $start = git --git-dir=$($t.ParentRemote) rev-parse main
+        Set-Content -LiteralPath (Join-Path $t.Child 'test.txt') -Value 'branch'
+        Push-Location $t.Child
+        try { git-update -Quick | Out-Host } finally { Pop-Location }
+        (git --git-dir=$($t.ChildRemote) show 'main:test.txt') | Should Be 'branch'
+        (git --git-dir=$($t.ParentRemote) rev-parse main) | Should Be $start
+        (git -C $t.Work rev-parse HEAD) | Should Be $start
+        (git -C $t.Work branch --show-current) | Should Be 'review'
+    }
+    It 'does not push unrelated unpublished parent commits' {
+        $t = New-TestTree -Root (Join-Path $TestDrive 'parent-ahead') -Initialize
+        Invoke-TestGit -C $t.Child switch main
+        $start = git --git-dir=$($t.ParentRemote) rev-parse main
+        Set-Content -LiteralPath (Join-Path $t.Work 'parent.txt') -Value 'local only'
+        Invoke-TestGit -C $t.Work add parent.txt
+        Invoke-TestGit -C $t.Work commit -m 'local only'
+        $local = git -C $t.Work rev-parse HEAD
+        Set-Content -LiteralPath (Join-Path $t.Child 'test.txt') -Value 'ahead'
+        Push-Location $t.Child
+        try { git-update -Quick | Out-Host } finally { Pop-Location }
+        (git --git-dir=$($t.ChildRemote) show 'main:test.txt') | Should Be 'ahead'
+        (git --git-dir=$($t.ParentRemote) rev-parse main) | Should Be $start
+        (git -C $t.Work rev-parse HEAD) | Should Be $local
+    }
+    It 'never publishes a parent pointer when a direct child push fails' {
+        $t = New-TestTree -Root (Join-Path $TestDrive 'upward-failure') -Initialize
+        Invoke-TestGit -C $t.Child switch main
+        $start = git --git-dir=$($t.ParentRemote) rev-parse main
+        Invoke-TestGit -C $t.Child remote set-url --push origin (Join-Path $TestDrive 'absent.git')
+        Set-Content -LiteralPath (Join-Path $t.Child 'test.txt') -Value 'unpublished'
+        Push-Location $t.Child
+        try { git-update -Quick | Out-Host } finally { Pop-Location }
+        (git -C $t.Child show 'HEAD:test.txt') | Should Be 'unpublished'
+        (git --git-dir=$($t.ParentRemote) rev-parse main) | Should Be $start
+        (git -C $t.Work rev-parse HEAD) | Should Be $start
+    }
 }
