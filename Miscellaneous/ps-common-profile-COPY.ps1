@@ -178,7 +178,7 @@ function Git-PowerShell-Sync {
 
     # --- SAFETY: never touch the .git folder during renames ---
     $rootFolder = $repoPath
-    Get-ChildItem -Path $rootFolder -Recurse -Force -File,Directory |
+    Get-ChildItem -Path $rootFolder -Recurse -Force |
         Where-Object {
             $_.FullName -notmatch [regex]::Escape("\.git\") -and
             $_.Name -match '\s'
@@ -280,7 +280,7 @@ function Git-Commit-PowerShell-Private {
     # --- SAFETY: never touch .git during renames; use -LiteralPath everywhere ---
     $rootFolder = $repoPath
 
-    Get-ChildItem -Path $rootFolder -Recurse -Force -File,Directory |
+    Get-ChildItem -Path $rootFolder -Recurse -Force |
         Where-Object {
             $_.FullName -notmatch [regex]::Escape("\.git\") -and
             $_.Name -match '\s'
