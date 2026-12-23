@@ -1,10 +1,11 @@
 # Filename: profile-scheduler.ps1
-# Revision : 2.6.3
+# Revision : 2.6.4
 # Description : Runs scripts on per-script intervals based on each script's own last run time
 # Author : Jason Lamb (with help from Claude Code)
 # Created Date : 2026-04-01
-# Modified Date : 2026-12-22
+# Modified Date : 2026-12-23
 # Changelog :
+# 2.6.4 opt-in personal GitHub profile stats publishing after 06:00; shared daily publishing cap in GitHub Admin, local success marker and no secrets in the profile
 # 1.0.0 initial release
 # 1.1.0 added per-script last run tracking to state JSON
 # 1.1.1 added Security Now transcript/PDF downloader to weekly tasks
@@ -190,6 +191,46 @@ if (Should-RunScript 'git-update-all' 'Daily0600') {
     }
 } else {
     Write-Host "  [SKIP] git-update-all (Daily 06:00) — $(Get-TimeRemaining 'git-update-all' 'Daily0600')" -ForegroundColor DarkGray
+}
+
+# Personal GitHub profile statistics. Opt in on a personal computer only by
+# setting JASR_PROFILE_STATS_PROJECT; credentials are current-user/machine DPAPI
+# files under LOCALAPPDATA. A completed publication or remote-cap skip writes the
+# marker, while a failed child leaves it untouched for the next profile launch.
+if ($env:JASR_PROFILE_STATS_PROJECT -and $env:LOCALAPPDATA) {
+    $profileStatsScript = Join-Path $env:JASR_PROFILE_STATS_PROJECT 'scripts/Invoke-GitHubProfileStats.ps1'
+    $profileStatsCredDir = Join-Path $env:LOCALAPPDATA 'JASR/GitProfileStats'
+    $profileStatsMarker = Join-Path $profileStatsCredDir 'github-last-success.json'
+    $profileStatsDone = $false
+    if (Test-Path -LiteralPath $profileStatsMarker) {
+        try {
+            $completed = (Get-Content -LiteralPath $profileStatsMarker -Raw | ConvertFrom-Json).completedAt
+            $completedEastern = [TimeZoneInfo]::ConvertTime([DateTimeOffset]$completed,$easternTimeZone)
+            $profileStatsDone = $completedEastern.DateTime -ge (Get-SchedulerDayStart)
+        } catch { Write-Warning 'Could not read GitHub profile stats completion marker; retrying safely.' }
+    }
+    if ($profileStatsDone) {
+        Write-Host "  [SKIP] github-profile-stats (Daily 06:00) — finished or already published today" -ForegroundColor DarkGray
+    } elseif (!(Test-Path -LiteralPath $profileStatsScript) -or !(Test-Path -LiteralPath (Join-Path $profileStatsCredDir 'github-read.xml')) -or !(Test-Path -LiteralPath (Join-Path $profileStatsCredDir 'github-publish.xml'))) {
+        Write-Host "  [SKIP] github-profile-stats — local setup incomplete; see GitHub Admin workflow guide" -ForegroundColor Yellow
+    } else {
+        $profileStatsRunning = @(Get-CimInstance Win32_Process -Filter "Name='pwsh.exe'" -ErrorAction SilentlyContinue |
+            Where-Object CommandLine -like '*Invoke-GitHubProfileStats.ps1*')
+        if ($profileStatsRunning.Count) {
+            Write-Host "  [SKIP] github-profile-stats — already running" -ForegroundColor Yellow
+        } else {
+            $profileStatsLog = Join-Path $profileStatsCredDir "scheduler_$($now.ToString('yyyyMMdd_HHmmss')).log"
+            $profileStatsError = "$profileStatsLog.error"
+            Write-Host "  [RUN]  github-profile-stats (Daily 06:00) — starting the guarded public update" -ForegroundColor Green
+            try {
+                Start-Process -FilePath 'pwsh.exe' -WindowStyle Hidden -ArgumentList @(
+                    '-NoProfile', '-File', "`"$profileStatsScript`"", '-Publish', '-Scheduled'
+                ) -RedirectStandardOutput $profileStatsLog -RedirectStandardError $profileStatsError -ErrorAction Stop
+            } catch {
+                Write-Warning 'GitHub profile stats could not start; it will retry in a later profile session.'
+            }
+        }
+    }
 }
 
 # Freshservice ticket tracker: the page's own JavaScript calls api/auto.php on load, which pulls the tickets,
