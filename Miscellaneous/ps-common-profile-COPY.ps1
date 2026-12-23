@@ -1225,7 +1225,12 @@ if ($last -ne $today) {
     # ===== Your once-per-day steps =====
     try {
         # 1) Security Now! fetch
-        & "${githubpath}\PowerShell\GRC-TWIT-SecurityNow-Transcripts\download-next-security-now-txt-transcriptions-and-pdf-show-notes-from-grc_com.ps1"
+        $securityNowScript = "${githubpath}\GRC-TWIT-SecurityNow-Transcripts\download-next-security-now-txt-transcriptions-and-pdf-show-notes-from-grc_com.ps1"
+        # Computers that have not cloned that repository yet keep using the copy in powershell
+        if (-not (Test-Path -LiteralPath $securityNowScript)) {
+            $securityNowScript = "${githubpath}\PowerShell\GRC-TWIT-SecurityNow-Transcripts\download-next-security-now-txt-transcriptions-and-pdf-show-notes-from-grc_com.ps1"
+        }
+        & $securityNowScript
 
         # 2) File compare + CSV diff
         & "${githubpath}\PowerShell-Private\File-Management-Scripts\compare-source-destination-files-and-csv-export-diff.ps1"
