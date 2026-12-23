@@ -49,11 +49,13 @@ https://platform.openai.com/docs/api-reference/chat
 
 .NOTES
 Filename : Public\git-update.ps1 (part of the GitUpdate module)
-Revision : 1.4.0
+Revision : 1.5.0
 Author   : Jason Lamb (with help from Claude Code CLI)
 Created  : 2026-05-05
 Modified : 2026-12-22
 Changelog:
+  1.5.0 allows invocation from a subfolder of a Git repository and restores the
+        caller's original location after the update
   1.4.0 detects submodules, safely attaches detached checkouts, updates children before parents,
         retries unpublished commits and aggregates AI usage across the repository tree
   1.3.0 warns and skips before pulling when the current branch is not main
@@ -359,10 +361,24 @@ function git-update {
 
     # PowerShell 7 callers may enable native-command errors; keep explicit exit-code handling.
     $PSNativeCommandUseErrorActionPreference = $false
+    $originalLocation = Get-Location
+    $enteredRepositoryRoot = $false
     try {
+        $repositoryRoot = git rev-parse --show-toplevel
+        if ($LASTEXITCODE -ne 0 -or -not $repositoryRoot) {
+            throw "Navigate to a Git repository or one of its subfolders first: '$($originalLocation.Path)'."
+        }
+
+        $repositoryRoot = [IO.Path]::GetFullPath(($repositoryRoot | Select-Object -Last 1).Trim())
+        Push-Location -LiteralPath $repositoryRoot
+        $enteredRepositoryRoot = $true
         Invoke-GitUpdateRepository
         $script:GitUpdateLastSucceeded = $true
     } catch {
         Write-Warning "git-update stopped: $_"
+    } finally {
+        if ($enteredRepositoryRoot) {
+            Pop-Location
+        }
     }
 }
