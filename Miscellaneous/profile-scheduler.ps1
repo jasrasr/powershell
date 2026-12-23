@@ -1,10 +1,11 @@
 # Filename: profile-scheduler.ps1
-# Revision : 2.6.4
+# Revision : 2.6.5
 # Description : Runs scripts on per-script intervals based on each script's own last run time
 # Author : Jason Lamb (with help from Claude Code)
 # Created Date : 2026-04-01
 # Modified Date : 2026-12-23
 # Changelog :
+# 2.6.5 m365-version-update-download runs in its own minimized window (stays open only if it fails)
 # 2.6.4 opt-in personal GitHub profile stats publishing after 06:00; shared daily publishing cap in GitHub Admin, local success marker and no secrets in the profile
 # 1.0.0 initial release
 # 1.1.0 added per-script last run tracking to state JSON
@@ -348,10 +349,26 @@ if (Should-RunScript 'download-next-security-now-txt-transcriptions-and-pdf-show
 }
 
 if (Should-RunScript 'm365-version-update-download' 'Weekly') {
-    Write-Host "  [RAN]  m365-version-update-download (Weekly)" -ForegroundColor Green
-    & 'C:\Users\Jason.Lamb\OneDrive - Cooper Machinery Services\Documents\Github\powershell\File-Management-Scripts\m365-version-update-download.ps1' -Force
-    $scriptState['m365-version-update-download'] = [PSCustomObject]@{ LastRun = Format-SchedulerTimestamp $now; Interval = 'Weekly' }
-    $stateChanged = $true
+    $m365Script = "$githubpath\powershell\File-Management-Scripts\m365-version-update-download.ps1"
+    $m365Running = Get-CimInstance Win32_Process -Filter "Name='pwsh.exe'" -ErrorAction SilentlyContinue |
+        Where-Object CommandLine -like '*m365-version-update-download.ps1*' | Select-Object -First 1
+    if ($m365Running) {
+        Write-Host "  [SKIP] m365-version-update-download (Weekly) — already running (PID $($m365Running.ProcessId))" -ForegroundColor Yellow
+    } else {
+        Write-Host "  [RAN]  m365-version-update-download (Weekly) — started in a separate minimized window" -ForegroundColor Green
+        # The script reads $onedrivepath and $psexports from the profile, which -NoProfile skips, so set them here.
+        # Exit code 9 means failed; the window then stays open. No double quotes inside this command.
+        $m365Cmd = @(
+            "`$onedrivepath = '$onedrivepath'; `$psexports = '$psexports'"
+            "& '$m365Script' -Force"
+            "if (`$LASTEXITCODE -eq 9) { Write-Host 'Download failed (see above). Press any key to close this window.' -ForegroundColor Yellow; $schedulerPressAnyKey }"
+        ) -join '; '
+        Start-Process -FilePath 'pwsh.exe' -WindowStyle Minimized -ArgumentList @(
+            '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', "`"$m365Cmd`""
+        )
+        $scriptState['m365-version-update-download'] = [PSCustomObject]@{ LastRun = Format-SchedulerTimestamp $now; Interval = 'Weekly' }
+        $stateChanged = $true
+    }
 } else {
     Write-Host "  [SKIP] m365-version-update-download (Weekly) — $(Get-TimeRemaining 'm365-version-update-download' 'Weekly')" -ForegroundColor DarkGray
 }
