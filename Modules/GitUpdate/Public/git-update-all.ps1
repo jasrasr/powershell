@@ -52,12 +52,13 @@ git-update
 
 .NOTES
 Filename : Public\git-update-all.ps1 (part of the GitUpdate module)
-Revision : 1.8.0
+Revision : 1.9.0
 Author   : Jason Lamb
 Created  : 2026-06-13
-Modified : 2026-12-22
+Modified : 2026-12-23
 Requires : git-update (Public\git-update.ps1, same module)
 Changelog:
+  1.9.0 added GRC-TWIT-SecurityNow-Transcripts to the repository allowlist
   1.8.0 includes submodule processing by default via git-update; reports failed trees and totals child AI usage
   1.7.0 uses git-update's main branch check to flag and skip repositories during the batch
   1.6.1 uses git.jasr.cloud when cloning JL-WP-Today-in-History
@@ -128,6 +129,7 @@ function git-update-all {
         'jl-wp-updater'
         'VPS'
         'JL-WP-Today-in-History'
+        'GRC-TWIT-SecurityNow-Transcripts'
     )
     $cloneUrlOverrides = @{
         'JL-WP-Today-in-History' = 'https://git.jasr.cloud/jasrasr/JL-WP-Today-in-History.git'

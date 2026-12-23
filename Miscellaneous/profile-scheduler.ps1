@@ -1,10 +1,11 @@
 # Filename: profile-scheduler.ps1
-# Revision : 2.6.5
+# Revision : 2.6.6
 # Description : Runs scripts on per-script intervals based on each script's own last run time
 # Author : Jason Lamb (with help from Claude Code)
 # Created Date : 2026-04-01
 # Modified Date : 2026-12-23
 # Changelog :
+# 2.6.6 security-now-download runs from the GRC-TWIT-SecurityNow-Transcripts repository (falls back to the old folder if not cloned)
 # 2.6.5 m365-version-update-download runs in its own minimized window (stays open only if it fails)
 # 2.6.4 opt-in personal GitHub profile stats publishing after 06:00; shared daily publishing cap in GitHub Admin, local success marker and no secrets in the profile
 # 1.0.0 initial release
@@ -341,7 +342,12 @@ if (Should-RunScript 'check-powershell-update' 'Weekly') {
 
 if (Should-RunScript 'download-next-security-now-txt-transcriptions-and-pdf-show-notes-from-grc_com' 'Weekly') {
     Write-Host "  [RAN]  security-now-download (Weekly)" -ForegroundColor Green
-    . 'C:\Users\Jason.Lamb\OneDrive - Cooper Machinery Services\Documents\Github\powershell\GRC-TWIT-SecurityNow-Transcripts\download-next-security-now-txt-transcriptions-and-pdf-show-notes-from-grc_com.ps1'
+    # Own repository since 2.6.6; computers that have not cloned it yet keep using the copy in powershell
+    $securityNowScript = "$githubpath\GRC-TWIT-SecurityNow-Transcripts\download-next-security-now-txt-transcriptions-and-pdf-show-notes-from-grc_com.ps1"
+    if (-not (Test-Path -LiteralPath $securityNowScript)) {
+        $securityNowScript = "$githubpath\powershell\GRC-TWIT-SecurityNow-Transcripts\download-next-security-now-txt-transcriptions-and-pdf-show-notes-from-grc_com.ps1"
+    }
+    . $securityNowScript
     $scriptState['download-next-security-now-txt-transcriptions-and-pdf-show-notes-from-grc_com'] = [PSCustomObject]@{ LastRun = Format-SchedulerTimestamp $now; Interval = 'Weekly' }
     $stateChanged = $true
 } else {
