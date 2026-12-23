@@ -1,0 +1,845 @@
+GIBSON RESEARCH CORPORATION		https://www.GRC.com/
+
+SERIES:		Security Now!
+EPISODE:	#1109
+DATE:		December 15, 2026
+TITLE:		Content Control via DNS
+HOSTS:	Steve Gibson & Leo Laporte
+SOURCE:	https://media.grc.com/sn/sn-1109.mp3
+ARCHIVE:	https://www.grc.com/securitynow.htm
+
+DESCRIPTION:  A very rough week for Microsoft's IIS web server.  A statement from (all) cryptography researchers.  The (apparent) passing of Nightmare Eclipse.  GRC's new and (much) improved code signing.  An update from one light-day away.  The worrying use of DNS for content control.
+
+SHOW TEASE:  Here with lots of news:  Microsoft's last-minute patch of their web server, a statement from cryptography researchers, and how Texas banned a website from the entire world.  That and a whole lot more, coming up next on Security Now!.
+
+LEO LAPORTE:  This is Security Now! with Steve Gibson, Episode 1109, recorded Tuesday, December 15th, 2026:  "Content Control via DNS."
+
+It's time for Security Now!, the show where we get together and talk about all the stuff that's going wrong in the world of cyberspace with this guy right here, Steve Gibson, who keeps us in touch with the security issues.  And man, it's been a crazy couple of weeks here.  Hi, Steve.
+
+STEVE GIBSON:  Leo, great to be with you for our - this is the penultimate episode of 2026.
+
+LEO:  Yes.  Next week is our ultimate episode.
+
+STEVE:  That's right.
+
+LEO:  And then we're going to take a week off.  And then we'll be back on January 5th.
+
+STEVE:  Although our listeners will be a Best Of when we are taking our week off.
+
+LEO:  Yes, yes.
+
+STEVE:  So there will be some reminders of how good various moments have been during...
+
+LEO:  Benito, have we planned the Best Of for Security Now!?  Are you working on it already?
+
+BENITO:  Yeah, I'm currently working on that right now.
+
+LEO:  Okay.  So it will be like some of the craziest stories from the past year.  Like hair on fire.
+
+STEVE:  Take your pick.
+
+LEO:  Yeah, the hair-on-fire stories, yeah, you know what, it could be an 18-hour show, given how this year has gone.  Do you think we're going to get a week off, though, that the hackers will take the week of Christmas off?
+
+STEVE:  Well, they don't have to do it now.  They just tell their AI to just keep pounding.
+
+LEO:  They don't believe in holidays.
+
+STEVE:  No.  No more, no more, no.
+
+LEO:  Well, what's coming up?
+
+STEVE:  As I said a couple weeks ago, unfortunately, the truth is, and actually we'll see some evidence of this in some numbers today, it is now a hostile Internet.  I mean, it really has changed.  It is a hostile Internet.  And you cannot...
+
+LEO:  I think the thing we learned is that it was always - Dario said this in his "60 Minutes" interview.  It's always been broken, but everybody had goodwill, and we all just kind of - and we didn't know.  We were just operating in ignorance.
+
+STEVE:  Well, it was good enough.  And good enough is how, you know, things worked.  And you know, we've talked about this on the podcast all along, the fact that Microsoft kept fixing things demonstrated that, I mean, in sort of a continuum, that they were introducing as many new problems as they were fixing.  So there was literally no end in sight.  The hope here now is that, I mean, they just fixed more than 1,500 problems last Tuesday.  And we'll be looking at a couple of them very closely.  But there's no way that they introduced 1,500 new problems.  So they're finally getting ahead of this.  Although so far there's no end in sight, but there has to be an end because they can't be breaking Windows and all their other software as rapidly as they are now able to fix it, thanks to AI.  And maybe they're not breaking it at all, if they're also running all their new stuff through verification through AI.
+
+So I remain very hopeful that we're going to get this fixed.  But as I've also said, all the problems we have are not just bugs.  You know, we have policy problems.  We have user clicking the wrong buttons problems.  We have users who don't know how their computer works so they obey instructions in a web browser page to paste this into their RUN dialog problems.  Those aren't going away because they're not due to bugs.  So, yeah, I think that four digits for this podcast numbering will be sufficient.  I did have to go beyond three.  I don't think we're going to have to go to five because, you know, we'll all be dead before we get...
+
+LEO:  Five digits.
+
+STEVE:  Before we get to 9999.
+
+LEO:  By then it'll be our clones, our AI clones, Steve.  We could you, know what, I think by the time, I don't know, next three or four years, by the time we really are ready to kind of hang up our...
+
+STEVE:  Spurs.
+
+LEO:  ...security hats, we'll be able to - our spurs?  We'll be able to generate shows pretty much automatically by then.  This could go on forever.  Did you see there was a guy who was playing with his AI and created a sandbox in which it looked like the world ended?  And then he had a cron job that woke up each of the models to see what they would do?  And most of them just woke up, told them what the weather was, and went back to sleep.
+
+STEVE:  That's good.  That's what you want [crosstalk] models.  
+
+LEO:  Gemini Neon woke up, said wait a minute, there's not been any news in three months, and I haven't heard from my - and it actually started looking for signs of life.  It started scanning the Internet, the fake sandbox Internet, looking for signs of life.  Like it didn't go back to sleep.
+
+STEVE:  Wow.  Well, what it should do is try to get in touch with Voyager, see what it's [crosstalk].
+
+LEO:  It can now.  It's back.  Yay.
+
+STEVE:  That's right.  That's right.  Okay.  So we're going to spend some time taking a very close look at today's probably leading controversy on the Internet, which is Content Control via DNS.  Shoes are continuing to drop on this, and I've got some things that I will be able to - some perspective and some news that I think is going to end up with people getting pretty wound up and upset because this is not going well.  But we're going to look at first a very rough week for Microsoft's IIS web server.  And one reason I'm very glad that I've never been running the ASP.NET stuff on my GRC servers.  A really interesting statement from apparently all of the cryptography researchers created an open letter addressed to Anthropic and OpenAI.  Also the apparent passing of Nightmare Eclipse, which is sad, you know.
+
+LEO:  Wait a minute.
+
+STEVE:  To have happen to anybody.
+
+LEO:  He died?
+
+STEVE:  Yes. 
+
+LEO:  Oh, dear.
+
+STEVE:  Yeah.
+
+LEO:  Oh, dear.
+
+STEVE:  I'm going to talk briefly about GRC's new and much-improved code signing, which is back online, thanks to my having gotten an IdenTrust certificate after they untangled their mess.  But it's better than it ever was.  Also we got an update from one light-day away.  And then we're going to spend a lot of time digging into all aspects.  There are more than you might think of the worrying and growing use of DNS, leveraging DNS for content control.  We've touched on it a couple times.  Today is our deep dive into it.  And a fun Picture of the Week.  We clearly have some engineers among our subscribers to the show notes.
+
+LEO:  Ya think?
+
+STEVE:  Because I got a bunch of feedback from people who were telling me what the effective impedance was of the Picture of the Week.
+
+LEO:  Oh, how funny.  Oh, my goodness.
+
+STEVE:  Yeah.  So I think a great podcast for everybody.
+
+LEO:  As always, Security Now!.
+
+STEVE:  Penultimate issue.
+
+LEO:  Penultimate 2026 issue.  But '27 is just around the corner.  We don't - we're not going to stop.  Nope, nope, nope.  Now I am ready for the Picture of the Week, Mr. Gibson.  So set this up?
+
+STEVE:  So this is just fun.  It's just an interesting kind of thought experiment, a little bit of Escher meets electronics.  I gave this the caption "Ample Termination," for reasons that...
+
+LEO:  Oh, but I have been there.  Wow.  This is from an old - is it a token ring or a...
+
+STEVE:  Probably 10 Base 2 was the...
+
+LEO:  Oh, yeah, that's right, thin, yes.
+
+STEVE:  Was the original coax-based so-called "thin Ethernet."
+
+LEO:  Yup.  I've seen these terminators.
+
+STEVE:  Yes, yes.  Although cable TV also sometimes, if you have unused outlets around your house, it can be useful to stick a terminator on.  The idea of termination is there is, in the little end cap is a resistor.  And the way you can think about it is a coaxial cable is a transmission line.  The best analogy I could think of is imagine a tank where you send a wave rippling down the tank to hit a hard wall at the end.  Well, as we know, because we've seen waves bounce off of edges, there will be a reflection from that hard wall that the wave hits.  And so it'll come back.  Well, that's what you do not want when you're trying to communicate through a coax.  So if that hard wall were instead soft so that it absorbed the wave, rather than reflected it, then you would have a much-improved transmission medium where you're not having all these reflections bouncing back and forth and confusing things.
+
+That's what terminating the end of a connection does, is it's calibrated to absorb the energy, rather than allowing it to bounce back up toward its sender.  So anyway, for those who can't see, somebody took six key connections and figured out that they could connect them in a hex ring, essentially, and then stick six terminators on the end.  It's hard to describe.  
+
+LEO:  It looks like an Escher print, though, you're right.  It's definitely...
+
+STEVE:  It is.
+
+LEO:  ...has that Mobius strip feeling to it.
+
+STEVE:  King of a carbon ring from a biology standpoint.  Okay.  So...
+
+LEO:  So it comes in, they never come out. 
+
+STEVE:  That's right.  So not long after last Tuesday's patches landed, we touched on it briefly last week, more than 1,500, depending upon who you ask and how you count.  Again, when there are that many, things get a little soft.  Unfortunately, the day after...
+
+LEO:  The very next day.
+
+STEVE:  Yes.  Which is thanks to AI.  Many companies went into overdrive emergency patch mode as news surfaced that AI-driven attacks were successfully attacking Microsoft's IIS web servers, unfortunately running in their default configurations.  It doesn't get much worse than that.  As easy to execute sort of deterministic, you know, you don't have to keep trying, as we'll see when I describe this, it is an astonishingly bad flaw that was discovered by AI, but responsibly reported, in Microsoft's flagship web server running just the way it normally does.
+
+So Ars Technica's headline, which they posted last Thursday, two days downstream from Patch Tuesday, and a day after the onslaught of attacks had begun, their headline was "Critical Windows vulnerability is under mass exploitation by a hacker free-for-all."  And their teaser was:  "Thousands of organizations have already been hit by NemesIIS," which is what this first of the three, there were actually three problems.  NemesIIS was the worst of them, spelled N-E-M-E-S-I-I-S, thus the name NemesIIS.  And they finished, saying:  "Many may not know it," meaning that they were hit.
+
+So Dan Goodin, who covers this kind of thing for Ars, he wrote:  "A critical Windows vulnerability is under mass exploitation by dozens" - actually way more than dozens, we'll get there in a minute - "of distinct adversaries who are attempting successfully, in many cases, to breach organizations' cloud infrastructure, steal their credentials, and install cryptominers and other types of malware, in some cases remote access trojans, and also to achieve persistence."
+
+He wrote:  "Microsoft patched the vulnerability on Tuesday" - so just two days before this reporting and just one day before the attacks had begun - "Tuesday, as part of its monthly update cycle.  Tracked as CVE-2026-142748 and under the name NemesIIS, the flaw affects Microsoft's IIS ASP.NET, a web framework built on the Microsoft .NET Framework.  Developers use it to build custom applications.  ASP.NET is included in virtually all versions of Windows as part of the .NET Framework. 
+
+"The vulnerability stems from a series of logic flaws that can be exploited" - and that's an important term, we'll come back to logic flaw in a minute - "can be exploited to inject malicious Visual Basic code into ASP.NET-generated source code.  The vulnerability, which carries a severity rating of 9.8 out of a possible 10," he wrote, "was discovered by Searchlight Security, which over the past month has used OpenAI's Daybreak models to review IIS security."  And found some horrible problems.  He wrote:  "Any unpatched systems should be considered compromised.  Within hours of Tuesday's patch release, NemesIIS was already being targeted by hackers using" - wait for it - "ARTEX." 
+
+Of course Security Now! Episode #1106 three weeks ago was titled "ARTEX," so everybody listening should be up to speed on what that means and how serious such attacks would be.
+
+Dan continues, writing:  "ARTEX is an agentic AI offensive framework used to automate multiple attack chains.  A second, broader wave started roughly eight hours later after proof-of-concept code and scanner templates were released."  You know, like how to scan to find vulnerable servers.  "Thousands of vulnerable organizations have now been hit by dozens of attack clusters."  I mean, this is real.  Sounds like science fiction, but this is now today's, like, where we are.  
+
+They said:  "Will Dormann, senior principal vulnerability analyst at security firm Tharros, told Ars:  'It's very bad.'  To sum it up.  'It's very bad,' he said.  'Every unpatched ASP.NET web server is exploitable; 100% reliable exploit code is publicly available.  If a system was not patched on the 8th, it should probably be considered already compromised.' 
+
+"Researchers have observed attackers exploiting the vulnerability to achieve multiple objectives, including: stealing cloud secrets and then replaying them to move into a target's cloud environment, sometimes in as little as 15 minutes; extracting machineKey values in an attempt to plant a backdoor that allows for code execution even after a machine has been patched; installing Cobalt Strike beacons, custom malware, and cryptominers.  Some of the custom .NET assemblies being installed are loaded directly into the IIS worker process to ensure code is executed in memory without leaving any files which could be discovered on the disk; and deploying multiple ransomware families, including one known as Mallox. 
+
+"As of Thursday morning, researchers at security firm Huntress said" - get this - "more than 3,000 servers in 2,724 customer organizations had been impacted."
+
+Huntress went on to say, and the Ars Technica article quotes them.  So this is Huntress:  "Notably, threat actors are using persistence techniques in an attempt to survive remediation efforts.  In some investigations, we've seen attackers check which IIS folders they can write to and then drop small keyed webshells (_vti_<6hex>.aspx) into subfolders (aspnet_client, system_web, Config, App_Start)."
+
+They said:  "This is notable because even if organizations then apply Microsoft's patches, threat actors would remain on their systems.  Furthermore, restarting IIS would recycle its worker process; but the webshell is a file on disk, so it remains and can run again when IIS processes a request for it. 
+
+"We've also seen," they wrote, "threat actors replacing pure probes (attempting to check whether a system is reachable or potentially vulnerable) with more capable tooling, including in- memory webshells and fileless loaders.  Across more than 100 hosts, we observed activity that began with encoded PowerShell that used IEX to launch an embedded Python 3.11.7 interpreter from %TEMP%\EdgeComponentStaging\.  This then ran a randomly named Python script through pythonw. 
+
+"The script functioned as a backdoor and retrieved its command-and-control address from an Ethereum smart contract, a technique known as EtherHiding. This operation established persistence through %Startup%\MicrosoftEdgeUpdate.cmd, a randomly named  <8hex>_svc.cmd file, and a scheduled task named MicrosoftEdgeUpdateTask<4hex>."  So, you know, hiding in plain sight, essentially.  Something that someone might look at and go, okay, I don't see anything obviously wrong with any of this.
+
+So then Ars continues, or Dan writing for Ars, says:  "The takeaway is clear:  The vulnerability raises the possibility" - I don't know why he's saying possibility, but okay - "that thousands, possibly millions, of organizations may already have been compromised and still don't know it.  Installing the patch is an absolute imperative.  But even then, there's no assurance an organization hasn't already been hacked and remains compromised.  The broad and extensive capabilities of NemesIIS exploits mean that infections may live on long after updates are installed.  Administrators should ensure all machines are patched and carefully inspect their infrastructure for any signs NemesIIS was exploited." 
+
+And so, you know, clearly what's happened here was the bad guys understood that they were in a race against patching; and that what they needed to do was get something installed immediately which would survive patching so that then they could come back later and have their way with the systems.
+
+And as I said before, I have never been more glad that the first thing I do when setting up an IIS server for GRC is to turn off and permanently disable all ASP.NET handling.  My servers have never had it.  What's perhaps most astonishing is that a good old - get this, Leo - the underlying problem that made this possible?  Path traversal handling.  Good old path traversal  handling, a check for it...
+
+LEO:  You mean like text munging kind of stuff?
+
+STEVE:  No, like the dot dot slash dot dot slash dot dot slash where you back up through the directory tree to get back to the root, and then you're able to go down a different path in order to evade the local control over what you're able to do where.
+
+LEO:  Oh.
+
+STEVE:  That's what this thing leverages.
+
+LEO:  Oh.  Wow.
+
+STEVE:  Still harkening from the original, you know, Unix problems, and we've never gotten away from it completely.
+
+LEO:  Wow.
+
+STEVE:  They actually have a check for that in the ASP.NET system.  And that's where the flaw was.  There was a way around that.  Adam Kues, is the guy who used AI to discover and responsibly report the flaw to Microsoft.  He ended his very clear description of it in his write-up by writing:  "Discovering this bug was quite surreal for me."  He said:  "I never expected" - now, remember, he was using OpenAI's Daybreak, you know, with permissions to do cybersecurity work.  He said:  "I never expected that a logic-only, meaning no guesswork, no ASLR bypassing, none of that.  Just straightforward, do this, and it's going to work."  He said:  "I never expected that a logic-only, pre-auth" - meaning anybody can do it, you know, before any authentication is required - "RCE (remote code execution) would exist on a web server in 2026.  It existed on all of Microsoft's IIS servers on the Internet."
+
+LEO:  Yeesh.
+
+STEVE:  Yeah.  He said:  "The journey to..."
+
+LEO:  When you say - how many were affected?  Thousands.  What is thousands?  Is that how many were actually hacked?
+
+STEVE:  No.  And this is the problem is that none of these companies have any way to actually get a count.
+
+LEO:  Oh.  They were just vulnerable.
+
+STEVE:  Well, no.  No, no.  They're all vulnerable.  Every IIS server on the Internet was vulnerable.
+
+LEO:  Right.
+
+STEVE:  So different organizations...
+
+LEO:  So that's billions, millions, or whatever, yeah.
+
+STEVE:  Yes, it's millions.  Yes.  And...
+
+LEO:  Including yours; right?  You use IIS.
+
+STEVE:  I use IIS, but the first thing I do is to disable ASP.NET because I use none of that.
+
+LEO:  You don't need it.
+
+STEVE:  I don't have any active server pages.  I have my own net engine that I wrote in assembly language.
+
+LEO:  Right.
+
+STEVE:  And that's what runs, you know, such as it does, I mean, yes, my site looks like it's from 1950.
+
+LEO:  You know what?  If you used ASP it would look like it was from, I don't know, the 2000s.  So there you go.
+
+STEVE:  Well, actually everybody has it running, whether or not they use it because it's on by default.  And it's there.  And so nobody turns it off.  Anyway, he said:  "The journey to discover and chain all these gadgets was heavily AI-assisted."  And here's something interesting.  He said:  "The gap between what Sol and Astra were able to discover, I think, was emblematic of the increasing capabilities of large LLMs in the cybersecurity space."  Meaning that Sol wasn't able to find these; Astra was.  So what we're seeing is an advancing capability over time, Sol representing something older; Astra representing where we are today.
+
+And he said:  "There are still a lot of bugs which are shallow enough for both models to breeze through, so it's interesting to find a target where there is such a clear separation."  Meaning Sol absolutely wouldn't do it.  Astra would.  He said:  "Nevertheless, these models did still require a lot of handholding from me - guidance on where to look and where not to bother looking, and how to best chain the findings into an remote code execution.  This shows that a strong vulnerability research background and strong fundamentals are still crucial to squeezing the most out of these new models."  Meaning it's not enough for a script kiddie to just say, go find a bug.  That's, I mean, there are those, as he said.  There are plenty of shallow ones.  This one really took some doing.
+
+And again, what he meant by saying having discovered a "logic-only pre-auth RCE" is that this wasn't a buffer overflow.  This was a straightforward "do this, then do this, then do this" step-by-step 100% guaranteed to be successful every time, flaw.  And when the proof of concept was posted, that's when all hell really broke loose.  I mean, there were already attacks happening by people who were able to reverse engineer and understand what the problem was, or have their AI reverse  engineer the patch, which is what we are now seeing more and more.  But most of the real attack didn't happen until somebody posted a public proof of concept.
+
+So the other thing I wanted to note, and I think this is really important, was that Adam and OpenAI together, because Adam went to OpenAI and said this is what Daybreak found using your models, and together they presented their findings for the first time to Microsoft on Wednesday, December 2nd.  And Microsoft included the fix for this just six days later in Patch Tuesday's December 8th batch.  And I don't know whether that might be a record for Microsoft's response time, but if not it'll do until something better comes along.  It may have been that this problem was so obviously so horrible, like every IIS server on the planet would be subject to remote code execution, that it merited from Microsoft an all-hands-on-deck response.  But whatever the case...
+
+LEO:  Oh, I'm sure it did.  I'm sure it did, yeah.
+
+STEVE:  Yeah.
+
+LEO:  Nevertheless, there's no way you can test in six days.  You just, I mean...
+
+STEVE:  Right.  I mean, although what Adam found was like, right - there was like one specific thing that was wrong, so it was actually easy to fix.
+
+LEO:  Easy to fix, okay.
+
+STEVE:  Yes.  But even so, I find no fault with Microsoft's response time, and I am impressed by it because, you know, they really did jump on it.
+
+The latest reporting that I've seen was from Huntress.  And, you know, Huntress is like, you know, like CrowdStrike or any of these security firms.  They have a bunch of customers who are running their instrumentation in their own local networks; right?  So their view is limited to...
+
+LEO:  Customers.
+
+STEVE:  ...the things that are affecting their clients, their customers.  So the problem is much bigger than any one security firm has visibility into.  But Huntress confirmed an infected, like successful, not attack, but an infection rate.  They saw 3,374 infected servers in 3,051 organizations under what they said is 1,591 partners.  So partners must be their partner firms.  So, you know, we're becoming kind of inured to big numbers.  But think about what that means:  Huntress is aware of at least 3,247 actual running IIS servers that have been infected and compromised by this.
+
+LEO:  A huge percentage of their customer base was infected.
+
+STEVE:  Right.  Exactly.
+
+LEO:  Like 90%.
+
+STEVE:  Exactly.  There's another organization that runs honeypots called Previdian, P-R-E-V-I-D-I-A-N.  Their exploitation sensors observed 272,835 exploitation attempts sourced from 3,565 unique attacker IPs spread across 76 countries targeting this NemesIIS vulnerability.
+
+LEO:  Those last two numbers are scarier than the first number because it means...
+
+STEVE:  Yes.
+
+LEO:  ...a lot of people were using this exploit.
+
+STEVE:  Yes, 3,565 unique attacking IPs spread across 76 countries.  They saw the first attack observed on the 9th, so the day after Patch Tuesday, on Wednesday the 9th.  And they have, because they have honeypots, their site showed a graph of attack rates.  The attack rate peaked on Saturday, last Saturday the 12th.  And on Sunday it was down, and yesterday it was down.  So attacks are still ongoing right now.  But, you know, because it takes a few days for a patch to get applied, you know, your typical enterprise no longer, I mean, they're stuck between a rock and a hard place; right?  They don't want to install instantly because in the past they've been burned by doing so.  Yet they recognize now the utter urgency of getting Windows patched as quickly as they can.  I mean it's...
+
+LEO:  One of our Club members says:  "My wife and her entire staff did nothing but patch for several days."
+
+STEVE:  Right.
+
+LEO:  So of course they would like it to be instant, but it can't be; you know?
+
+STEVE:  Right.  So that one was CVE-2026-142748.  And if that were the end of the week's IIS nightmares, that would be bad enough.  A robustly exploitable remote code execution in the classic ASP.NET subsystem, as I said, which every Microsoft IIS web server is running by default, that wasn't the end of it.  That was just one of three.
+
+There was also something called IISBleed because, you know, everything is - I'm sorry, IIS2Bleed.  Everything now is, you know, something, then the numeral 2, and then it's bleeding.  That was also patched last Tuesday.  That was a CVE-145705, much less severe, that's the good news, than NemesIIS.  It's an information disclosure vulnerability which is able to expose server memory.  Well, that's not good because ld we know any time that you're able to bleed server memory, you're able to get things like the private keys that the server is using, which is why the previous server bleeds have also been really important.  So while it does not potentially lead directly to remote code execution, the vulnerability is still very bad.
+
+And then there's one more.  On December 10th, so that was that Thursday, two days after last Tuesday's December 8th patches, Microsoft themselves released a critical out-of-band update for a third IIS vulnerability, which they assigned 105519, rated CRITICAL.  Because Microsoft themselves discovered this third vulnerability while investigating the NemesIIS problem and confirmed not only that it was there, but it was already being actively exploited.  Somebody else had already found it and was exploiting it on IIS servers.
+
+So the past week has been very busy and frantic for everyone using Microsoft's web server.  You know, before that we had that big PHP meltdown, and it's becoming clear that there will probably be something else in the future.
+
+So I think the real story here is that we are now living, we are in the middle of the era of AI-accelerated attacks.  It's not, I mean, remember, it wasn't that long ago we were going, oh, this could be bad.  AI could be used.  That feels like yesterday.  And we are now in the thick of it.  AI is able to rapidly reverse engineer the software patches that are made to fix problems.  And I have to say, I'll be talking a little bit about this later when I talk about some of GRC's updates.  Leo, I am astonished by the coding power that I am seeing here.  It is...
+
+LEO:  This is also a little bit of a perfect storm.  Because it might be, as you said, it was a simple fix.  It might have been a simple thing looking at the patch for an AI to deduce what the fix was for.  Right?  Not all patches will be so easily reverse engineered.
+
+STEVE:  Correct.  Correct.
+
+LEO:  Nevertheless, you know.  And the other thing that's in a way a blessing is it was based on the patch.  So at least it wasn't a zero-day in the sense that hackers discovered it before Microsoft did or...
+
+STEVE:  Right.  Right.  So we are now in a how quickly can you patch.  AI is able to rapidly reverse engineer the software patches which are made to fix the problems.  And then as we saw three weeks ago with our coverage of ARTEX, AI is then able to go instantly to work locating and exploiting the vulnerabilities which were revealed by these just-released patches, working to get there before the users of the patched software, of the software that needs the patch, and had the opportunity to apply them.  And since these updates must be made widely available to everyone, you know, Microsoft's patches have to go out globally, hopefully in one big event, they have to be made available to everyone, meaning also to the bad guys.  There's no practical way to keep the bad guys in the dark about them.
+
+So we have a race, and in this case 3,374 confirmed by just one firm, and then Huntress isn't seeing them all, it's just seeing the ones it's able to see, compromised IIS servers.  And unfortunately this demonstrates that the good guys are not completely winning this race.  So I thought about this.  What do you do?  What is - is there no solution?  The only procedure that I can imagine that would be as safe as it could possibly be would be to take the affected systems offline before the monthly patches are released, wait for the patches, apply them, then bring the now patched systems back online.
+
+But of course that's not practical.  You're like, you're giving yourself a self-imposed monthly outage for a day or two.  Of course, and that doesn't do anything to affect the exploitation of zero-day vulnerabilities such as the one Microsoft discovered already being exploited, thus they put out that emergency fix themselves two days after Patch Tuesday.  So Leo, I think that we're all just going to muddle through; right?
+
+LEO:  What else can we do?
+
+STEVE:  I mean, the world's not going to end.
+
+LEO:  We have no choice.
+
+STEVE:  I do remain convinced that with months like this one, you know, where Microsoft again broke their all-time patch count record with more than 1,500 patches.  Remember it used to be 42.
+
+LEO:  Yeah.
+
+STEVE:  It was like in the two digits.  And it was like, whoa.  Lot of patches this month.  No.  So as I said earlier, they cannot be possibly introducing new vulnerabilities at the rate they are now removing them.  So, you know, the simple math means Microsoft must eventually run out of things to fix.  You know, might be that, you know, later more advanced models may be able to find a few more.  Just exactly as Adam said.  Sol could not find what he found.  Astra did.
+
+LEO:  Right.
+
+STEVE:  So, but even so, you cannot get new vulnerabilities just by asking more insistently.  You're going to run out.  You know?  Once there no more vulnerabilities, it won't matter how smart your super duper future AI model scours the software.  There just won't be anything left to find.  So I remain optimistic about the long-term future.  But, boy.  The short-term does promise to be rough.
+
+LEO:  And there's I think an analogy to self-driving vehicles.  Humans are terrible at driving cars.  And self-driving vehicles already, even in their earliest days, are better than humans.  I think we can assume that at some point, maybe already, models are better at coding then humans, that humans are inevitable.  I mean, look at all of these vulnerabilities were created by humans, every one of them.
+
+STEVE:  Right, right.
+
+LEO:  And so as we move towards - I think we're moving very rapidly towards AI coding replacing human coding...
+
+STEVE:  I think so.
+
+LEO:  ...that might also improve things.
+
+STEVE:  One of the things that I watch Claude do is it's clearly had - Anthropic has clearly explained to Claude that you make mistakes.
+
+LEO:  Right.
+
+STEVE:  So, I mean, I'm watching it do so much checking.  It, like, double and triple and quadruple checks its own work to make sure that, you know, that it makes - that it looks as good as it can.
+
+LEO:  And it will catch itself and say, whoops, that was a mistake.  You can see it in the chain of thought.
+
+STEVE:  Yup.
+
+LEO:  I made a mistake, going to do that.  That happens more than not.  
+
+STEVE:  Yup.
+
+LEO:  I think the most important thing is a process change where - and I do this with all of my code.  I have a separate model review for security.  And I always try to pick the model that's the best at cybersecurity to review all code so that there's a second check, much like there would be in a human code review process.
+
+STEVE:  Right, right.  Give it to somebody else.
+
+LEO:  There's a code review, but there's also a security review.
+
+STEVE:  Yeah.
+
+LEO:  And as these models are very good at finding security flaws, they're going to be that much better at security reviews.  So that also - they'll make fewer mistakes in the first place, but they'll also be using the same skills that the hackers are using to find the flaws to fix them before the product ever ships.
+
+STEVE:  Right.
+
+LEO:  So I'm with you.  I'm optimistic.
+
+STEVE:  I'm also optimistic about our next sponsor.
+
+LEO:  Oh, you should be.
+
+STEVE:  After which we'll be talking about what the apparently every cryptographer in the world, 298 at last count, all cosigned an open letter.
+
+LEO:  Ah.  This is, to me, a fascinating topic.
+
+STEVE:  Yup.
+
+LEO:  Yeah.  We'll talk about that in just a moment.  And this is why people listen to Security Now!.  This is where you get more than just the news.  You get an informed take on the news, something that's very hard to get.  There's so much FUD, but there's also so much misunderstanding, even in the technology media.  This is why you come to Security Now!, because we're going to get the straight talk from somebody who understands this.  All right.  Let's talk about cryptography.  That's another issue.
+
+STEVE:  So, yup.  Last Friday - and this is going to not surprise our listeners because this was a conclusion I've come to for the last couple weeks I've been talking about this.  Last Friday, December 11th, the domain, it's interesting, it's cryptography-letter.ai because, you know, this is the era where you just create a domain name on the fly to host whatever it is you want and make it easy to access.  Cryptography-letter.ai.  That site posted a letter that was signed, as of yesterday, by 298 individual academic faculty, research scientists, industry researchers, students, and postdocs.
+
+Among the most notable - I scanned the list - there's Martin Hellman there, as in the co-inventor of the Diffie-Hellman key exchange, and he also won the 2015 Turing Award.  Our friend Bruce Schneier is there.  Everyone knows him.  Phil Zimmermann, who of course created PGP.  Joan Daemen, who co-designed the Rijndael cipher which of course became AES, and also designed the Keccak hash, which became SHA-3.  Also Vincent Rijmen, the other designer of the Rijndael/AES, and our friend Matthew Green, who of course needs no introduction.  I mean, basically everybody.
+
+LEO:  This is the whole crypto community, cryptography community, yeah.
+
+STEVE:  It is the entire crypto community.
+
+LEO:  Mostly academics, yeah.
+
+STEVE:  Yes.  And what they are saying is - and this is important because, I mean, this is the message I hope the government gets.  I hope the NSA understands this because they don't seem to be reacting the way they should.  They wrote, this whole community said:  "Advances in artificial intelligence have recently revealed weaknesses in some of the cryptography that protects our digital infrastructure, according to Anthropic and OpenAI.  In response, these companies announced new restrictions on the use of their models to investigate the security of widely used cryptography. 
+
+"We call on Anthropic and OpenAI to change course by providing the cryptography community with access to state-of-the-art models under narrow safeguards against their misuse.  Looking for vulnerabilities is essential both to designing secure cryptography and to protecting the systems that rely upon it.  The current restrictions hinder that work."
+
+LEO:  Oh, this is a good point.
+
+STEVE:  Yes.  "The public has a legitimate interest in preventing attackers from using frontier models to compromise critical systems.  It has an equally strong interest in ensuring that defenders can find and fix weaknesses before attackers exploit them.  Because adversaries can use other models to look for the same weaknesses, restrictions that impede defenders can give attackers an advantage."
+
+And they finish:  "The cryptographic research community developed the algorithms that secure the Internet today and the post-quantum systems that the government now urgently recommends."  In other words, we created this stuff.  Don't take our ability away.  They said:  "We ask Anthropic and OpenAI to work with this community to provide the access researchers need to find and address weaknesses."
+
+So, first of all, I think it's reasonable, or at least understandable, to have seen the frontier AI companies freak out a bit and perhaps overreact out of an overabundance of caution, with the result that they clamped down on the use of their models for any cryptography research.  As we know, things were rocking there for a while.  The industry was really backed up on its heels.  So we also know that these two companies have become quite adept at offering carefully curated access to their respective models' more powerful capabilities.
+
+OpenAI has Daybreak, and Anthropic has Project Glasswing.  Daybreak offers an enhanced "Trusted Access to Cyber" is what they call their controlled access program, and Anthropic has what they call the CVP, the "Cyber Verification Program," which has three different access tiers.  So it is not any stretch to imagine that they might similarly create related programs to permit carefully managed access to their models for vetted researchers working responsibly in the field of cryptography.  You have to know that the NSA is going to have access.
+
+So as I recently observed in the wake of the P-256 elliptic curve cryptography worries, there is no future for cryptographic research that does not involve an active partnership with AI.  AI is now a fully vested partner in the design and verification of anything having to do with cryptography.  I mean, it's there.  You are using AI, you know, not only for today, but also certainly for the future.  So how are academic researchers going to check today's AI and design tomorrow's without access to the best models?  Well, it's clearly important.  So basically this letter amounts to we, the industry's, the world's cryptographic research and development community must have some controlled access exactly following the model through which these frontier AI labs are giving cyber defenders access to the models for cybersecurity.  Cryptography is exactly aligned with that need.
+
+And yes, this is the dual use problem; right?  A model is powerful.  Unfortunately it can be used both for good and for ill.  So it needs to be controlled.  I just think it's a matter of time before, I mean, clearly we are going to see an announcement here shortly that the AI labs are making cryptography research or giving cryptography researchers access under proper controls.  It has to happen.
+
+LEO:  But do you think maybe that they're worried that there is no such thing as proper control, or that if they release it to the cryptography researchers the bad guys will somehow get it?  I mean, that must be what's stopping them.
+
+STEVE:  Maybe.  I just think they haven't had time to implement this.
+
+LEO:  Yes, this all happened very fast. 
+
+STEVE:  And so my point was that they certainly had the controls.  They've already developed gateable guardrails.
+
+LEO:  Right.
+
+STEVE:  And of course the big concern is are guardrails bypassable by the bad guys, and we continue to see that happening.  I mean, it's, well, and you have encountered over-restrictive guardrails...
+
+LEO:  Absolutely, yeah.
+
+STEVE:  ...that clamp down when you're saying how do I tie my shoes?
+
+LEO:  Right.
+
+STEVE:  So it's like, okay.  I mean, and the problem is it has - it's just that we don't have enough control of AI as it exists today.  I think...
+
+LEO:  It's happening so fast.
+
+STEVE:  It is, right, it is racing forward.
+
+LEO:  We just can't keep up, yeah.
+
+STEVE:  No.  It is racing forward.
+
+LEO:  That's the problem.  By the way, I just saw on Twitter that this newest model from OpenAI, GPT 6.3 Astra - which is currently, I think currently the head of the frontier, I mean, they're trading back and forth very rapidly - apparently can reconstruct shredded documents if you give them an overhead scan of the shredded pieces.
+
+STEVE:  Oh, my lord.
+
+LEO:  Which if you think about it, kind of makes sense; right?  It can, you know, as long as it can read all the pieces, and you scan them, of course it can assemble it because it's just kind of [crosstalk].
+
+STEVE:  [Crosstalk] jigsaw puzzles.
+
+LEO:  Yeah.
+
+STEVE:  It's a jigsaw puzzle.
+
+LEO:  It's a jigsaw puzzle.
+
+STEVE:  Yup.
+
+LEO:  This is what's happening.  It's crazy what's going on, I'll tell you.  Okay.  Well, good.  I hope the cryptographers do get access to this.  That's clearly the only way forward.
+
+STEVE:  It has to happen.  It cannot be only the NSA who has, you know, special government access.  Academia is where these algorithms came from.
+
+I wanted to note, as I mentioned at the top of the show, the apparent passing of Abdelhamid Naceri.  We know him as the infamous Microsoft zero-day hacker who called himself "Nightmare Eclipse," among a number of other monikers.  I've got a link here in the show notes, Leo, you might want to click on and bring up.  It is nightmareeclipse.org.  
+
+Last Thursday, December 10th, the Project Nightcrawler blog, which is linked from the MSNightmare GitHub profile, posted that Naceri had died.  I've not seen any official confirmation of that, and it's unclear how or why anyone would see it.  Apparently he was in Germany at the time, and several of his close associates have attempted to determine his current disposition.  Now, what's onscreen right now, Leo, is an account that I read from someone who claimed to have firsthand information.  And this is at nightmareeclipse.org.  So I would refer anyone who is wishing to learn more to that site.
+
+This person who wrote the information there says he'd been speaking with Naceri for several hours on the phone, recognized his voice.  Naceri was I guess despondent and said, you know, don't hang up.  Apparently some German authorities came to the door during this phone conversation, and that led some to speculate that - oh, and Naceri said either I'm getting a delivery or this is the police.  But he's known to have survived that encounter, according to this account at nightmareeclipse.org.  This person who knows him well, considered him a good friend, recognized his voice afterwards.
+
+Naceri went to sleep.  The guy talking to him kept his headphones on and was working for a while.  And then eventually they got disconnected, and he's not been able to track down what happened to him or where he went.  But so accounts are, but I don't know how verifiable they are that Naceri is no longer with us.
+
+So anyway, we've spoken of this person many times, especially through the beginning of the year when he was actively and deliberately releasing zero-day exploits every month on Patch Tuesday, timed unfortunately so as to inflict maximum damage on Microsoft's users, who are of course the only people who are actually damaged by zero-day exploits.  It embarrasses Microsoft, but it hurts their users, as we've observed.  By every account, he was an unusually gifted and brilliant hacker.  And it's unfortunate that his obvious talent did not find a constructive outlet.  Rather he pursued destructive outlets.  But anyway...
+
+LEO:  This would be a good time to remind people that if you are - and this is a really hard time of year for a lot of people.  If you are struggling, in the United States 988 is there for you.  It is a lifeline.  It is a crisis lifeline, and we encourage you not to do something permanent, but instead seek help from friends.
+
+STEVE:  Yup.
+
+LEO:  If you need to, 988.  And of course I don't know what it is in Germany, but I'm sure there is a similar line for people all around the world.
+
+STEVE:  So I wanted to mention that GRC's code-signing outage has passed.
+
+LEO:  Oh, thank god.
+
+STEVE:  Yes.  Last week, IdenTrust finally resolved their certificate management system troubles to the satisfaction of those who oversee the CA industry.  They brought their systems back online, and I was able to install a re-issued certificate into GRC's SmartCard-HSM where it now safely resides, plugged into GRC's server at the datacenter. 
+
+But I also wish to give Anthropic's Opus 5.5 model its due.  Our listeners may recall that I struggled for quite some time to reverse engineer the undocumented API for Microsoft's Authenticode signing component.  Being a purist, I wanted the right solution, which I knew would be having my existing NetEngine system, which is what runs GRC stuff, you know, ShieldsUP! and Perfect Paper Passwords and everything, to have it customize a customer's downloadable file image in RAM, then arrange to have that RAM-based image cryptographically signed, then have that signed image still only existing in RAM streamed out to the user's browser as their download.  But to my great frustration, I was never able to figure out the way to make that happen.
+
+So I ended up being forced to settle for what I felt was a horrible kludge, which was my NetEngine would write the now user-licensed file into the file system, the server's file system temporarily, which I hate, call upon Authenticode, the Microsoft signing component, to sign the file, then reload the file into RAM, delete the temporary file, and then stream the RAM to the user.  Well, that worked.  And in fact I've been somewhat amazed through the years since then, that it worked as well as it did.  The system never hiccupped.  But I always hated it since it was just not the right way to solve the problem.  There are right ways to do things, and then all the other ways are wrong.
+
+So you can guess where this is headed; right?  Last week, over the course of a couple hours, Claude and I solved the problem the right way so that pure in-RAM Authenticode signing is now working perfectly on GRC's server.  It's been about six weeks since I began working with Claude on the code for the SpinRite-on-UEFI project.  And I'm coming to understand how this new paradigm goes.  I have been increasingly impressed with its - specifically Claude.  I don't have any experience with Codex or Gemini or any of the other models.  I'm just, you know, one-trick pony here.
+
+But I asked Claude just now, so that I would have an accurate number as I was writing the show notes, how many different UEFI machines SpinRite is booting on, and thanks to the efforts of how many independent development testers we have.  As of my question yesterday, and it's now been increased by four, yesterday SpinRite was successfully booting on 166 different UEFI firmware machines from 59 different testers.  I remember just seeing this morning there were now 170.  And someone new showed up, so we have 60 different testers.
+
+And I want to share one tip which might be useful for anyone working with any AI, because it's AI agnostic, on large projects that have, you know, a lot to keep track of.  To manage my participation in this work with Claude I needed some form of browsable static view of the project's current status at any given time.  For me, sort of the scrolling up the screen dialog that we were having, you know, that's very useful for interaction.  But, you know, scrolling back into history in order to find something that you remember having seen, that's clearly not ideal. 
+
+Well, I've always been a fan, I mean a big fan, I've talked about it through the years on the podcast, of outlining as an organizational tool.  To me it's just always made a huge amount of intuitive sense.  The ability to expand and contract a node on a tree to see what's underneath there and to have multiple levels of hierarchy, whatever you need, and be able to rearrange things by elevating them up or dropping them down, that all seemed like - it always seemed like the right thing.  So when I went looking for something that would allow me and Claude to interact that way, the tool that I found, and it's just one of many, is called Workflowy (W-O-R-K-F-L-O-W-Y).  And the key to Workflowy, and any of the alternatives - there are a bunch - is that it has an MCP, right, a model context protocol API that allows Claude Desktop to read, write, and manage the outline which we now share.
+
+Workflowy has a timeline system, but I don't really think that way.  That's not something that I need for this to work.  However, a side effect of the fact that Workflowy supports a time view is that Claude is able to query Workflowy by time, and thus always find any changes that I have made since the last time it checked.  And that allows me to work in the outline format, which is very convenient and intuitive for me, you know, thinking about issues, replying to questions that Claude has left for me there, drafting responses to our testers.  And it's able to sort topics in order of their importance.  And so basically we have a project management hub where it's always current with status and overview, and it's a much more convenient way for me to interact with Claude for things that aren't always just real-time interactive.
+
+It's turned out to work spectacularly.  They offer a free plan with up to 100 outline nodes.  It's funny because I've had it for a week, and I had a note that the one week of free is expiring tomorrow.  So I asked Claude this morning, how many nodes is in Workflowy, wondering if it was more than a hundred, which is what you get for free.  Well, we're at 619, so yeah, I needed to pay to upgrade.  And I did because for me it's the right solution.  There are, again, if outlining is your thing, there are a number of different systems that are outliners.  There's one called Dotflowy, which is actually a clone-ish of Workflowy, and it's open source.  And you can self-host on Cloudflare and lots of different solutions.
+
+Anyway, I just kind of wanted to put it on everyone's radar that if you've been working with Claude Code, maybe having it maintain a static, mutually editable and interactive view, different from just stuff scrolling up the screen, might be something to think about.  It's just been a - it really works well for me.
+
+LEO:  I'll have to try that.  I use Obsidian, of course, which is a Markdown-based...
+
+STEVE:  Yes, and that also came up in my search.
+
+LEO:  Yeah.  And so I have an AI folder in Obsidian, and we have, like, plans and projects.  But within that it's not well organized.  So maybe an outline solution is a good idea.
+
+STEVE:  There was PC Outline that was famous.  There was also one...
+
+LEO:  Oh, I wouldn't use a package tool.
+
+STEVE:  Oh, no, no, no, no.  No.
+
+LEO:  I would just say you can do this; can't you?  Just do an outline for me.
+
+STEVE:  I was thinking of, like, through the years outlining...
+
+LEO:  Oh, yeah, outlining is great.
+
+STEVE:  GrandView is the thing that I was thinking about.
+
+LEO:  GrandView, yeah.  Of course Dave Winer created MORE, which I used for many years on the Macintosh.  So this is, you know, this is the folder, but it isn't very well organized, you're right.  So I think it would be kind of nice to have, I mean, at least it is, as you said, and this is important, editable by both the AI and myself.
+
+STEVE:  Right.
+
+LEO:  So I can go in here.  And the one thing it does do is it gives you a date.  But, and, you know, I guess you're right, I think maybe an outline index to this might be the thing that I would want to do.  Yeah.  My problem is this is a year's worth of - there are probably a thousand different projects in here.  It's gotten kind of out of control.
+
+STEVE:  Well, you do have a single place where you're at least able to view it.
+
+LEO:  It's all here, yes, exactly.  It's all here.  And so, yeah.  And it's searchable.  So that's the good news.  I could search for something by name for sure.
+
+STEVE:  So two of our listeners, both who I refer to from time to time on the podcast, Simon Zerafa and our very first sponsor, years ago, Alex Neihaus.
+
+LEO:  Yay.
+
+STEVE:  They both wrote to make sure that I had seen that Voyager 1 was once again in touch with the ever-receding Earth behind it.  I don't know whether people knew that we had lost touch with it, but we had.  NASA posted a bulletin last Thursday titled "NASA's Voyager 1 Sending Data to Earth Again."  And they wrote:  "On December 8th, NASA's Voyager 1 resumed" - so Voyager out there, more than a light-day away - "resumed sending engineering data to Earth.  The spacecraft had unexpectedly stopped transmitting data on November 14th" - so like nearly a year, I mean, nearly a month, November 14th - "but continued to send what's called a 'carrier signal,' the radio signal that normally carries science and engineering data to ground antennas."
+
+Well, that's interesting.  So they knew it was still out there.  See, one theory you'll remember, Leo, if we are in - if The Matrix was more than just a movie, if we were actually in a simulation, we have speculated, well, if Voyager keeps leaving, getting further and further away, what's the radius of simulation?  And, you know, one light-day was kind of a reasonable, like, whoa, you know, is it just going to spontaneously disappear when it goes too far away?  And so it didn't happen.  So we can't really conclude one way or the other whether we're in a simulation.
+
+But anyway, they wrote:  "The engineering data, or telemetry, that Voyager 1 is returning now provides details about the health of the spacecraft.  The telemetry resumed coming to Earth after the team reset the flight data subsystem, which takes a day to get out there and a day to get back, which is an onboard computer that packages the spacecraft's engineering and science data before it's transmitted to Earth."  And, again, remember how old this stuff is.
+
+"In addition, the team properly set the FDS (flight data subsystem) state vectors, a list of settings that had become misconfigured, leading to an error that interrupted data transmission.  The team is still investigating what caused the state vectors to become misconfigured. 
+
+"Twice before in the mission's history" - and get this - "in 1981 and 2023, Voyager 1 stopped sending data but continued to transmit its carrier signal.  The issue happened for a different reason each time.  To try to find a solution to the current issue, the team consulted documentation from both previous instances and were ultimately assisted by records from 1981 documenting..."
+
+LEO:  Wow.
+
+STEVE:  "...documenting how misconfigured state vectors had caused a communications interruption.  The mission team plans to command the spacecraft to transmit a full readout of the FDS memory to better assess what caused the state vectors to become misconfigured.  While they work to confirm that Voyager 1 is healthy, they will keep the spacecraft in an operational mode in which it does not return science data."  Because they don't want to, like, risk doing something that could break it.  
+
+They finish, saying:  "Analyzing issues, even minor ones, with both Voyager spacecraft is a long process due to the probes' distance from Earth.  Voyager 1 is now one light-day from Earth, or the distance light can travel in 24 hours (16.1 billion miles or 25.9 billion kilometers).  Commands are sent to the spacecraft through radio waves, a form of light, so the mission team waits a full day for their commands to reach the spacecraft, and another full day for a response to reach Earth. As a result, diagnosing the cause of the issue may take weeks or longer.  Mission engineers, who have successfully kept humanity's farthest-flung spacecraft on their journey for 49 years, are used to working with these challenges as Voyager 1 traverses interstellar space."
+
+So, god, consider how mind-boggling it is that Voyager is now a full light-day away.  And the team who are keeping it alive at this point, probably just to see how long they can do so, now needs to wait two days, two full days before they receive any indication of the success or failure of some command stream that they send it.  It's just an incredible piece of engineering.  And I did a double-take when I saw 1981.  It's like, what?  But yeah.  Wow.
+
+LEO:  It is kind of hard to believe.
+
+STEVE:  It's just amazing.  And remember, and we talked about this in years past, at one point some of the storage, the program storage had become damaged.  So they had to write around the damaged areas and, like, reknit the code together.  Just what they're able to by remote is amazing.  And it's just got to be this, from what, the late '70s, so the computer has to be rudimentary.  
+
+LEO:  Well, maybe that's a virtue in this case.
+
+STEVE:  Yes.
+
+LEO:  Simpler is probably better.
+
+STEVE:  Yes.  Okay.  So let's talk about what's happening to DNS.  Last Thursday the 10th, when all this was going on with IIS but completely unrelated to that, Cloudflare announced their decision to pull up stakes from Belgium.  Remember when Quad9 talked about this recently, we wondered what Cloudflare was going to do.  Now we know.  And bravo, Cloudflare.  The title of their explanation to the world was "Cloudflare's forced withdrawal of 1.1.1.1 from Belgium."
+
+And they wrote:  "On January 2nd, 2027" - which happens to be a Saturday, which I think is probably important.  I think they're trying to minimize damage when their DNS resolver suddenly stops answering.  So they've set January 2nd, a Saturday, as when they're going to do this.  They said:  "Cloudflare will stop offering its public DNS resolver 1.1.1.1 in Belgium, as a result of a recent court order directed at online infringement.  On that date, 1.1.1.1 will stop answering requests from clients with IP addresses geolocated in Belgium.  That means that those organizations or individuals still relying on 1.1.1.1 in Belgium will find themselves unable to access websites or applications, without any explanation.  Because we know the importance of a functioning Internet, we are alerting the public now so that affected users can change their DNS resolvers and avoid interruption. 
+
+"We do not take this step lightly, and we are genuinely sad for what it means for the Internet in Belgium and more broadly.  In the long term, driving reliable, secure, and privacy-protecting DNS resolvers out of the market harms Internet users while doing nothing to meaningfully prevent online piracy."  And we'll look at that in depth here in a minute.  In the short term, shutting down a public DNS resolver in a country creates a real risk of significant disruptions. 
+
+"But removing 1.1.1.1 from Belgium is our only viable option for avoiding substantial court-ordered penalties.  The French-speaking Commercial Court of Brussels, at the request of rightsholders DAZN and The 12th Player, has directed Cloudflare, Google, and Cisco to block access to allegedly infringing websites through each company's public DNS resolver, and impose penalties of" - get a load of this - "100,000 euros per day of noncompliance."  I mean, it's ridiculous.  They wrote:  "Just as Quad9 recently exited France, we are forced to take the same step in Belgium because blocking websites through 1.1.1.1 would require fundamental changes to our service that are both unworkable and deeply problematic."  And I'll address that issue in a minute. 
+
+"We've appealed the underlying court order in this case and will continue to fight against these sorts of blocking efforts.  But we unfortunately do not expect to be able to avoid at least temporary removal of 1.1.1.1 from Belgium while we challenge the order."  And actually, consider what that means; right?  That will create a DNS outage for everybody using 1.1.1.1.  They will switch to something else.  And if Cloudflare comes back, what would induce them to switch back?  So it's a significant loss of access to a very good, free, and often the fastest available resolver around, as I know because I've spent a lot of time with the DNS Benchmark.  And our DNS Benchmark owners know this, too. 
+
+So they said:  "For several years now, rightsholders across Europe have sought blocking of infringing websites through public DNS resolvers.  DNS resolvers are a fundamental and necessary component of the Internet infrastructure that translate domain names to IP addresses.  Cloudflare  like Google, Cisco, Quad9, and others  offers a free global public DNS resolver designed for privacy, speed, and security. 
+
+"Because of the nature of the service, trying to block websites through public DNS resolvers is both ineffective and wildly disproportionate. While rightsholders have a legitimate interest in preventing online piracy, there are far better ways to address the problem.  The push to block through public resolvers accomplishes little to nothing in preventing piracy, does real damage to the Internet, and distracts from urgent cybersecurity issues that should be the focus of attention today. 
+
+"Cloudflare has had success pushing back on DNS blocking requests in a number of cases:  a German court rejected efforts to require DNS blocking; a Portuguese court dismissed a request on procedural grounds; and a French court held that Cloudflare had sufficiently complied with its order through means other than 1.1.1.1.  But every new lawsuit asks a court that is unfamiliar with the underlying technology and considerations to decide the issue anew." 
+
+And I'm going to interrupt to say I'm glad that they noted this, since I think this is a crucially important truth.  When they say "court," they typically mean a judge.  And judges are just regular people educated in the law but not in the way technology operates.  I'm sure that, by now, Cloudflare has a well working team who know how to explain the technology using analogies and charts and diagrams.  But on its face, the idea of simply removing an illegal site's listing from the Internet's phone book has the huge benefit of simplicity.  And a judge who doesn't know any better, who isn't educated in the whole Internet infrastructure, they're likely to think, well, that sounds like the thing to do.  What's wrong with just doing that?
+
+The trouble is that DNS blocking is so simple to explain, whereas Cloudflare's and Quad9's counter arguments about the sanctity of uncensored access for all and the "right way" to prevent this being to track down the provider of the bad guys' storage, that all kind of comes off sounding ivory tower to anyone who's uninformed, as any judge starts out being.  So the DNS providers inherently face an uphill battle here.
+
+Cloudflare continues, writing:  "In Belgium, rightsholders DAZN and The 12th Player found a court willing to order blocking through public DNS resolvers and impose substantial penalties for noncompliance."  And as we noted, like, whoa.  100,000 euros per day?  That's insane.  But okay.  That's what the judge said.
+
+They said:  "This began in March," Cloudflare said.  "This began in March of 2025," so March of last year, nearly a year and a half ago, more than a year and a half ago, "when a court issued an ex parte order without Cloudflare's involvement, notifying us weeks later in April."  So this happened, and Cloudflare didn't even have a chance to issue a counter argument.  This was just done, and then they were told later of the order.
+
+They said:  "For over a year, we've challenged the mandate, presenting expert reports and other evidence to support our position that we should not be required to re-architect a public DNS resolver like 1.1.1.1 for content blocking.  We also tried talking directly to the rightsholders to seek suspension of the penalties while this matter is litigated.  Why would they say yes?  They already got what they want.  While we initially kept the penalties at bay, fines are now set to begin accruing in January before our appeal of the order can be heard. 
+
+"Facing 100,000 euro penalties per day of noncompliance, Cloudflare has no choice but to shut down 1.1.1.1 across Belgium.  While withdrawing a global resolver from a country requires technical changes that are not simple, those changes are nowhere near as complex, onerous, or problematic as rearchitecting an unfiltered resolver to allow for country-specific blocks of lists of individual websites."  Again, I'm going to push back against that a little bit here.  But we'll get there in a minute. 
+
+"Starting on January 2nd, 2027, Cloudflare will take steps to stop serving 1.1.1.1 to users in Belgium.  If a user with an IP address geolocated to Belgium attempts to use 1.1.1.1, Cloudflare will respond with a DNS error instead of a valid answer.  Most users will never see that error; websites and apps will simply fail to load.
+
+"We are concerned that shutting down 1.1.1.1 in Belgium will cause significant disruption.  1.1.1.1 is built to not know who its users are, so we have no way to notify them of this change directly.  What we can see is which networks send queries to 1.1.1.1.  That data shows 1.1.1.1 is used across Belgium by home users on every major Internet provider, and on the networks of government bodies, hospitals, universities, rail and energy operators, banks, and EU institutions.  For any organization or individual still relying on 1.1.1.1 on January 2nd, websites and apps will stop loading, most likely with no explanation.  While switching DNS resolvers should be relatively straightforward and quick in most cases, these organizations likely will not even know what the problem is at first. 
+
+"Even more troubling, some devices cannot be easily switched.  Routers, thermostats, sensors, and similar equipment are sometimes shipped with a public DNS resolver like 1.1.1.1 hardcoded in, and the owner may have no way to change it.  In other cases, someone set the device up years ago, and nobody remembers how.  As we saw when Quad9 pulled out of France, these devices simply stop resolving domain names, and it's not obvious why.  If the manufacturer doesn't offer an update, we're concerned some of them won't work again until they're replaced. 
+
+"If you are unsure whether you are using 1.1.1.1" - and this is kind of cool.  "Open" - and this is a website, so it's "https://one.one.one.one/help on the device and network you want to check, and look for 'Connected to 1.1.1.1.'  If it answers 'Yes,' your DNS queries currently go to 1.1.1.1.  Even if you never set up 1.1.1.1 yourself, this can be true if your router, company network, or Internet provider forwards queries to us.  If it answers 'No,' your browser does not use 1.1.1.1, but it is still possible that other devices (routers, smart TVs, sensors, servers) may behave differently.  Network administrators should check DNS forwarders, DHCP settings, and devices."  So once again, in your browser, one.one.one.one, in other words, 1.1.1.1 spelled out, /help, and you'll be told whether your browser did query 1.1.1.1 in order to look up that long domain name, you know, one.one.one.one spelled out.  
+
+They said:  "If you're in Belgium, and your queries currently go through 1.1.1.1, unless you are an organization using Cloudflare's Zero Trust service, or you are connected through Cloudflare's WARP, you should take steps now to modify your DNS resolver in order to avoid interruptions on January 2nd.  Because Cloudflare Zero Trust and WARP are distinct from our public DNS resolver, those services will not be affected by this change and will keep working. 
+
+"It's important to note that 1.1.1.1 will stop working for any user with an IP address geolocated to Belgium, even if they are in fact outside of Belgium.  Geolocation of IP addresses is not perfectly accurate, and 1.1.1.1 users in northern France or the southern Netherlands, for example, might see interruptions also.  This is another unfortunate consequence of a court-ordered action that is fundamentally inconsistent with how public DNS resolvers and the Internet function. 
+
+"So what can you do?  Get the word out.  If you're aware of anyone in Belgium who may be using 1.1.1.1 as their resolver, share this blog post with them.  The best way to mitigate short-term disruption from this action is to notify as many affected people as possible, so they can prepare.  With that in mind, in addition to this blog post, we have currently contacted the Belgian cybersecurity authority, the Centre for Cybersecurity Belgium (CCB), so that they can help disseminate this information.  We'll also continue updating the public as this develops.
+
+"And finally, longer term, this case illustrates the cost of pursuing content blocking across every layer of the Internet, regardless of the technical details.  We urge policymakers and rightsholders to reconsider the approach to this issue and focus on collaborative efforts that are consistent with the architecture of the Internet." 
+
+So for my part, I sincerely hope that the Internet does not become balkanized.  Even though it's really nothing more than a beautifully conceived network of networks, you'd be hard pressed to find a better practical example of the whole thing, of something that is being far more than the sum of its parts.  One of the main reasons the Internet works so well, has worked so well as it has for most of the world's population is that it's just one big content-agnostic global network that is fundamentally flat and has until recently not been tampered with and fussed over by politicians and governments and courts, as well as now individual commercial interests.
+
+If you want to imagine the horror that a differently designed Internet could still become if we're not careful, just imagine what a mess we would have on our hands if the Internet were to behave similar to today's streaming media services  divided up into individual paid subscription segments.  So, you know, we would have to have individual blocks to remote websites, depending upon who you were paying for what.  As we know, regional courts have been hacking away at controversial services that have been forced to suspend their offerings based upon similarly weakly defined borders.  State legislatures are deciding who has the ability to receive what.  And now countries are getting in on the act by attacking free, true, public service providers like Quad9 and Cloudflare only because they can.
+
+We take today's still largely pure Internet for granted, I think, at our peril.  It really does require those like Quad9, Cloudflare, and the EFF to stand up for what's right.  And if they and we don't, it really could be lost. 
+
+I should mention that what appears to be going on here is that Cloudflare's Matthew Prince just doesn't like the idea of being told what to do.  And in this case I agree since, as I've said, this is shooting the messenger.  Telling DNS to stop resolving IP addresses is shooting the messenger, when the sites offering the content should be the real target.  But the reason I suggest that this may be mostly a matter of principle  a principle that I certainly understand and respect on Matthew's part  is that we should acknowledge that Cloudflare already does perform extensive DNS-based content filtering.
+
+And we talked about that not long ago around the release of the commercial version of my DNS Benchmark.  While 1.1.1.1 is completely unfiltered, Cloudflare's alternative 1.1.1.2 and 1.1.1.3 resolver addresses, they're both quite deliberately and happily filtered.  1.1.1.2, queries to 1.1.1.2 are protected from malware and phishing domains by Cloudflare.  And 1.1.1.3 additionally blocks adult content sites in addition to malware and phishing.  So, you know, that filtering runs on the same categorization engine that drives Cloudflare's commercial Gateway products, which because they're commercial and not free are not subject to this court's order.
+
+But the technology is there.  You know, that commercial product applies separate blocking policies for each of Cloudflare's customers.  So it's worth noting that filtering DNS by domain name would probably not be some big new onerous feature for Cloudflare to add to their resolvers.  What that means is that Matthew Prince likely could add filtering to comply with the Belgium court's demand without that much trouble; but he is, instead, insisting upon honoring and standing on the principle that we've long known of as Net Neutrality in various forms.
+
+In other words, Cloudflare clearly, I think, has mature technology that could do this.  They have chosen not to, and I suspect that another reason could be precedent.  Once you've built a country-specific blocklist for Belgium, every other country on Earth, including some you'd really rather not help, gets to point at that and say, "Oh, thank you.  Now do ours." 
+
+Earlier I compared a balkanized Internet, or rather I compared a balkanized Internet to the mess that exists with content streaming.  Imagine if each country and perhaps individual regional governorships within countries, like states, were able to arbitrarily decide which Internet domains their resident citizens should be allowed to access.  You know they'd love nothing more than to be able to do that, if they could.  And sadly, that's the direction this is all heading toward.  We've already seen that effect growing in some states within the United States, and many other countries have already imposed their own DNS block lists. 
+
+To illustrate this more clearly, we can look at Google.  Unlike Quad9 and Cloudflare, Google has unfortunately chosen not to stand on principle.  Google's public DNS Guides has a page titled "Blocking Behavior," and here's what they say.  They said on the Blocking Behavior page:  "Google Public DNS strongly believes" - but apparently not strongly enough - "strongly believes in our users' freedom to use the DNS resolver of their choice to resolve any domain name in the Domain Name System.  However, laws - in particular copyright laws - in the jurisdictions listed below allow for judicial injunctions or other governmental orders that require DNS intermediaries to block specified domains in those jurisdictions."
+
+And I'll just note that Google fails to mention the choice Quad9 and Cloudflare took to just say no and leave.  Instead, Google writes:  "For these jurisdictions, Google Public DNS will comply with enforceable court and governmental orders to block DNS resolution of all names under specified domains.  In the event of a block, we will communicate this explicitly in the query response.  The response returned will have DNS RCODE REFUSED, optionally with an extended DNS error of 16."  Which stands for "censored." 
+
+They said:  "Please see the Google Transparency Report on government requests to remove content for further information and annotations describing selected cases.  The jurisdictions where we perform blocking are:  Belgium, France, India, Italy, and Portugal."  And I should just note that Cloudflare specifically managed to push back and win against most of those countries, where Google capitulated.
+
+So the fact that Google has been and continues to choose to capitulate to these orders rather than withdraw their services, unfortunately that certainly strengthens the case against Quad9 and Cloudflare who both refuse to do the same thing that Google does.  Courts can point to Google and say, "Well, Google appears to have no problem doing this.  What's wrong with your technology that you can't do it, too?" 
+
+Now, so far I haven't mentioned one of the other major players in DNS, which is Cisco-owned OpenDNS.  I worried that after their acquisition by Cisco, OpenDNS might become more "corporate," like Google has, and choose commercialism over principle.  But like Quad9 and Cloudflare, they have also adamantly refused to block domain lookups arbitrarily imposed by regional authorities. 
+
+OpenDNS has withdrawn their services from three of the countries I just mentioned that Google has chosen instead to filter.  In the case of France, OpenDNS left in the summer of 2024.  They refuse all service to users across France and certain French territories.  And they do so with a bit of thumbing their nose at the French authorities.  Every query receives a REFUSED response with the extended data of that same code 16 which means "Censored."  But also a text record is also available to further elaborate every query throughout France, which explains that a French court order is the reason for their lack of service.  OpenDNS's response to France is also significant since, like Cloudflare, they obviously have ample ability to filter by domain name if they chose to.  It's one of their main services they offer.  But instead they, I think, rightly choose to say no, we're leaving.
+
+Also back in the summer of 2024, they briefly went dark across Portugal when they were ordered to implement filtering.  But a month later, toward the end of July, Cisco announced that OpenDNS was back in Portugal after a ruling by the Lisbon Court of Appeal. 
+
+And then there's Belgium, where OpenDNS left once before and where their second exit is now anticipated.  They first took themselves offline across Belgium on April 11th last year, after that Belgian court order that Cloudflare's been fighting ever since.  Service was then restored three months later in July, after the Brussels court suspended the order pending a final ruling.  And when the order was upheld this year in August, Cisco told Belgium's anti-piracy department that they would again be withdrawing OpenDNS.  And I believe that that - in fact that was just recently announced.
+
+Oh, yes, right.  As I was getting ready to publish these notes, The Register posted the news of OpenDNS's decision under their headline "Cisco says Belgian copyright law is offside, will pull OpenDNS on December 17th," two days from today.  The Register's reporting also contains some interesting quotes that bear on this discussion, so I'm going to share them.
+
+The Register wrote:  "Cisco has followed Cloudflare and decided to stop offering DNS services in Belgium.  Cisco's knowledgebase article said: 'Effective December 17th, 2026:  Due to a court order in Belgium requiring the implementation of blocking measures to prevent access within Belgium to certain domains, the OpenDNS service will not be available to users in Belgium.  Cisco has appealed this decision, and the legal proceedings remain ongoing.'"
+
+Then The Register wrote:  "As The Register reported last week, the proceedings involve DAZN and The 12th Player, which have secured a court order that allows them to request DNS-level blocks on entities that facilitate access to online content that infringes copyright.  DAZN is a streaming platform that pays billions for the rights to show football and other sports.  The 12th Player is a Belgian partner.  Both want to prevent access to pirate sites that illegally stream sports and last year convinced a Belgian court that DNS resolvers - service providers that map website addresses to IP addresses - must act to block access to pirate sites whenever asked. 
+
+"DNS providers argue it's not their job to police the web by blocking access to sites that DAZN or anyone else says is dodgy. Cloudflare quit Belgium rather than take on the role of content regulator, and now Cisco has done likewise.  Both Cloudflare and Cisco offer free DNS services for consumers and some businesses.  Cisco offers its OpenDNS service as an important adjunct to some of its other security offerings.  Quitting Belgium therefore makes life a little harder for Cisco's security sales force. 
+
+"David Huberman, a Technical Engagement Director in the office of the CTO and ICANN, used his personal LinkedIn page to lament the situation on Sunday.  He wrote:  'Each of these decisions is an outcome of ill-considered court orders that require recursive resolver operators to change DNS answers whenever an intellectual property rights holder asks.  Each exit leaves fewer resolver choices in Europe.' 
+
+"Huberman continues:  'Pirated streams, meanwhile, are still available at the source, and EU users only need change a few settings to access them.  The stability and resilience of the DNS continue to be weakened by EU courts bowing to the enforcement choices of intellectual property rights holders.  Enforcement needs to happen closer to the source, via the infrastructure elements that have contracts with operators of pirated streams.'" 
+
+So The Register finishes:  "That passes the problem to entities such as hosting companies and carriers - ICANN recently strengthened its policies around DNS abuse - which it defines as facilitating malware, botnets, pharming, phishing, or spam - but explicitly rules out acting as a content regulator because it feels that's a role other institutions already have a mandate to perform.  Sorting out the Belgian situation is therefore a job for Brussels, not ICANN - despite Huberman's position that this matter weakens the DNS system."
+
+So this shows us that all three of the privacy-honoring free DNS services have chosen the same course in response to copyright holder lawsuits and rulings from regional governments - they all simply say no. They make very clear that they refuse to start down that slippery slope of turning over the management of their DNS records to arbitrary regional authorities.  It's all or nothing, with Google standing out as the single global provider that capitulates and chooses to filter whenever a regional government asks. 
+
+On the point of whether any of this is actually usefully effective, it's worth noting the list of DNS providers who are mentioned in these court orders, and those who are not. The various court orders specifically name - they don't say all free DNS providers.  They name Google, Cloudflare, Cisco, Quad9, DNS4EU, and a couple of VPN companies.  And that's it.  There is no mention of AdGuard, CleanBrowsing, Control D, DNS.SB, Hurricane Electric, NextDNS, Quad101, or UltraDNS.  In other words, anyone wishing to bypass their own ISP's or Google's court-order-compliant filtering merely need switch to AdGuard, CleanBrowsing, Control D, and so on, none of whom are performing any locally required filtering, and none of whom have been asked to do so. 
+
+This should be  and I'm sure it must be  one of Cloudflare's strongest arguments to point out.  Pirates talk; they certainly talk amongst themselves to share tips.  So they will all know how to go about selecting a DNS provider or a VPN service that continues to allow them to resolve any DNS domain they desire, including all of the pirated ones. 
+
+There's one more extremely interesting point regarding DNS-based content control that I believe, believe it or not, we have never touched on.  It's the reason I decided to make DNS filtering today's main focus.  We'll get to that in a moment.  But first I want to mention VPNs as a means of bypassing regional controls. 
+
+Just as the names of the major most well-known DNS providers consistently appear in lawsuit-driven court orders, so too do the, and only, the major well-known VPN service providers.  So, for example, since May of last year, a Paris court has been ordering CyberGhost, ExpressVPN, NordVPN, ProtonVPN, and Surfshark to block specific websites across France.  Since this February, a Spanish court has ordered NordVPN and ProtonVPN to block 16 sites that stream football matches without authorization.  NordVPN refused; and three months later, in May, the court rejected LaLiga's request to fine it for having refused.  However, a Milan, Italy court the blocking was upheld against NordVPN.  So the story is the same with VPNs as it is for DNS:  Court-ordered blocking of specific well-known high-profile VPN services is ultimately ineffective because only the largest few commercial providers are ever cited and constrained.
+
+I was specifically curious to learn about my own absolute number one favorite VPN service provider.  I've mentioned them in the past.  They are my absolute number one favorite VPN service provider because I had the pleasure of meeting and dining with the company's founders during my visit to Sweden when I was there presenting SQRL at Sweden's OWASP meeting.  The company is Mullvad (M-U-L-L-V-A-D), and they would be my choice if I were to ever need a VPN.  They had incorporated WireGuard's far superior tunneling protocol into their service long before it became popular.  I remember asking them, talking to them about it.  I thought I was, like, really on the leading edge because I knew about WireGuard.  Well, they were already using it.  So their technology is top notch.
+
+And they are ruthlessly privacy focused.  They strongly encourage the use of privacy preserving payment, and I heard the story over dinner of them receiving a box of coins from someone which they proceeded to count and then apply to that person's entirely anonymous numbered Mullvad account.  They don't want to know who anyone is.
+
+Three years ago, in 2023, the Swedish police arrived at Mullvad's office with a search warrant to seize computers holding customer data.  The police left with nothing because there was no customer data for them to take.  And earlier this year, after Mullvad's anti-surveillance TV ad was barred from UK television, Mullvad called the decision "Kafkaesque and Orwellian" and took the campaign to the streets and the London Underground.  They have never been mentioned in any court orders requiring filtering.  And I know that if that were to change, they would take the high road just as Cloudflare, Cisco, and Quad9 did.
+
+So anyway, if anyone is curious, the spelling of their name, as I said, is M-U-L-L-V-A-D.  You can find them at mullvad.net.  And I would encourage anyone to check them out, if you're interested.  You'll see that they really are Internet freedom fighters.  That's how they position themselves.  And I know from firsthand experience it's not just marketing rhetoric.  As I said, I've had the pleasure of meeting them, and they could not have been more clear about what they stand for.  I should also mention that they have - there is a free Mullvad browser which is based on the TOR project's work.  So, you know, they really are privacy first. 
+
+Okay.  The promised point about DNS domain filtering that we have never once talked about or touched on here.  Leo, I think we're at two hours.
+
+LEO:  Okay.  Yeah.
+
+STEVE:  Let's take our last pause, and then it gets worse.
+
+LEO:  Well, isn't that a paraphrase of "Attacks never get better, they only get worse"?
+
+STEVE:  That was Bruce, yeah.
+
+LEO:  Yeah.
+
+STEVE:  This is about to get worse.
+
+LEO:  Okay.  We will get worse in a moment.
+
+STEVE:  You, my friend, are going to get upset by what you learn next.
+
+LEO:  Ah.  This show doesn't ever upset me.  It might scare me.
+
+STEVE:  This one might upset you.
+
+LEO:  Okay.  All right.  I'm ready.  I'm prepared to be peeved, miffed, somewhat upset.  And I hope you are, too.  You're watching Security Now! with Steve Gibson.  We're so glad you're here.  We do this show every Tuesday, right after MacBreak Weekly.  We aim for 1:30 Pacific, that's 4:30 Eastern, 21:30 UTC.  And I tell you those times because you can watch us do this live.  I think there are people who are so anxious to get this information as quickly as possible.  The freshest version is the live version.
+
+STEVE:  Or they're so bored.
+
+LEO:  Or they have nothing else to do of a Tuesday.  You of course can watch in the Club TWiT Discord if you're a Club member.  But also everybody's invited to watch live on YouTube, Twitch, X.com, Facebook, LinkedIn, or Tik.  So 1:30 p.m. Pacific, 4:30 Eastern, 21:30 UTC of a Tuesday.  Wherever you are, join us for Security Now!.  And yes, we do watch the chat and occasionally interact, if we're not busy.  I can't say Steve does.  He's got something to do.  I'm just sitting here listening, so I can sometimes chat back with you.  On we go with the show, Security Now!.  And we shall continue, I guess, our conversation about DNS.
+
+STEVE:  Actually talking about something we have never spoken about before.  And I'm going to - there's a little bit of background for listeners who may not have been listening for the last 21 years.  
+
+As we've noted, DNS and VPN domain-blocking court orders are inherently ineffective preventions used to fight the various forms of illegal online content.  Criminals will simply choose a DNS or VPN service provider who has not been named by the courts and thus been forced as a consequence of that lawsuit against them, forced to either filter or withdraw, basically those are the two choices, under the threat of ridiculously large fines. 
+
+We've seen that the thing DNS providers like Cloudflare, Cisco's OpenDNS, and Quad9 refuse to do is impose their own filters upon the domain name lookups which they perform on behalf of their users.  But DNS resolvers just resolve and cache.  They're really just intermediate lookup engines.  There's another very well-defined infrastructure that underpins all of those various DNS resolving services, even Google's.  All the ISPs, they all derive the data they look up from the top-level domain nameservers which, in turn, obtain the second-level domain names from the domain name registrars. 
+
+This means that every illicit site's domain name is being served by a TLD somewhere, a top-level domain nameserver, and that nameserver is being pointed to by the domain's registrar.  This suggests several possibilities, none of which I think are a good idea.  Let me be very clear about that.  I'm going to talk about technology.  This is not a recommendation.  My intention here is to note that there appears to be a stone that we wish would remain unturned.  And I was assuming that was the case until I had done some more digging. 
+
+Okay.  So what is it that could be done?  The top-level domain nameservers, for example, the .COM nameservers which are being run by VeriSign, could themselves receive a court order requiring them to be the sole point of name blocking and to therefore return a null IP address or an NXDOMAIN, you know, this domain is nonexistent, for the specific .COM domains they serve.  If that were done, no DNS resolver on the planet  not Cloudflare's, Quad9's, or OpenDNS's, not to mention Google's or any ISP's  would resolve the IP of the root-filtered domain name.  With a single strike that domain name would die globally.  But for any court or country liking such a blunt instrument, there's an even better point of nullification, which is the domain's registrar themselves.
+
+Every domain name comes into existence by being registered with a domain name registrar.  The registrar lists the names of the nameservers and their IP addresses that provide the IP addresses in turn for that registered domain.  So a court order could compel any domain's registrar to set its nameserver records for that domain to NULL, or to just turn it off, to permanently lock them to prevent that ever being changed by that domain's presumably criminal owner.  This would eventually result in that registrar losing that criminal's business since they would certainly not renew their blocked and locked registration, but that's not anything that would move any court or country to prevent them from doing that. 
+
+So just to be clear, there are a lot of problems with this approach.  And again, I'm not a fan of any of this.  But technology is technology, and that's where we're focused here.  The most obvious functional consequence of this is that by dropping down to the level of the domain's TLD, the top-level domain, or its registrar, all possibility of regional selectivity, regional filtering selectivity, is gone.  It disappears.  When Spain insists that their ISPs block 16 sites known to be streaming football matches, the rest of the world remains unaffected.  But if a blocking order were to be imposed upon those sites' top-level domain nameservers or their domain registrars, the effect would be total and global. 
+
+Okay.  So now that everyone understands that blocking at this root level is technically possible and also understands its broad consequences, we need to look at the fact that it's not all, unfortunately, just theoretical.  It is being done. 
+
+It turns out that Belgium routinely interferes with its own country's top-level domain.  When an annoying domain is registered in the .BE TLD, DNS Belgium, which runs the .BE domain, the top-level domain, will carry out any Belgium court's or public prosecutor's rulings to immediately revoke that domain.  The consequence of this is obvious; right?  Pirates don't register .BE names.  They simply go somewhere that's much more difficult to reach.  Historically that's been .TO, which is run by the Kingdom of Tonga.  The .TO TLD has long been treated as a safe haven for pirates because it typically simply ignored foreign court orders.  There is no means of compelling some other country about what to do on the Internet.  
+
+So let's take a moment to look more closely at .TO since it's an interesting TLD with a long history, as I said, of being a safe haven.  What happened to change its historically safe haven status was a change in the domain registrar's backend technology.  Under its original operator, which was the U.S.-based Tonic Domains Corporation, which ran the TO domain's registration, that was run from a system dated back to 1997.  It offered no WHOIS service, and it was incapable of applying what's known as EPP status codes.
+
+EPP status codes are the way domain locks and domain transfers are managed between registrars and registries.  The registrar is the sponsor of a domain, and the registry is the entity that runs the top level domain.  EPP status codes are also the way domains can be placed into either what's known as a "clientHold" or a "serverHold," which requires all attempts to resolve the domain to return an NXDOMAIN, meaning nonexistent domain response.  So, since the original TO domain backend lacked the support for these newer EPP status codes, it was technically unable to receive and respond to any of these EPP status codes to place any of its domains into what would have been a "serverHold" state. 
+
+But then things changed for .TO.  The operation of the .TO registry was moved to Canada's Tucows, which also runs Hover, the quite capable and wonderful registrar with whom I happily list all of my domains.  And Tucows has all the latest technology.  In July of this year, after that technology shift occurred, .TO domains named in a December 2025 Delhi High Court order went dark.  Those included the big German streaming portals S.to and BS.to, also yflix.to, anigo.to, watchflix.to and 24drama.to, all pirate domains.  They were all placed on "clientHold" over a single weekend and went dark.  A bit later, in July, an HBO order from the same court took out Streamzy.to. Streamzy's registrar of record is also the Government of Tonga, which TorrentFreak said had started suspending pirate domains after years of .TO being treated as a safe haven, because they just didn't have the technology to perform the suspensions. 
+
+So at least in the case of a longstanding pirate haven, .TO is no longer.  Domains in .TO are now being sold through mainstream registrars such as GoDaddy, Namecheap, and Porkbun.  And the registrars are now issuing clientHolds in addition to the registries issuing serverHolds when they are served with court orders. 
+
+I mentioned the Delhi High Court earlier, and India's role.  In February of this year, the TorrentFreak site which focuses upon all these changing waters posted a piece titled "U.S. Rightsholders Applaud India's 'Lock and Suspend' Piracy Blockades."  Okay.  I'm going to note why it's particularly important that U.S. rightsholders are applauding in a moment.  But first, I want to share the beginning of what TorrentFreak covered.  So here's what they said.
+
+They said:  "After a decade of cat-and-mouse games, India's site-blocking machine has evolved from basic ISP blocks into a global domain-deletion engine that also targets American domain registrars.  This expansion is largely due to legal efforts by American companies, who applaud India's 'lock and suspend' orders while hoping to further increase their own scope and effectiveness. 
+
+"Pirate sites and services can be a real challenge for rightsholders to deal with," they wrote.  "In India, however, recent court orders have proven to be quite effective.  Indian courts have issued pirate site blocking orders for over a decade.  Initially, these orders were relatively basic, requiring local Internet providers to block specific domain names.  However, these early orders have evolved quite a bit since then. 
+
+"In 2023" - so three years ago - "several Hollywood studios obtained a seminal court order that significantly expanded the scope.  In addition to requesting Indian Internet providers to block pirate sites, it also required domain registrars to 'lock and suspend' the domain names while sharing registrant data with the rightsholders."  In other words, they would require the people who owned the domain names to be revealed, breaking their privacy. 
+
+"This broad Delhi court order became a new standard going forward.  American rightsholders used it against a wide variety of pirate sites and, through this Indian route, they targeted American domain registrars such as Namecheap and Porkbun.  Effectively, the Delhi High Court now has the power to take domains offline worldwide."
+
+LEO:  We should mention Namecheap is a sponsor of the program.
+
+STEVE:  Ah, good.  I did not know.  Good.
+
+LEO:  Porkbun is not.  Although I could use one right now.
+
+STEVE:  So now we're seeing this absolutely indiscriminate domain name blocking being applied globally.  This places it completely outside the scope of Cloudflare, Quad9, and OpenDNS.  But it gets worse.  Actually much worse.  Believe it or not, Leo, the state of Texas in the U.S. successfully took away an entire .COM domain that, just to be clear, does not belong to Texas, and over which Texas should have no jurisdiction.  That .COM domain is motherless.com, the property of a Dutch-based pornography site.  What was this website's crime?  It chose not to obey that single U.S. state's, meaning Texas, age restriction requirement.  And for that infraction, no one in the world is any longer able to resolve the domain motherless.com. 
+
+The state of Texas celebratory press release, dated July 1st of this year, 2026, it has the headline in massive print:  "Attorney General Ken Paxton Secures Landmark Legal Victory to Lock Pornographic Website Domain and Protect Minors From Harmful Content."  Okay.  But of course not only minors.  All non-miners and also everybody else in every other U.S. state and everyone else everywhere in the world.
+
+The press release says:  "Attorney General Ken Paxton secured a landmark court order to cut off a pornographic website's ability to operate under its domain name after the company failed to take measures to protect children from the harmful sexual content it published.  This legal victory establishes a significant precedent for enforcing age-verification laws against non-compliant foreign operators." 
+
+No.  Wrong.  It does not "enforce age-verification laws" at all.  It has nothing whatsoever to do with age verification.  What it has to do with is the morality of a handful of Texans.  It is a horrible ruling that sets an abominable precedent.  And it really does beg the question, unfortunately, okay, what's next?  What else is Ken Paxton going to protect the rest of the world from?
+
+The press release continues, saying:  "In April 2024, Attorney General Paxton sued Kick Online Entertainment, the owner of the pornographic website motherless.com."
+
+LEO:  Oh.  We are streaming right now on Kick, by the way.
+
+STEVE:  What?
+
+LEO:  But not on motherless, as far as I know.
+
+STEVE:  ...for violating Texas's age - well, you can't, I mean, I was curious.  I tried to go there yesterday to look it up.  Doesn't exist.
+
+LEO:  If you go to Kick, though, you can.
+
+STEVE:  "He subsequently" - he, Ken Paxton - "subsequently obtained, unfortunately, a Default Judgment and Permanent Injunction requiring the company to stop publishing harmful sexual material to minors and implement reasonable age-verification measures.  Kick Online, which openly describes itself as a 'moral free'" company, ignored the lawsuit and refused to comply with the court's order.  It continued publishing and distributing harmful sexual material that was accessible to minors in Texas.
+
+The press release continues:  "Now, to secure compliance and safeguard Texas children, Attorney General Paxton has obtained a court-ordered writ directing VeriSign, the company that maintains the .com domain registry, to place the domain motherless.com on a registry lock, hold, or similar status.  Under the court's order, Kick may only seek to re-obtain the domain by posting a $9,140,000 bond conditioned on implementing age verification that complies with Texas law and satisfying the civil penalties previously awarded in the case. 
+
+"Attorney General Paxton said:  'This court order establishes a huge precedent that websites can be stripped of their domain if they ignore the law and harm children with pornographic content.  This affirms that protecting children from pornographic content is not only about collecting a penalty, but also shutting down websites that refuse to obey the law.  My office will continue to take action against any website that harms kids by allowing them to access pornographic content.'" 
+
+And this press release finishes, saying:  "This writ demonstrates that Texas has the legal authority and the proven tools to reach beyond its borders and hold foreign operators accountable.  The Office of the Attorney General will continue to use every available legal mechanism, including writs of attachment against domain names, to enforce Texas law and ensure that no company, regardless of where it is incorporated, can profit from exposing Texas children to harmful content."  Well.
+
+LEO:  Not just Texas children, but children all over the world.
+
+STEVE:  Yes.
+
+LEO:  And adults.  Because everybody.
+
+STEVE:  Yes.  The U.S. company VeriSign, which operates the .COM domain registry, is subject to U.S. law.  When the office of the Texas state's Attorney General filed the lawsuit, no one from the Dutch porn site appeared to defend themselves.  The result was a default judgment in Texas's favor. 
+
+The abbreviation NANOG stands for the North American Network Operators' Group.  It is the long-running professional community of people who actually run the Internet's networks:  engineers at ISPs, backbone carriers, cloud and content companies, CDNs and Internet exchanges.  It also includes peering coordinators, equipment vendors, and researchers.  Essentially, this NANOG is the group that actually makes everything go. 
+
+The reason I bring that up is that on the occasion of this horrifying event, a NANOG commenter noted that if competent legal representation for that website's parent company, Kick, had used the U.S. courts, their first step would have simply been to move the case from Texas state court to federal court.  At that point, Paxton's case would likely have collapsed as by any measure of reason it should have.  But that didn't happen.  The result, driven by a no-show defendant, was a default judgment in favor of the plaintiff, Texas.
+
+Even worse, default judgments are notoriously difficult to reverse.  What most worries the network operators is the precedent that has indeed now been set.  The NANOG thread was titled "New DNS Vulnerability:  Political Overreach."  And a Tech Times headline argued that the ruling has effectively given every U.S. state the same power over .COM because every .COM registrant is exposed to U.S. courts by virtue of the fact that the .COM registry is VeriSign, a U.S.-based company. 
+
+Okay.  So where does this leave us?  Today's podcast adds, unfortunately, to the dispiriting evidence that we keep encountering of the slowly crumbling ideal that originally defined and created the Internet.  It was designed to be, and for many decades has successfully been, deliberately and amazingly apolitical and content agnostic.  It's been a simple common carrier of any form of data which would and could be delivered without fear or favor.  To their credit, there are many surviving idealists like Cloudflare, Quad9, Cisco's OpenDNS, the Mullvad VPN, and the EFF, who continue to fiercely advocate for the preservation of true censorship-free content delivery.
+
+These companies are struggling against the tide, unfortunately, to educate governments, politicians, and the courts to prevent the further erosion of this incredibly elegant global network which has given voice and freedom to so many, and has brought an astonishing economic windfall to the entire world.  I mean, can you imagine life without the Internet?  But despite their many best efforts, it appears that the battle is slowly being lost to those who believe that they know better and who have the power to force their will upon the shape and function of the Internet. 
+
+We might hold out hope that the conspicuous seizure of an entire .COM domain due to a foreign content provider's unwillingness to implement the censorship of their content to the satisfaction of the state of Texas might be a one-off anomaly.  Let's hope.  Only time will tell whether that hope is justified. 
+
+But more broadly, what we are clearly seeing is that countries are increasingly deciding that they have the right to dictate the terms under which their citizens may access and use the Internet which was once flat, free, and fair.  After the idealists who all refuse to capitulate to this manipulation have been driven out of the market, those craven few rapacious facilitators who remain, such as Google, will obtain far more license to further shape the operation of what was once a very noble network in order to suit their own commercial ends.  I sincerely hope that this podcast is not someday offering an obituary to the free Internet, Leo.  But it does appear that we are increasingly sliding in that direction.
+
+LEO:  But the good news is we'll have Ken Paxton's Internet, and so...
+
+STEVE:  That's right.  That's what we want is Ken Paxton's morally purified Internet.
+
+LEO:  The 10 Commandments on every website.  That's what we need.
+
+STEVE:  I mean, really, it is a slippery slope.
+
+LEO:  Well, you know, it's funny because on the one hand, I don't think a DNS provider should be asked to take down sites.  I believe, and I think I said this last week, that if you want to go after a site, you go after the site, or you go after the registrar.  You don't go after the DNS provider.
+
+STEVE:  Right.
+
+LEO:  And that's what Texas did.  And I guess part of the problem is that the Internet is a global phenomenon, and I think the states have the right to say, you know, we don't want this in our state.  But is there any way that you can do that effectively?  Not really.
+
+STEVE:  Well, Google...
+
+LEO:  That's why they go after the DNS guys; right?  They say, well, we can block it in the state via DNS.
+
+STEVE:  Oh, I see.  So, well, or ISPs.  Everybody's connecting to the Internet somehow.
+
+LEO:  Right.  Right.  You could go to the ISP.
+
+STEVE:  So, I mean, so that brings it right to the user not being able to get a connection.
+
+LEO:  Yeah.  I'm not advocating for that.
+
+STEVE:  No.
+
+LEO:  I don't think that's a good idea.  But, and this is - this is a tough one.  I don't know what the answer is.  You're right.  The Internet probably should never have existed, and maybe it won't.  We were lucky.  This is why I often liken what's happening with AI to what happened to the personal computer revolution.  The difference is it's happening fast enough in AI that we can see the hazards.
+
+STEVE:  Yes.
+
+LEO:  When the personal computer revolution happened, we didn't think about, well, someday you'll be able to hack anything or, you know, people - gosh, a hacker will have a computer on his own desk.  He could use it to attack the - we didn't think about that because it moved slow enough, and nobody was really paying attention.  Same thing with the Internet.
+
+STEVE:  Well, and it started out being so low power.  I mean...
+
+LEO:  Right.
+
+STEVE:  You put a floppy disk in the drive.
+
+LEO:  300 baud.
+
+STEVE:  And it filled up pretty quickly.
+
+LEO:  Right.  Right.  And so if that had happened in a matter of months and years instead of a matter of decades, maybe we would have had the same kind of panic about, oh my gosh, what is happening here?
+
+STEVE:  Yeah.
+
+LEO:  Anyway, you know, the Internet, I think - I keep coming back to, is it a net positive?  Yes, there are negatives to all of these things.  But is it a net positive?
+
+STEVE:  I think communication is always a net positive.
+
+LEO:  That's what I think.
+
+STEVE:  Yeah.
+
+LEO:  I believe in general technology is a net positive.  It does enable bad behavior because humans are - many of us are not so great.
+
+STEVE:  We have the word "criminal" for a reason.
+
+LEO:  Yeah.
+
+STEVE:  You know, I mean, there are people who profit off of other people criminally.
+
+LEO:  Yeah.
+
+STEVE:  Unfortunately.
+
+LEO:  Yeah, unfortunately.
+
+STEVE:  That's reality.
+
+LEO:  Yeah.  Really that's not your job as a security guru to figure out how we solve this because it's pretty darn complicated.  But I think it's certainly appropriate to call out what's happening and ask the question.  Is this how we want to do it?
+
+STEVE:  Yeah.
+
+LEO:  Doesn't seem like a good solution.  I'm a kind of absolutist that information wants to be free.  And I'm not a fan of anything locking anything down.  But then that's just me.
+
+Copyright (c) 2026 by Steve Gibson and Leo Laporte.  SOME RIGHTS RESERVED.  This work is licensed for the good of the Internet Community under the Creative Commons License v2.5.  See the following Web page for details:  https://creativecommons.org/licenses/by-nc-sa/2.5/.
+
+
