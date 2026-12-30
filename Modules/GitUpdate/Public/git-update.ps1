@@ -18,7 +18,9 @@ children before their parent is committed. A failed child prevents the parent pu
 A detached submodule may be attached to main only when its checked-out commit and
 working changes can be preserved; otherwise the update stops for manual resolution.
 When started inside a checked-out submodule, publishes its updated pointer in each
-ancestor by default, only if that ancestor is on main at origin/main. Unrelated
+ancestor by default, only if that ancestor is on main at origin/main and .gitmodules does
+not configure another branch. A detached intermediate submodule is safely attached to main
+first. Ancestors that already pin the current commit are left alone. Unrelated
 staged and unstaged parent changes are not committed. Use -NoParent to opt out.
 
 The OpenAI key comes from the GIT_UPDATE_OPENAI_API_KEY environment variable. If that is
@@ -59,13 +61,16 @@ https://platform.openai.com/docs/api-reference/chat
 
 .NOTES
 Filename : Public\git-update.ps1 (part of the GitUpdate module)
-Revision : 1.5.0
+Revision : 1.6.0
 Author   : Jason Lamb (with help from Claude Code CLI)
 Created  : 2026-05-05
-Modified : 2026-12-22
+Modified : 2026-12-30
 Changelog:
-  1.5.0 publishes affected ancestor pointers by default when started inside a submodule;
-        -NoParent opts out; refuses to publish unrelated parent changes or commits
+  1.6.0 publishes affected ancestor pointers by default when started inside a submodule;
+        -NoParent opts out; refuses to publish unrelated parent changes or commits;
+        handles ignore=all, configured submodule branches and detached intermediates
+  1.5.0 allows invocation from a subfolder of a Git repository and restores the
+        caller's original location after the update
   1.4.0 detects submodules, safely attaches detached checkouts, updates children before parents,
         retries unpublished commits and aggregates AI usage across the repository tree
   1.3.0 warns and skips before pulling when the current branch is not main
@@ -158,22 +163,7 @@ function git-update {
             $path = $Matches[2]
             if ($path.StartsWith('"')) { throw "Quoted submodule paths require manual handling: $path" }
             $child = Join-Path $repositoryPath $path
-            $modulePaths = @(git config --file .gitmodules --get-regexp '^submodule\..*\.path$')
-            if ($LASTEXITCODE -ne 0) { throw "Cannot read .gitmodules in '$repositoryPath'." }
-            $moduleKey = $null
-            foreach ($modulePath in $modulePaths) {
-                if ($modulePath -match '^(submodule\..+\.path)\s+(.+)$' -and $Matches[2] -ceq $path) {
-                    $moduleKey = $Matches[1]
-                    break
-                }
-            }
-            if (-not $moduleKey) { throw "No .gitmodules entry for '$path'." }
-            $branchKey = $moduleKey.Substring(0, $moduleKey.Length - 5) + '.branch'
-            $configuredBranch = git config --file .gitmodules --get $branchKey
-            if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne 1) { throw "Cannot read branch configuration for '$path'." }
-            if ($configuredBranch -and $configuredBranch -cne 'main' -and $configuredBranch -ne '.') {
-                throw "Submodule '$child' is configured for '$configuredBranch', not main. Resolve manually."
-            }
+            Assert-GitUpdateSubmoduleBranch -Repository $repositoryPath -Path $path
             Write-Host "Submodule: $child" -ForegroundColor Magenta
 
             if (-not (Test-Path -LiteralPath (Join-Path $child '.git'))) {
@@ -188,50 +178,7 @@ function git-update {
                     [IO.Path]::GetFullPath($childRoot) -ne [IO.Path]::GetFullPath($child)) {
                     throw "Invalid submodule working tree '$child'."
                 }
-                $childBranch = git branch --show-current
-                if ($LASTEXITCODE -ne 0) { throw "Cannot determine submodule branch '$child'." }
-                if (-not $childBranch) {
-                    $head = git rev-parse HEAD
-                    if ($LASTEXITCODE -ne 0) { throw "Cannot read detached HEAD in '$child'." }
-                    $dirty = @(git status --porcelain --ignore-submodules=none)
-                    if ($LASTEXITCODE -ne 0) { throw "Cannot check submodule status '$child'." }
-                    # Never abandon a detached commit or move edits onto a different commit.
-                    git fetch origin main
-                    if ($LASTEXITCODE -ne 0) { throw "Cannot fetch origin/main in '$child'." }
-                    if ($head -ne $pin) {
-                        git merge-base --is-ancestor $head $pin
-                        if ($LASTEXITCODE -ne 0 -or $dirty.Count -gt 0) {
-                            throw "Detached submodule '$child' has changes or commits outside the pinned history. Preserve them manually and switch to main."
-                        }
-                    }
-                    $localMain = git branch --list main
-                    if ($LASTEXITCODE -ne 0) { throw "Cannot inspect local main in '$child'." }
-                    $targetRef = if ($localMain) { 'refs/heads/main' } else { 'refs/remotes/origin/main' }
-                    $target = git rev-parse --verify $targetRef
-                    if ($LASTEXITCODE -ne 0) { throw "Cannot resolve main in '$child'." }
-                    git merge-base --is-ancestor $head $target
-                    $headContained = $LASTEXITCODE -eq 0
-                    if (-not $headContained) {
-                        git merge-base --is-ancestor $target $head
-                        if ($LASTEXITCODE -ne 0 -or -not $localMain) {
-                            throw "main does not contain detached HEAD in '$child'. Resolve manually."
-                        }
-                        # main is strictly behind the current pinned HEAD. Advance only its ref
-                        # (no worktree change), then attach HEAD without disturbing local edits.
-                        git branch -f main $head
-                        if ($LASTEXITCODE -ne 0) { throw "Cannot advance main in '$child'." }
-                        $target = $head
-                    }
-                    if ($dirty.Count -gt 0 -and $target -ne $head) {
-                        throw "Detached submodule '$child' has edits and main points elsewhere. Switch manually without losing changes."
-                    }
-                    if ($localMain) {
-                        git switch --no-recurse-submodules main
-                    } else {
-                        git switch --no-recurse-submodules -c main --track origin/main
-                    }
-                    if ($LASTEXITCODE -ne 0) { throw "Cannot switch submodule '$child' to main." }
-                }
+                Connect-GitUpdateMain -Directory $child -Pin $pin
                 Invoke-GitUpdateRepository -ExpectedPin $pin
                 $remaining = @(git status --porcelain --ignore-submodules=none)
                 if ($LASTEXITCODE -ne 0 -or $remaining.Count -gt 0) {
@@ -370,6 +317,78 @@ function git-update {
         Write-Host "Done." -ForegroundColor Green
     }
 
+    function Assert-GitUpdateSubmoduleBranch {
+        param([string]$Repository, [string]$Path)
+
+        $gitmodules = Join-Path $Repository '.gitmodules'
+        $modulePaths = @(git config --file $gitmodules --get-regexp '^submodule\..*\.path$')
+        if ($LASTEXITCODE -ne 0) { throw "Cannot read .gitmodules in '$Repository'." }
+        $moduleKey = $null
+        foreach ($modulePath in $modulePaths) {
+            if ($modulePath -match '^(submodule\..+\.path)\s+(.+)$' -and $Matches[2] -ceq $Path) {
+                $moduleKey = $Matches[1]
+                break
+            }
+        }
+        if (-not $moduleKey) { throw "No .gitmodules entry for '$Path'." }
+        $branchKey = $moduleKey.Substring(0, $moduleKey.Length - 5) + '.branch'
+        $configuredBranch = git config --file $gitmodules --get $branchKey
+        if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne 1) { throw "Cannot read branch configuration for '$Path'." }
+        if ($configuredBranch -and $configuredBranch -cne 'main' -and $configuredBranch -ne '.') {
+            throw "Submodule '$(Join-Path $Repository $Path)' is configured for '$configuredBranch', not main. Resolve manually."
+        }
+    }
+
+    # Attaches a detached submodule (the current location) to main without losing commits or edits.
+    function Connect-GitUpdateMain {
+        param([string]$Directory, [string]$Pin)
+
+        $branch = git branch --show-current
+        if ($LASTEXITCODE -ne 0) { throw "Cannot determine submodule branch '$Directory'." }
+        if (-not $branch) {
+            $head = git rev-parse HEAD
+            if ($LASTEXITCODE -ne 0) { throw "Cannot read detached HEAD in '$Directory'." }
+            $dirty = @(git status --porcelain --ignore-submodules=none)
+            if ($LASTEXITCODE -ne 0) { throw "Cannot check submodule status '$Directory'." }
+            # Never abandon a detached commit or move edits onto a different commit.
+            git fetch origin main
+            if ($LASTEXITCODE -ne 0) { throw "Cannot fetch origin/main in '$Directory'." }
+            if ($head -ne $Pin) {
+                git merge-base --is-ancestor $head $Pin
+                if ($LASTEXITCODE -ne 0 -or $dirty.Count -gt 0) {
+                    throw "Detached submodule '$Directory' has changes or commits outside the pinned history. Preserve them manually and switch to main."
+                }
+            }
+            $localMain = git branch --list main
+            if ($LASTEXITCODE -ne 0) { throw "Cannot inspect local main in '$Directory'." }
+            $targetRef = if ($localMain) { 'refs/heads/main' } else { 'refs/remotes/origin/main' }
+            $target = git rev-parse --verify $targetRef
+            if ($LASTEXITCODE -ne 0) { throw "Cannot resolve main in '$Directory'." }
+            git merge-base --is-ancestor $head $target
+            $headContained = $LASTEXITCODE -eq 0
+            if (-not $headContained) {
+                git merge-base --is-ancestor $target $head
+                if ($LASTEXITCODE -ne 0 -or -not $localMain) {
+                    throw "main does not contain detached HEAD in '$Directory'. Resolve manually."
+                }
+                # main is strictly behind the current pinned HEAD. Advance only its ref
+                # (no worktree change), then attach HEAD without disturbing local edits.
+                git branch -f main $head
+                if ($LASTEXITCODE -ne 0) { throw "Cannot advance main in '$Directory'." }
+                $target = $head
+            }
+            if ($dirty.Count -gt 0 -and $target -ne $head) {
+                throw "Detached submodule '$Directory' has edits and main points elsewhere. Switch manually without losing changes."
+            }
+            if ($localMain) {
+                git switch --no-recurse-submodules main
+            } else {
+                git switch --no-recurse-submodules -c main --track origin/main
+            }
+            if ($LASTEXITCODE -ne 0) { throw "Cannot switch submodule '$Directory' to main." }
+        }
+    }
+
     function Publish-GitUpdateParentPointers {
         $child = (Get-Location).Path
         while ($true) {
@@ -386,8 +405,43 @@ function git-update {
             $path = $child.Substring($prefix.Length).Replace('\', '/')
             Write-Host "Parent submodule pointer: $parent -> $path" -ForegroundColor Magenta
 
+            # Nothing to publish at this level when both HEAD and origin/main already pin the child commit.
+            # origin/main is included so a pointer commit that failed to push is still reported below.
+            $childHead = git -C $child rev-parse HEAD
+            if ($LASTEXITCODE -ne 0) { throw "Cannot resolve child HEAD in '$child'." }
+            $pinned = "^160000 commit $childHead`t"
+            $headEntry = git --literal-pathspecs -C $parent ls-tree HEAD -- $path
+            $remoteEntry = git --literal-pathspecs -C $parent ls-tree refs/remotes/origin/main -- $path
+            if ($headEntry -match $pinned -and $remoteEntry -match $pinned) {
+                Write-Host "Parent pointer already current: $path" -ForegroundColor DarkGray
+                $child = $parent
+                continue
+            }
+
+            Assert-GitUpdateSubmoduleBranch -Repository $parent -Path $path
+
             $branch = git -C $parent branch --show-current
-            if ($LASTEXITCODE -ne 0 -or $branch -cne 'main') {
+            if ($LASTEXITCODE -ne 0) { throw "Cannot determine branch for parent '$parent'. Child is published." }
+            if (-not $branch) {
+                # A recursive clone leaves intermediate submodules detached; attach them the same safe way.
+                $grandparent = git -C $parent rev-parse --show-superproject-working-tree
+                if ($LASTEXITCODE -ne 0) { throw "Cannot determine if '$parent' belongs to a parent repository." }
+                if ($grandparent) {
+                    $grandparent = [IO.Path]::GetFullPath($grandparent)
+                    $parentPath = $parent.Substring($grandparent.TrimEnd([char[]]@('\', '/')).Length + 1).Replace('\', '/')
+                    Assert-GitUpdateSubmoduleBranch -Repository $grandparent -Path $parentPath
+                    $grandEntry = git --literal-pathspecs -C $grandparent ls-tree HEAD -- $parentPath
+                    if ($grandEntry -notmatch '^160000 commit ([0-9a-f]+)\t') {
+                        throw "'$grandparent' does not track '$parentPath' as a gitlink in HEAD. Child is published."
+                    }
+                    $parentPin = $Matches[1]
+                    Push-Location -LiteralPath $parent
+                    try { Connect-GitUpdateMain -Directory $parent -Pin $parentPin }
+                    finally { Pop-Location }
+                    $branch = git -C $parent branch --show-current
+                }
+            }
+            if ($branch -cne 'main') {
                 throw "Child is published, but parent '$parent' is not on main. Run git-update from the parent when ready."
             }
             $gitDir = git -C $parent rev-parse --absolute-git-dir
@@ -422,8 +476,6 @@ function git-update {
                 throw "Parent '$parent' does not have a normal gitlink for '$path' in its index."
             }
             $indexPin = $Matches[1]
-            $childHead = git -C $child rev-parse HEAD
-            if ($LASTEXITCODE -ne 0) { throw "Cannot resolve child HEAD in '$child'." }
             if ($indexPin -ne $oldPin -and $indexPin -ne $childHead) {
                 throw "Parent '$parent' has a different staged pointer for '$path'. Child is published; resolve the staged pointer manually."
             }
@@ -447,7 +499,7 @@ function git-update {
                 if ($LASTEXITCODE -ne 0 -or $previous -ne $parentHead) {
                     throw "Unexpected parent history in '$parent'. Local commit is preserved; refusing to push."
                 }
-                $changed = @(git -c core.quotePath=false -C $parent diff-tree --no-commit-id --name-only -r HEAD)
+                $changed = @(git -c core.quotePath=false -C $parent diff-tree --no-commit-id --name-only -r --ignore-submodules=none HEAD)
                 if ($LASTEXITCODE -ne 0 -or $changed.Count -ne 1 -or $changed[0] -cne $path) {
                     throw "Unexpected parent commit paths in '$parent'. Local commit is preserved; refusing to push."
                 }
@@ -467,7 +519,17 @@ function git-update {
 
     # PowerShell 7 callers may enable native-command errors; keep explicit exit-code handling.
     $PSNativeCommandUseErrorActionPreference = $false
+    $originalLocation = Get-Location
+    $enteredRepositoryRoot = $false
     try {
+        $repositoryRoot = git rev-parse --show-toplevel
+        if ($LASTEXITCODE -ne 0 -or -not $repositoryRoot) {
+            throw "Navigate to a Git repository or one of its subfolders first: '$($originalLocation.Path)'."
+        }
+
+        $repositoryRoot = [IO.Path]::GetFullPath(($repositoryRoot | Select-Object -Last 1).Trim())
+        Push-Location -LiteralPath $repositoryRoot
+        $enteredRepositoryRoot = $true
         Invoke-GitUpdateRepository
         if (-not $NoParent) {
             Publish-GitUpdateParentPointers
@@ -475,5 +537,9 @@ function git-update {
         $script:GitUpdateLastSucceeded = $true
     } catch {
         Write-Warning "git-update stopped: $_"
+    } finally {
+        if ($enteredRepositoryRoot) {
+            Pop-Location
+        }
     }
 }

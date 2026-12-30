@@ -1,9 +1,9 @@
 # Filename: download-next-security-now-txt-transcriptions-and-pdf-show-notes-from-grc_com.ps1
-# Revision: 2.6
+# Revision: 2.7
 # Description: Downloads GRC Security Now TXT transcripts, PDF show notes, and JPG episode images (all weekly podcast) with smart empty folder detection and resume, logging, and persistent tracking
 # Author: Jason Lamb (with help from ChatGPT)
 # Created Date: 2025-05-16
-# Modified Date: 2026-03-20
+# Modified Date: 2026-12-23
 # Changelog:
 # 1.0 Initial release
 # 1.1 Added logging improvements
@@ -22,6 +22,7 @@
 # 2.4 All three file types (TXT, PDF, JPG) now run indefinitely with independent empty folder detection - works with new and existing computers
 # 2.5 Fixed jpgDownloaded init from 19 to 0; fixed no-JSON path to scan existing files instead of always restarting from hardcoded starting points
 # 2.6 All three file types now run through all episodes below 1070 without stopping on failures; stop after 2 consecutive failures at 1070 and beyond; updated PDF start to 432, JPG start to 980
+# 2.7 Console shows each file's result (green downloaded, red failed, gray already have); summary lists episode numbers
 
 $global:downloadbase = "$githubpath\PowerShell\GRC-TWIT-SecurityNow-Transcripts\Downloads"
 $global:baseUrl = "https://www.grc.com/sn/"
@@ -143,6 +144,11 @@ $global:txtDownloaded = 0
 $global:pdfDownloaded = 0
 $global:jpgDownloaded = 0
 
+# Episode numbers downloaded this run, listed in the summary
+$global:txtGot = @()
+$global:pdfGot = @()
+$global:jpgGot = @()
+
 $global:lastTXT = $null
 $global:lastPDF = $null
 $global:lastJPG = $null
@@ -159,10 +165,10 @@ function Get-GRCTXT {
         $txtUrl = "{0}sn-{1}.txt" -f $global:baseUrl, $txtNumPadded
         $txtPath = Join-Path $txtFolder ("sn-{0}.txt" -f $txtNumPadded)
 
-        Write-Host ("Checking TXT : sn-{0}.txt" -f $txtNumPadded)
         Write-Log ("Checking TXT : sn-{0}.txt" -f $txtNumPadded)
 
         if (Test-Path $txtPath) {
+            Write-Host ("HAVE    TXT : sn-{0}.txt" -f $txtNumPadded) -ForegroundColor DarkGray
             $failureCount = 0
             $global:nextTXT++
             continue
@@ -173,6 +179,8 @@ function Get-GRCTXT {
             if ($response.StatusCode -eq 200) {
                 Invoke-WebRequest -Uri $txtUrl -OutFile $txtPath -ErrorAction Stop
                 $global:txtDownloaded++
+                $global:txtGot += $txtNumPadded
+                Write-Host ("OK      TXT : sn-{0}.txt downloaded" -f $txtNumPadded) -ForegroundColor Green
                 $global:lastTXT = $global:nextTXT
                 $failureCount = 0
                 Write-Log ("Downloaded TXT : sn-{0}.txt" -f $txtNumPadded)
@@ -180,6 +188,7 @@ function Get-GRCTXT {
         }
         catch {
             $failureCount++
+            Write-Host ("FAILED  TXT : sn-{0}.txt not downloaded" -f $txtNumPadded) -ForegroundColor Red
             Write-Log ("Missing TXT : sn-{0}.txt" -f $txtNumPadded)
 
             # Before episode 1070, keep going through gaps - all episodes are known to exist in this range
@@ -206,10 +215,10 @@ function Get-GRCPDF {
         $pdfUrl = "{0}sn-{1}-notes.pdf" -f $global:baseUrl, $global:nextPDF
         $pdfPath = Join-Path $pdfFolder ("sn-{0}-notes.pdf" -f $global:nextPDF)
 
-        Write-Host ("Checking PDF : sn-{0}-notes.pdf" -f $global:nextPDF)
         Write-Log ("Checking PDF : sn-{0}-notes.pdf" -f $global:nextPDF)
 
         if (Test-Path $pdfPath) {
+            Write-Host ("HAVE    PDF : sn-{0}-notes.pdf" -f $global:nextPDF) -ForegroundColor DarkGray
             $failureCount = 0
             $global:nextPDF++
             continue
@@ -220,6 +229,8 @@ function Get-GRCPDF {
             if ($response.StatusCode -eq 200) {
                 Invoke-WebRequest -Uri $pdfUrl -OutFile $pdfPath -ErrorAction Stop
                 $global:pdfDownloaded++
+                $global:pdfGot += $global:nextPDF
+                Write-Host ("OK      PDF : sn-{0}-notes.pdf downloaded" -f $global:nextPDF) -ForegroundColor Green
                 $global:lastPDF = $global:nextPDF
                 $failureCount = 0
                 Write-Log ("Downloaded PDF : sn-{0}-notes.pdf" -f $global:nextPDF)
@@ -227,6 +238,7 @@ function Get-GRCPDF {
         }
         catch {
             $failureCount++
+            Write-Host ("FAILED  PDF : sn-{0}-notes.pdf not downloaded" -f $global:nextPDF) -ForegroundColor Red
             Write-Log ("Missing PDF : sn-{0}-notes.pdf" -f $global:nextPDF)
 
             # Before episode 1070, keep going through gaps - all episodes are known to exist in this range
@@ -253,10 +265,10 @@ function Get-GRCJPG {
         $jpgUrl = "{0}{1}.jpg" -f $global:jpgBaseUrl, $global:nextJPG
         $jpgPath = Join-Path $jpgFolder ("{0}.jpg" -f $global:nextJPG)
 
-        Write-Host ("Checking JPG : {0}.jpg" -f $global:nextJPG)
         Write-Log ("Checking JPG : {0}.jpg" -f $global:nextJPG)
 
         if (Test-Path $jpgPath) {
+            Write-Host ("HAVE    JPG : {0}.jpg" -f $global:nextJPG) -ForegroundColor DarkGray
             $failureCount = 0
             $global:nextJPG++
             continue
@@ -267,6 +279,8 @@ function Get-GRCJPG {
             if ($response.StatusCode -eq 200) {
                 Invoke-WebRequest -Uri $jpgUrl -OutFile $jpgPath -ErrorAction Stop
                 $global:jpgDownloaded++
+                $global:jpgGot += $global:nextJPG
+                Write-Host ("OK      JPG : {0}.jpg downloaded" -f $global:nextJPG) -ForegroundColor Green
                 $global:lastJPG = $global:nextJPG
                 $failureCount = 0
                 Write-Log ("Downloaded JPG : {0}.jpg" -f $global:nextJPG)
@@ -274,6 +288,7 @@ function Get-GRCJPG {
         }
         catch {
             $failureCount++
+            Write-Host ("FAILED  JPG : {0}.jpg not downloaded" -f $global:nextJPG) -ForegroundColor Red
             Write-Log ("Missing JPG : {0}.jpg" -f $global:nextJPG)
 
             # Before episode 1070, keep going through gaps - all episodes are known to exist in this range
@@ -309,9 +324,9 @@ Get-GRCTXT
 Get-GRCPDF
 Get-GRCJPG
 
-Write-Host ("Downloaded TXT : {0}" -f $global:txtDownloaded) -ForegroundColor Cyan
-Write-Host ("Downloaded PDF : {0}" -f $global:pdfDownloaded) -ForegroundColor Cyan
-Write-Host ("Downloaded JPG : {0}" -f $global:jpgDownloaded) -ForegroundColor Cyan
+Write-Host ("Downloaded TXT : {0}  {1}" -f $global:txtDownloaded, ($global:txtGot -join ', ')) -ForegroundColor $(if ($global:txtDownloaded) { 'Green' } else { 'DarkGray' })
+Write-Host ("Downloaded PDF : {0}  {1}" -f $global:pdfDownloaded, ($global:pdfGot -join ', ')) -ForegroundColor $(if ($global:pdfDownloaded) { 'Green' } else { 'DarkGray' })
+Write-Host ("Downloaded JPG : {0}  {1}" -f $global:jpgDownloaded, ($global:jpgGot -join ', ')) -ForegroundColor $(if ($global:jpgDownloaded) { 'Green' } else { 'DarkGray' })
 
 Write-Log ("Downloaded TXT : {0}" -f $global:txtDownloaded)
 Write-Log ("Downloaded PDF : {0}" -f $global:pdfDownloaded)

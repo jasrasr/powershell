@@ -1,8 +1,9 @@
-# Revision : 1.0
+# Revision : 1.1
 # Description : Runs once-per-day scheduled tasks including Security Now! transcript fetch, file compare, and git sync; maintains daily run stamp file
 # Author : Jason Lamb (with help from ChatGPT)
 # Created Date : 2025-09-22
-# Modified Date : 2025-09-22
+# Modified Date : 2026-12-23
+# 1.1 Security Now fetch runs from the GRC-TWIT-SecurityNow-Transcripts repository
 
 # Assumes $githubpath is set elsewhere in your $PROFILE
 $stateRoot = Join-Path $githubpath "Daily Run Status"
@@ -49,7 +50,12 @@ if ($last -ne $today) {
     # ===== Your once-per-day steps =====
     try {
         # 1) Security Now! fetch
-        & "$githubpath\PowerShell\GRC-TWIT-SecurityNow-Transcripts\download-next-security-now-txt-transcriptions-and-pdf-show-notes-from-grc_com.ps1"
+        $securityNowScript = "$githubpath\GRC-TWIT-SecurityNow-Transcripts\download-next-security-now-txt-transcriptions-and-pdf-show-notes-from-grc_com.ps1"
+        # Computers that have not cloned that repository yet keep using the copy in powershell
+        if (-not (Test-Path -LiteralPath $securityNowScript)) {
+            $securityNowScript = "$githubpath\PowerShell\GRC-TWIT-SecurityNow-Transcripts\download-next-security-now-txt-transcriptions-and-pdf-show-notes-from-grc_com.ps1"
+        }
+        & $securityNowScript
 
         # 2) File compare + CSV diff
         # & 'path\other-file.ps1'

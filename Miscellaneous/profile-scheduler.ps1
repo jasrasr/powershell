@@ -1,10 +1,13 @@
 # Filename: profile-scheduler.ps1
-# Revision : 2.6.0
+# Revision : 2.6.6
 # Description : Runs scripts on per-script intervals based on each script's own last run time
 # Author : Jason Lamb (with help from Claude Code)
 # Created Date : 2026-04-01
-# Modified Date : 2026-12-17
+# Modified Date : 2026-12-23
 # Changelog :
+# 2.6.6 security-now-download runs from the GRC-TWIT-SecurityNow-Transcripts repository (falls back to the old folder if not cloned)
+# 2.6.5 m365-version-update-download runs in its own minimized window (stays open only if it fails)
+# 2.6.4 opt-in personal GitHub profile stats publishing after 06:00; shared daily publishing cap in GitHub Admin, local success marker and no secrets in the profile
 # 1.0.0 initial release
 # 1.1.0 added per-script last run tracking to state JSON
 # 1.1.1 added Security Now transcript/PDF downloader to weekly tasks
@@ -18,6 +21,9 @@
 # 2.4.1 sort-scans-by-date now runs sort-scans-all-folders.ps1 with -NoEmail so the scheduled run never prompts for an email draft
 # 2.4.2 shared-folder-growth is skipped (retried next session) when altfs01v is not reachable on TCP 445, i.e. off the corporate network/VPN
 # 2.6.0 added handoff-sync: every profile launch (not interval-tracked) starts github-admin\scripts\Sync-HandoffFiles.ps1 in a hidden background pwsh to copy all HANDOFF*.md into github-admin\handoffs
+# 2.6.1 git-update-all window imports GitUpdate by path: it failed with "not recognized" because -NoProfile starts before the profile adds Modules to PSModulePath
+# 2.6.2 git-update-all window stays open (waits for Enter) when a repo is skipped or fails, or the run throws; a clean run still closes by itself
+# 2.6.3 shared-folder-growth window now ends with "Press any key to close" (replaces -NoExit, so no more typing exit); git-update-all review prompt also takes any key
 # 2.5.0 scheduler state is now per computer (profile-scheduler-state_<COMPUTERNAME>.json, seeded once from the old shared file minus git-update-all) since $psexports syncs through OneDrive;
 #       git-update-all uses new 'Daily0600' interval (once per computer per day, day rolls over at 06:00 so the first run of the day is never held back) and writes a per-computer log git-update-all_<COMPUTERNAME>_yyyyMMdd_HHmmss.log (30-day cleanup)
 
@@ -75,6 +81,10 @@ foreach ($entry in $scriptState.Values) {
         $stateChanged = $true
     }
 }
+
+# Tail for the windows the scheduler opens: wait for any key, then let the window close. Buffered keystrokes are
+# drained first so typing done during a long run cannot close it unread. No double quotes (passed inside them).
+$schedulerPressAnyKey = 'while ([Console]::KeyAvailable) { $null = [Console]::ReadKey($true) }; $null = [Console]::ReadKey($true)'
 
 function Get-SchedulerDayStart {
     # Most recent 06:00 (today's if it is already 06:00 or later, otherwise yesterday's)
@@ -155,27 +165,74 @@ if (Should-RunScript 'sort-scans-by-date' 'Daily') {
 }
 
 # git-update-all: commits and pushes every allowlisted repo under Github. Runs in its own minimized window
-# so the profile is not held up; -NoProfile avoids re-running this scheduler (GitUpdate autoloads from PSModulePath).
+# so the profile is not held up; -NoProfile avoids re-running this scheduler, so GitUpdate is imported by path.
 # Once per computer per day (state is per computer; the day rolls over at 06:00). Each computer writes its own log,
 # $psexports\git-update-all_<COMPUTERNAME>_yyyyMMdd_HHmmss.log; this computer's logs older than 30 days are removed.
 if (Should-RunScript 'git-update-all' 'Daily0600') {
     $gitUpdateParent = "$env:OneDrive\Documents\Github"
-    if (Test-Path -LiteralPath $gitUpdateParent) {
+    $gitUpdateModule = "$gitUpdateParent\powershell\Modules\GitUpdate"
+    if (Test-Path -LiteralPath $gitUpdateModule) {
         Write-Host "  [RAN]  git-update-all (Daily 06:00) — started in a separate minimized window" -ForegroundColor Green
         Get-ChildItem -Path $psexports -Filter "git-update-all_$($env:COMPUTERNAME)_*.log" -ErrorAction SilentlyContinue |
             Where-Object LastWriteTime -lt $now.AddDays(-30) | Remove-Item -Force -ErrorAction SilentlyContinue
         $gitUpdateLog = "$psexports\git-update-all_$($env:COMPUTERNAME)_$($now.ToString('yyyyMMdd_HHmmss')).log"
-        $gitUpdateCmd = "Start-Transcript -LiteralPath '$gitUpdateLog' -Force | Out-Null; git-update-all -ParentPath '$gitUpdateParent'; Stop-Transcript | Out-Null"
+        # No double quotes inside this command: it is passed to pwsh wrapped in them.
+        $gitUpdateCmd = @(
+            "Start-Transcript -LiteralPath '$gitUpdateLog' -Force | Out-Null"
+            "try { Import-Module '$gitUpdateModule' -DisableNameChecking -ErrorAction Stop; git-update-all -ParentPath '$gitUpdateParent' -WarningVariable gitWarnings; `$needsReview = [bool](`$gitWarnings -match 'Skipped or failed|Clone failed|^Skipping') } catch { Write-Host `$_ -ForegroundColor Red; `$needsReview = `$true }"
+            "Stop-Transcript | Out-Null"
+            "if (`$needsReview) { `$Host.UI.RawUI.WindowTitle = 'git-update-all: needs review'; Write-Host 'A repo was skipped or failed (see above). Press any key to close this window.' -ForegroundColor Yellow; $schedulerPressAnyKey }"
+        ) -join '; '
         Start-Process -FilePath 'pwsh.exe' -WindowStyle Minimized -ArgumentList @(
             '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', "`"$gitUpdateCmd`""
         )
         $scriptState['git-update-all'] = [PSCustomObject]@{ LastRun = Format-SchedulerTimestamp $now; Interval = 'Daily0600' }
         $stateChanged = $true
     } else {
-        Write-Host "  [SKIP] git-update-all (Daily 06:00) — Github folder not found, will retry next session" -ForegroundColor Yellow
+        Write-Host "  [SKIP] git-update-all (Daily 06:00) — GitUpdate module not found, will retry next session" -ForegroundColor Yellow
     }
 } else {
     Write-Host "  [SKIP] git-update-all (Daily 06:00) — $(Get-TimeRemaining 'git-update-all' 'Daily0600')" -ForegroundColor DarkGray
+}
+
+# Personal GitHub profile statistics. Opt in on a personal computer only by
+# setting JASR_PROFILE_STATS_PROJECT; credentials are current-user/machine DPAPI
+# files under LOCALAPPDATA. A completed publication or remote-cap skip writes the
+# marker, while a failed child leaves it untouched for the next profile launch.
+if ($env:JASR_PROFILE_STATS_PROJECT -and $env:LOCALAPPDATA) {
+    $profileStatsScript = Join-Path $env:JASR_PROFILE_STATS_PROJECT 'scripts/Invoke-GitHubProfileStats.ps1'
+    $profileStatsCredDir = Join-Path $env:LOCALAPPDATA 'JASR/GitProfileStats'
+    $profileStatsMarker = Join-Path $profileStatsCredDir 'github-last-success.json'
+    $profileStatsDone = $false
+    if (Test-Path -LiteralPath $profileStatsMarker) {
+        try {
+            $completed = (Get-Content -LiteralPath $profileStatsMarker -Raw | ConvertFrom-Json).completedAt
+            $completedEastern = [TimeZoneInfo]::ConvertTime([DateTimeOffset]$completed,$easternTimeZone)
+            $profileStatsDone = $completedEastern.DateTime -ge (Get-SchedulerDayStart)
+        } catch { Write-Warning 'Could not read GitHub profile stats completion marker; retrying safely.' }
+    }
+    if ($profileStatsDone) {
+        Write-Host "  [SKIP] github-profile-stats (Daily 06:00) — finished or already published today" -ForegroundColor DarkGray
+    } elseif (!(Test-Path -LiteralPath $profileStatsScript) -or !(Test-Path -LiteralPath (Join-Path $profileStatsCredDir 'github-read.xml')) -or !(Test-Path -LiteralPath (Join-Path $profileStatsCredDir 'github-publish.xml'))) {
+        Write-Host "  [SKIP] github-profile-stats — local setup incomplete; see GitHub Admin workflow guide" -ForegroundColor Yellow
+    } else {
+        $profileStatsRunning = @(Get-CimInstance Win32_Process -Filter "Name='pwsh.exe'" -ErrorAction SilentlyContinue |
+            Where-Object CommandLine -like '*Invoke-GitHubProfileStats.ps1*')
+        if ($profileStatsRunning.Count) {
+            Write-Host "  [SKIP] github-profile-stats — already running" -ForegroundColor Yellow
+        } else {
+            $profileStatsLog = Join-Path $profileStatsCredDir "scheduler_$($now.ToString('yyyyMMdd_HHmmss')).log"
+            $profileStatsError = "$profileStatsLog.error"
+            Write-Host "  [RUN]  github-profile-stats (Daily 06:00) — starting the guarded public update" -ForegroundColor Green
+            try {
+                Start-Process -FilePath 'pwsh.exe' -WindowStyle Hidden -ArgumentList @(
+                    '-NoProfile', '-File', "`"$profileStatsScript`"", '-Publish', '-Scheduled'
+                ) -RedirectStandardOutput $profileStatsLog -RedirectStandardError $profileStatsError -ErrorAction Stop
+            } catch {
+                Write-Warning 'GitHub profile stats could not start; it will retry in a later profile session.'
+            }
+        }
+    }
 }
 
 # Freshservice ticket tracker: the page's own JavaScript calls api/auto.php on load, which pulls the tickets,
@@ -206,7 +263,7 @@ if (Test-Path -LiteralPath $sharedFolderGrowthRunLog) {
     $sharedFolderGrowthDoneToday = Import-Csv -LiteralPath $sharedFolderGrowthRunLog |
         Where-Object { ([datetime]$_.RunEnd).Date -eq $now.Date } | Select-Object -Last 1
 }
-# A normal run takes ~40 minutes; a window older than this is a failed/hung one left open by -NoExit and is ignored.
+# A normal run takes ~40 minutes; a window older than this is a hung one, or one still waiting for a key, and is ignored.
 $sharedFolderGrowthMaxAgeHours = 4
 $sharedFolderGrowthWindows = @(Get-CimInstance Win32_Process -Filter "Name='pwsh.exe'" -ErrorAction SilentlyContinue |
     Where-Object CommandLine -like '*Get-AltronicSharedFolderGrowth.ps1*')
@@ -242,8 +299,14 @@ if ($now.DayOfWeek -in @([DayOfWeek]::Saturday, [DayOfWeek]::Sunday)) {
     Write-Host "  [SKIP] shared-folder-growth (Daily) — $sharedFolderGrowthServer not reachable (not on corporate network/VPN), will retry next session" -ForegroundColor Yellow
 } else {
     Write-Host "  [RAN]  shared-folder-growth (Daily) — started in a separate minimized window" -ForegroundColor Green
+    # No double quotes inside this command: it is passed to pwsh wrapped in them.
+    $sharedFolderGrowthCmd = @(
+        "try { & '$sharedFolderGrowthScript' } catch { Write-Host `$_ -ForegroundColor Red }"
+        "Write-Host 'Press any key to close this window.' -ForegroundColor Yellow"
+        $schedulerPressAnyKey
+    ) -join '; '
     Start-Process -FilePath 'pwsh.exe' -WindowStyle Minimized -ArgumentList @(
-        '-NoProfile', '-NoExit', '-ExecutionPolicy', 'Bypass', '-File', "`"$sharedFolderGrowthScript`""
+        '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', "`"$sharedFolderGrowthCmd`""
     )
     $scriptState['shared-folder-growth'] = [PSCustomObject]@{ LastRun = Format-SchedulerTimestamp $now; Interval = 'Daily' }
     $stateChanged = $true
@@ -279,7 +342,12 @@ if (Should-RunScript 'check-powershell-update' 'Weekly') {
 
 if (Should-RunScript 'download-next-security-now-txt-transcriptions-and-pdf-show-notes-from-grc_com' 'Weekly') {
     Write-Host "  [RAN]  security-now-download (Weekly)" -ForegroundColor Green
-    . 'C:\Users\Jason.Lamb\OneDrive - Cooper Machinery Services\Documents\Github\powershell\GRC-TWIT-SecurityNow-Transcripts\download-next-security-now-txt-transcriptions-and-pdf-show-notes-from-grc_com.ps1'
+    # Own repository since 2.6.6; computers that have not cloned it yet keep using the copy in powershell
+    $securityNowScript = "$githubpath\GRC-TWIT-SecurityNow-Transcripts\download-next-security-now-txt-transcriptions-and-pdf-show-notes-from-grc_com.ps1"
+    if (-not (Test-Path -LiteralPath $securityNowScript)) {
+        $securityNowScript = "$githubpath\powershell\GRC-TWIT-SecurityNow-Transcripts\download-next-security-now-txt-transcriptions-and-pdf-show-notes-from-grc_com.ps1"
+    }
+    . $securityNowScript
     $scriptState['download-next-security-now-txt-transcriptions-and-pdf-show-notes-from-grc_com'] = [PSCustomObject]@{ LastRun = Format-SchedulerTimestamp $now; Interval = 'Weekly' }
     $stateChanged = $true
 } else {
@@ -287,10 +355,26 @@ if (Should-RunScript 'download-next-security-now-txt-transcriptions-and-pdf-show
 }
 
 if (Should-RunScript 'm365-version-update-download' 'Weekly') {
-    Write-Host "  [RAN]  m365-version-update-download (Weekly)" -ForegroundColor Green
-    & 'C:\Users\Jason.Lamb\OneDrive - Cooper Machinery Services\Documents\Github\powershell\File-Management-Scripts\m365-version-update-download.ps1' -Force
-    $scriptState['m365-version-update-download'] = [PSCustomObject]@{ LastRun = Format-SchedulerTimestamp $now; Interval = 'Weekly' }
-    $stateChanged = $true
+    $m365Script = "$githubpath\powershell\File-Management-Scripts\m365-version-update-download.ps1"
+    $m365Running = Get-CimInstance Win32_Process -Filter "Name='pwsh.exe'" -ErrorAction SilentlyContinue |
+        Where-Object CommandLine -like '*m365-version-update-download.ps1*' | Select-Object -First 1
+    if ($m365Running) {
+        Write-Host "  [SKIP] m365-version-update-download (Weekly) — already running (PID $($m365Running.ProcessId))" -ForegroundColor Yellow
+    } else {
+        Write-Host "  [RAN]  m365-version-update-download (Weekly) — started in a separate minimized window" -ForegroundColor Green
+        # The script reads $onedrivepath and $psexports from the profile, which -NoProfile skips, so set them here.
+        # Exit code 9 means failed; the window then stays open. No double quotes inside this command.
+        $m365Cmd = @(
+            "`$onedrivepath = '$onedrivepath'; `$psexports = '$psexports'"
+            "& '$m365Script' -Force"
+            "if (`$LASTEXITCODE -eq 9) { Write-Host 'Download failed (see above). Press any key to close this window.' -ForegroundColor Yellow; $schedulerPressAnyKey }"
+        ) -join '; '
+        Start-Process -FilePath 'pwsh.exe' -WindowStyle Minimized -ArgumentList @(
+            '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', "`"$m365Cmd`""
+        )
+        $scriptState['m365-version-update-download'] = [PSCustomObject]@{ LastRun = Format-SchedulerTimestamp $now; Interval = 'Weekly' }
+        $stateChanged = $true
+    }
 } else {
     Write-Host "  [SKIP] m365-version-update-download (Weekly) — $(Get-TimeRemaining 'm365-version-update-download' 'Weekly')" -ForegroundColor DarkGray
 }

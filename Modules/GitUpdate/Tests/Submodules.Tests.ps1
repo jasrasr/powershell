@@ -39,6 +39,31 @@ Describe 'git-update recursive publishing' {
             }
             [pscustomobject]@{ Work = $work; Child = (Join-Path $work 'child project'); ParentRemote = $parentRemote; ChildRemote = $childRemote }
         }
+
+        function New-NestedTree {
+            param([string]$Root)
+            New-Item -ItemType Directory -Path $Root | Out-Null
+            $remotes = @{}
+            foreach ($name in 'leaf', 'middle', 'root') {
+                $remotes[$name] = Join-Path $Root "$name.git"
+                $seed = Join-Path $Root "$name-seed"
+                Invoke-TestGit init --bare --initial-branch=main $remotes[$name]
+                Invoke-TestGit init --initial-branch=main $seed
+                Set-Content -LiteralPath (Join-Path $seed 'test.txt') -Value $name
+                if ($name -eq 'middle') { Invoke-TestGit -C $seed -c protocol.file.allow=always submodule add -b main $remotes['leaf'] leaf }
+                if ($name -eq 'root') { Invoke-TestGit -C $seed -c protocol.file.allow=always submodule add -b main $remotes['middle'] middle }
+                Invoke-TestGit -C $seed add .
+                Invoke-TestGit -C $seed commit -m $name
+                Invoke-TestGit -C $seed remote add origin $remotes[$name]
+                Invoke-TestGit -C $seed push -u origin main
+            }
+            $work = Join-Path $Root 'work'
+            Invoke-TestGit -c protocol.file.allow=always clone --recurse-submodules $remotes['root'] $work
+            [pscustomobject]@{
+                Middle = (Join-Path $work 'middle'); Leaf = (Join-Path $work 'middle/leaf')
+                LeafRemote = $remotes['leaf']; MiddleRemote = $remotes['middle']; RootRemote = $remotes['root']
+            }
+        }
     }
     BeforeEach {
         $oldProtocol = $env:GIT_ALLOW_PROTOCOL
@@ -195,5 +220,59 @@ Describe 'git-update recursive publishing' {
         (git -C $t.Child show 'HEAD:test.txt') | Should Be 'unpublished'
         (git --git-dir=$($t.ParentRemote) rev-parse main) | Should Be $start
         (git -C $t.Work rev-parse HEAD) | Should Be $start
+    }
+    It 'publishes the pointer of a submodule configured with ignore = all' {
+        $t = New-TestTree -Root (Join-Path $TestDrive 'ignore-all') -Initialize
+        Invoke-TestGit -C $t.Work config -f .gitmodules 'submodule.child project.ignore' all
+        Invoke-TestGit -C $t.Work commit -am ignore
+        Invoke-TestGit -C $t.Work push origin main
+        Invoke-TestGit -C $t.Child switch main
+        Set-Content -LiteralPath (Join-Path $t.Child 'test.txt') -Value 'ignored'
+        Push-Location $t.Child
+        try { git-update -Quick | Out-Host } finally { Pop-Location }
+        (git --git-dir=$($t.ParentRemote) rev-parse 'main:child project') | Should Be (git --git-dir=$($t.ChildRemote) rev-parse main)
+    }
+    It 'does not publish a pointer when the parent configures another submodule branch' {
+        $t = New-TestTree -Root (Join-Path $TestDrive 'configured-branch') -Initialize
+        Invoke-TestGit -C $t.Work config -f .gitmodules 'submodule.child project.branch' release
+        Invoke-TestGit -C $t.Work commit -am release
+        Invoke-TestGit -C $t.Work push origin main
+        Invoke-TestGit -C $t.Child switch main
+        $start = git --git-dir=$($t.ParentRemote) rev-parse main
+        Set-Content -LiteralPath (Join-Path $t.Child 'test.txt') -Value 'release'
+        Push-Location $t.Child
+        try { git-update -Quick | Out-Host } finally { Pop-Location }
+        (git --git-dir=$($t.ParentRemote) rev-parse main) | Should Be $start
+        (git -C $t.Work rev-parse HEAD) | Should Be $start
+    }
+    It 'succeeds from a child when a parent on another branch needs no pointer change' {
+        $t = New-TestTree -Root (Join-Path $TestDrive 'current-branch') -Initialize
+        Invoke-TestGit -C $t.Child switch main
+        Invoke-TestGit -C $t.Work switch -c review
+        Push-Location $t.Child
+        try { $out = git-update -Quick 3>&1 } finally { Pop-Location }
+        @($out | Where-Object { $_ -is [System.Management.Automation.WarningRecord] }).Count | Should Be 0
+    }
+    It 'still warns from a child when the parent holds an unpushed pointer commit' {
+        $t = New-TestTree -Root (Join-Path $TestDrive 'unpushed-pointer') -Initialize
+        Invoke-TestGit -C $t.Child switch main
+        Invoke-TestGit -C $t.Work remote set-url --push origin (Join-Path $TestDrive 'absent.git')
+        Set-Content -LiteralPath (Join-Path $t.Child 'test.txt') -Value 'unpushed'
+        Push-Location $t.Child
+        try {
+            git-update -Quick | Out-Host
+            $out = git-update -Quick 3>&1
+        } finally { Pop-Location }
+        @($out | Where-Object { $_ -is [System.Management.Automation.WarningRecord] }).Count | Should Be 1
+    }
+    It 'publishes through a detached intermediate submodule' {
+        $t = New-NestedTree -Root (Join-Path $TestDrive 'nested')
+        Invoke-TestGit -C $t.Leaf switch main
+        Set-Content -LiteralPath (Join-Path $t.Leaf 'test.txt') -Value 'nested'
+        Push-Location $t.Leaf
+        try { git-update -Quick | Out-Host } finally { Pop-Location }
+        (git --git-dir=$($t.MiddleRemote) rev-parse 'main:leaf') | Should Be (git --git-dir=$($t.LeafRemote) rev-parse main)
+        (git --git-dir=$($t.RootRemote) rev-parse 'main:middle') | Should Be (git --git-dir=$($t.MiddleRemote) rev-parse main)
+        (git -C $t.Middle branch --show-current) | Should Be 'main'
     }
 }
