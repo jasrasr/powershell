@@ -25,10 +25,12 @@ jobs:
       fail-fast: false
       matrix:
         shell: [pwsh, powershell]
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
     steps:
       - uses: actions/checkout@v4
       - name: Validate module
-        shell: ${{ matrix.shell }}
         run: |
           $ErrorActionPreference = 'Stop'
           Get-ChildItem Modules/GitUpdate -Recurse -File -Include *.ps1,*.psm1,*.psd1 | ForEach-Object {
@@ -43,9 +45,11 @@ jobs:
           & ./Modules/GitUpdate/Sync-StandaloneCopies.ps1 -Check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Exercise isolated Git repositories
-        shell: ${{ matrix.shell }}
         run: |
           $ErrorActionPreference = 'Stop'
-          Import-Module Pester -ErrorAction Stop
+          # The tests use Pester 3 syntax; runners also carry Pester 5.
+          Import-Module Pester -MaximumVersion 3.99 -ErrorAction Stop
+          # The default TEMP is an 8.3 short path, which Push-Location cannot resolve in the tests.
+          $env:TEMP = $env:TMP = $env:RUNNER_TEMP
           $r = Invoke-Pester -Path ./Modules/GitUpdate/Tests/Submodules.Tests.ps1 -PassThru
           if ($r.FailedCount -ne 0 -or $r.PassedCount -lt 15) { throw 'GitUpdate integration tests failed or were not executed.' }
