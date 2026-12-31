@@ -1,8 +1,19 @@
-# Revision : 1.0
-# Description : Launches a UPS tracking URL in a new Chrome window and returns the URL for logging or further use
+# Revision : 1.2
+# Description : Launches a UPS tracking URL in a new Chrome tab and returns the URL for logging or further use
 # Author : Jason Lamb (with help from ChatGPT)
 # Created Date : 2025-07-03
-# Modified Date : 2025-07-03
+# Modified Date : 2026-12-31
+#
+# Examples (run from the folder that holds this script):
+#   .\ups.ps1                     # prompts for the tracking number
+#   .\ups.ps1 1Z999AA10123456784
+#   . .\ups.ps1                   # load the function into your session, then:
+#   ups 1Z999AA10123456784
+#   ups                           # prompts for the tracking number
+#
+# See also: trackingnumber.ps1 (detects the carrier from the tracking number)
+
+param([string]$TrackingNumber)
 
 function ups {
     param(
@@ -12,15 +23,17 @@ function ups {
     # Construct the UPS tracking URL
     $url = "https://www.ups.com/track?track=yes&trackNums=$TrackingNumber"
 
-    # Launch Chrome in a new window with the tracking page
-    Start-Process chrome.exe "--new-window $url"
+    # Open the tracking page in a new tab of the existing Chrome window
+    Start-Process chrome.exe $url
 
     # Return the URL for logging or further use
     return $url
 }
 
-# call with 'ups 1Z################'
-# returns
-# C:\> ups 1Z################
-# https://www.ups.com/track?track=yes&trackNums=1Z################
-# launches chrome in new window
+# Run directly: call the function (it prompts if no number was given).
+# Dot-sourced: only load the function, so a profile is never blocked.
+if ($MyInvocation.InvocationName -ne '.') {
+    ups @PSBoundParameters
+} else {
+    Write-Host 'Loaded ups. Run: ups <TrackingNumber>'
+}

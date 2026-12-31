@@ -1,10 +1,11 @@
 # Filename: profile-scheduler.ps1
-# Revision : 2.6.6
+# Revision : 2.6.7
 # Description : Runs scripts on per-script intervals based on each script's own last run time
 # Author : Jason Lamb (with help from Claude Code)
 # Created Date : 2026-04-01
-# Modified Date : 2026-12-23
+# Modified Date : 2026-12-31
 # Changelog :
+# 2.6.7 scripts run from $githubpath instead of the OneDrive Documents\Github copy (git-update-all still targets the OneDrive folder)
 # 2.6.6 security-now-download runs from the GRC-TWIT-SecurityNow-Transcripts repository (falls back to the old folder if not cloned)
 # 2.6.5 m365-version-update-download runs in its own minimized window (stays open only if it fails)
 # 2.6.4 opt-in personal GitHub profile stats publishing after 06:00; shared daily publishing cap in GitHub Admin, local success marker and no secrets in the profile
@@ -138,7 +139,7 @@ Write-Host "`nScheduler:" -ForegroundColor Cyan
 ####################
 if (Should-RunScript 'check-choco-updates' 'Daily') {
     Write-Host "  [RAN]  check-choco-updates (Daily)" -ForegroundColor Green
-    . 'C:\Users\Jason.Lamb\OneDrive - Cooper Machinery Services\Documents\Github\powershell\Miscellaneous\check-choco-updates.ps1'
+    . "$githubpath\powershell\Miscellaneous\check-choco-updates.ps1"
     $scriptState['check-choco-updates'] = [PSCustomObject]@{ LastRun = Format-SchedulerTimestamp $now; Interval = 'Daily' }
     $stateChanged = $true
 } else {
@@ -256,7 +257,7 @@ if (Should-RunScript 'freshservice-tracker-load' 'Daily') {
 # -NoProfile is required, otherwise the new window would load this profile and re-run the scheduler.
 # Gated on a run that actually FINISHED today (script's run log), not on launch time, so a reboot or
 # hung run gets retried by the next session; skipped while a scan window is already open.
-$sharedFolderGrowthScript = "$env:OneDrive\Documents\Github\powershell-private\altronic-scripts\Get-AltronicSharedFolderGrowth.ps1"
+$sharedFolderGrowthScript = "$githubpath\powershell-private\altronic-scripts\Get-AltronicSharedFolderGrowth.ps1"
 $sharedFolderGrowthRunLog = "$env:OneDrive\powershell-exports\shared-folder-growth\SharedFolderRunLog.csv"
 $sharedFolderGrowthDoneToday = $null
 if (Test-Path -LiteralPath $sharedFolderGrowthRunLog) {
@@ -317,7 +318,7 @@ if ($now.DayOfWeek -in @([DayOfWeek]::Saturday, [DayOfWeek]::Sunday)) {
 ####################
 # handoff-sync: copies every HANDOFF*.md under Github into github-admin\handoffs (private repo). Copy only;
 # git-update-all commits and pushes it. Hidden background process so the ~4 s scan doesn't delay the profile.
-$handoffSyncScript = "$env:OneDrive\Documents\Github\github-admin\scripts\Sync-HandoffFiles.ps1"
+$handoffSyncScript = "$githubpath\github-admin\scripts\Sync-HandoffFiles.ps1"
 if (Test-Path -LiteralPath $handoffSyncScript) {
     Write-Host "  [RAN]  handoff-sync (every session) — copying HANDOFF files to github-admin\handoffs in the background" -ForegroundColor Green
     Start-Process -FilePath 'pwsh.exe' -WindowStyle Hidden -ArgumentList @(
@@ -333,7 +334,7 @@ if (Test-Path -LiteralPath $handoffSyncScript) {
 ####################
 if (Should-RunScript 'check-powershell-update' 'Weekly') {
     Write-Host "  [RAN]  check-powershell-update (Weekly)" -ForegroundColor Green
-    . 'C:\Users\Jason.Lamb\OneDrive - Cooper Machinery Services\Documents\Github\powershell\Miscellaneous\check-powershell-update.ps1'
+    . "$githubpath\powershell\Miscellaneous\check-powershell-update.ps1"
     $scriptState['check-powershell-update'] = [PSCustomObject]@{ LastRun = Format-SchedulerTimestamp $now; Interval = 'Weekly' }
     $stateChanged = $true
 } else {
@@ -381,7 +382,7 @@ if (Should-RunScript 'm365-version-update-download' 'Weekly') {
 
 if (Should-RunScript 'move-s-it-public-to-g-it' 'Monday') {
     Write-Host "  [RAN]  move-s-it-public-to-g-it (Weekly, Monday)" -ForegroundColor Green
-    . 'C:\Users\Jason.Lamb\OneDrive - Cooper Machinery Services\Documents\Github\powershell\File-Management-Scripts\move-s-it-public-to-g-it.ps1'
+    . "$githubpath\powershell\File-Management-Scripts\move-s-it-public-to-g-it.ps1"
     $scriptState['move-s-it-public-to-g-it'] = [PSCustomObject]@{ LastRun = Format-SchedulerTimestamp $now; Interval = 'Monday' }
     $stateChanged = $true
 } else {

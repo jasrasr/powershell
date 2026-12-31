@@ -1064,8 +1064,8 @@ function fedex {
     # Construct the FedEx tracking URL
     $url = "https://www.fedex.com/fedextrack/?trknbr=$TrackingNumber"
 
-    # Launch Chrome in a new window pointing to the tracking URL
-    Start-Process chrome.exe "--new-window $url"
+    # Open the tracking URL in a new tab of the existing Chrome window
+    Start-Process chrome.exe $url
 
     # Return the URL for logging or further use
     return $url
@@ -1081,8 +1081,8 @@ function ups {
     # Construct the UPS tracking URL
     $url = "https://www.ups.com/track?track=yes&trackNums=$TrackingNumber"
 
-    # Launch Chrome in a new window with the tracking page
-    Start-Process chrome.exe "--new-window $url"
+    # Open the tracking page in a new tab of the existing Chrome window
+    Start-Process chrome.exe $url
 
     # Return the URL for logging or further use
     return $url
@@ -1098,8 +1098,8 @@ function usps {
     # Construct the USPS tracking URL using the qtc_tLabels1 parameter
     $url = "https://tools.usps.com/go/TrackConfirmAction?qtc_tLabels1=$TrackingNumber"
 
-    # Launch Chrome in a new window with the constructed URL
-    Start-Process chrome.exe "--new-window $url"
+    # Open the constructed URL in a new tab of the existing Chrome window
+    Start-Process chrome.exe $url
 
     # Return the URL for logging or future use
     return $url
@@ -1134,7 +1134,7 @@ function Track-Package {
     Write-Output "Carrier detected: $carrier"
     Write-Output "Tracking URL: $url"
 
-    Start-Process chrome.exe "--new-window $url"
+    Start-Process chrome.exe $url
 }
 
 
@@ -1158,8 +1158,8 @@ function dell {
     # Construct the Dell support URL
     $url = "https://www.dell.com/support/home/en-us/product-support/servicetag/$ServiceTag"
 
-    # Launch Chrome in a new window with the support page
-    Start-Process chrome.exe "--new-window $url"
+    # Open the support page in a new tab of the existing Chrome window
+    Start-Process chrome.exe $url
 
     # Return the URL for logging or further use
     return $url
