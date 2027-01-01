@@ -1144,11 +1144,11 @@ function Track-Package {
 
 ######################
 
-# Revision : 1.0
-# Description : Launches Dell support page for a given service tag in a new Chrome window and returns the URL
+# Revision : 1.1
+# Description : Launches Dell support page for a given service tag in a new Chrome tab and returns the URL
 # Author : Jason Lamb (with help from ChatGPT)
 # Created Date : 2025-08-20
-# Modified Date : 2025-08-20
+# Modified Date : 2026-12-31
 
 function dell {
     param(
@@ -1169,7 +1169,7 @@ function dell {
 # returns
 # C:\> dell ABC1234
 # https://www.dell.com/support/home/en-us/product-support/servicetag/ABC1234
-# launches chrome in new window
+# opens a new tab in the existing chrome window
 
 #. "${githubpath}\PowerShell-Private\File-Management-Scripts\compare-source-destination-files-and-csv-export-diff.ps1"
 
